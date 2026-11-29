@@ -10,16 +10,6 @@ variable "aws_profile" {
   default     = "devcos-team06"
 }
 
-variable "my_ip_cidr" {
-  description = "SSH(22번)를 허용할 내 공인 IP. 예: 203.0.113.10/32"
-  type        = string
-
-  validation {
-    condition     = can(cidrhost(var.my_ip_cidr, 0)) && var.my_ip_cidr != "0.0.0.0/0"
-    error_message = "my_ip_cidr는 올바른 CIDR이어야 하며 0.0.0.0/0은 허용하지 않습니다."
-  }
-}
-
 variable "db_password" {
   description = "RDS 마스터 비밀번호. TF_VAR_db_password 환경 변수로 전달한다."
   type        = string
@@ -47,4 +37,10 @@ variable "db_instance_class" {
   description = "부족하면 db.t4g.small로 올린다."
   type        = string
   default     = "db.t4g.micro"
+}
+
+variable "team_iam_user" {
+  description = "운영 역할로 전환할 수 있는 팀 IAM 사용자 이름"
+  type        = string
+  default     = "devcos-team06"
 }
