@@ -31,6 +31,12 @@ jwt:
   secret: ${JWT_SECRET}
   access-token-minutes: 30
 
+# 탈퇴 회원의 개인정보를 암호화하는 키(data-key)와 재가입 확인용 비교값을 만드는 키(hash-key). 각각 Base64 로 적은 32바이트 값(openssl rand -base64 32)이다.
+# JWT_SECRET 처럼 기본값을 두지 않아 없으면 시작할 때 실패한다. 한 번 정한 값은 바꾸지 않는다. 테스트용 키는 application-test.yaml 에 둔다.
+withdrawn:
+  data-key: ${WITHDRAWN_DATA_KEY}
+  hash-key: ${WITHDRAWN_HASH_KEY}
+
 # API 명세(Swagger UI): /swagger-ui.html. 운영 환경에서는 application-prod.yaml 에서 끈다.
 springdoc:
   swagger-ui:
