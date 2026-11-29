@@ -16,8 +16,6 @@ public interface RefreshTokenRepository extends JpaRepository<RefreshToken, Long
   @Query("select t.userId from RefreshToken t where t.tokenHash = :tokenHash")
   Optional<Long> findUserIdByTokenHash(@Param("tokenHash") String tokenHash);
 
-  // 아래 수정 쿼리는 영속성 컨텍스트를 비우지 않는다. 호출한 트랜잭션이 읽어 둔 다른 객체의 변경이 사라지지 않게 한다
-
   /** 아직 쓸 수 있는 토큰이면 폐기한다. */
   @Modifying(flushAutomatically = true)
   @Query(
@@ -31,7 +29,7 @@ public interface RefreshTokenRepository extends JpaRepository<RefreshToken, Long
           + " where t.familyId = :familyId and t.revokedAt is null")
   int revokeFamily(@Param("familyId") String familyId, @Param("now") LocalDateTime now);
 
-  /** 회원의 모든 기기를 로그아웃시킨다(탈퇴, 비밀번호 변경). */
+  /** 회원의 모든 기기를 로그아웃시킨다(탈퇴, 비밀번호 변경). 호출한 트랜잭션이 읽어 둔 객체는 비우지 않는다. */
   @Modifying(flushAutomatically = true)
   @Query(
       "update RefreshToken t set t.revokedAt = :now"
