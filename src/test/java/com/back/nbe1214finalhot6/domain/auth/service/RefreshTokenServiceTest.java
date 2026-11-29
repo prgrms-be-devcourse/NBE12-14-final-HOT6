@@ -2,6 +2,9 @@ package com.back.nbe1214finalhot6.domain.auth.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.mockingDetails;
 
 import com.back.nbe1214finalhot6.common.exception.BusinessException;
 import com.back.nbe1214finalhot6.common.response.CommonErrorCode;
@@ -12,6 +15,8 @@ import com.back.nbe1214finalhot6.domain.auth.entity.User;
 import com.back.nbe1214finalhot6.domain.auth.entity.UserRole;
 import com.back.nbe1214finalhot6.domain.auth.repository.RefreshTokenRepository;
 import com.back.nbe1214finalhot6.domain.auth.repository.UserRepository;
+import com.back.nbe1214finalhot6.domain.wallet.entity.Wallet;
+import com.back.nbe1214finalhot6.domain.wallet.repository.WalletRepository;
 import com.back.nbe1214finalhot6.support.IntegrationTest;
 import com.back.nbe1214finalhot6.support.MutableClock;
 import java.time.Duration;
@@ -28,8 +33,12 @@ import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
+import org.mockito.stubbing.Answer;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /** 리프레시 토큰의 발급·교체·폐기를 실제 DB 로 확인한다. */
@@ -37,8 +46,9 @@ import org.springframework.transaction.support.TransactionTemplate;
 class RefreshTokenServiceTest {
 
   @Autowired RefreshTokenService refreshTokenService;
-  @Autowired RefreshTokenRepository refreshTokenRepository;
+  @MockitoSpyBean RefreshTokenRepository refreshTokenRepository;
   @Autowired UserRepository userRepository;
+  @Autowired WalletRepository walletRepository;
   @Autowired JdbcTemplate jdbcTemplate;
   @Autowired MutableClock clock;
   @Autowired TransactionTemplate transactionTemplate;
@@ -46,6 +56,7 @@ class RefreshTokenServiceTest {
   @AfterEach
   void cleanUp() {
     refreshTokenRepository.deleteAll();
+    walletRepository.deleteAll();
     userRepository.deleteAll();
   }
 
@@ -175,28 +186,30 @@ class RefreshTokenServiceTest {
     CountDownLatch go = new CountDownLatch(1);
     AtomicInteger success = new AtomicInteger();
     AtomicInteger rejected = new AtomicInteger();
-    List<Future<?>> futures = new ArrayList<>();
-    for (int i = 0; i < threads; i++) {
-      futures.add(
-          pool.submit(
-              () -> {
-                ready.countDown();
-                go.await();
-                try {
-                  refreshTokenService.rotate(first.token());
-                  success.incrementAndGet();
-                } catch (BusinessException e) {
-                  rejected.incrementAndGet();
-                }
-                return null;
-              }));
+    try {
+      List<Future<?>> futures = new ArrayList<>();
+      for (int i = 0; i < threads; i++) {
+        futures.add(
+            pool.submit(
+                () -> {
+                  ready.countDown();
+                  await(go);
+                  try {
+                    refreshTokenService.rotate(first.token());
+                    success.incrementAndGet();
+                  } catch (BusinessException e) {
+                    rejected.incrementAndGet();
+                  }
+                }));
+      }
+      await(ready);
+      go.countDown();
+      for (Future<?> future : futures) {
+        future.get(10, TimeUnit.SECONDS);
+      }
+    } finally {
+      pool.shutdownNow();
     }
-    ready.await();
-    go.countDown();
-    for (Future<?> f : futures) {
-      f.get();
-    }
-    pool.shutdown();
 
     assertThat(success.get()).isEqualTo(1);
     assertThat(rejected.get()).isEqualTo(threads - 1);
@@ -253,49 +266,92 @@ class RefreshTokenServiceTest {
     assertThat(find(second.token()).isRevoked()).isTrue();
   }
 
-  // 목적: 재발급이 끝나기 전에 같은 토큰으로 로그아웃해도, 재발급으로 생긴 새 토큰까지 폐기되는지 확인한다.
-  // 재발급의 DB 작업(쓴 토큰 폐기 + 새 토큰 저장)을 커밋하지 않은 채 두고 로그아웃을 부른다.
-  @Test
-  @DisplayName("재발급 중에 로그아웃하면 끝나기를 기다렸다가 새 토큰까지 폐기한다")
-  void revoke_waitsForRotation() throws Exception {
+  // 목적: 재발급이 아직 커밋되지 않았을 때 폐기 요청이 와도, 그 재발급으로 생기는 새 토큰까지 폐기되는지 확인한다.
+  // 실제 rotate() 를 새 토큰을 저장한 직후(커밋 전)에 멈춰 두고 폐기 요청을 보낸다.
+  @ParameterizedTest
+  @EnumSource(RevokeRequest.class)
+  @DisplayName("재발급이 끝나기 전에 온 폐기 요청은 기다렸다가 새 토큰까지 폐기한다")
+  void revocationWaitsForRotation(RevokeRequest request) throws Exception {
     User user = saveUser("a@devpay.com", "01011110001");
-    IssuedRefreshToken first = refreshTokenService.issue(user.getId());
-    RefreshToken old = find(first.token());
-    CountDownLatch rotating = new CountDownLatch(1);
+    String used = refreshTokenService.issue(user.getId()).token();
+    String current = refreshTokenService.rotate(used).refreshToken().token();
+    CountDownLatch saved = new CountDownLatch(1);
     CountDownLatch finish = new CountDownLatch(1);
+    pauseAfterSave(saved, finish);
     ExecutorService pool = Executors.newFixedThreadPool(2);
     try {
-      Future<?> rotation =
+      Future<?> rotation = pool.submit(() -> refreshTokenService.rotate(current));
+      await(saved);
+      CountDownLatch requested = new CountDownLatch(1);
+      Future<?> revocation =
           pool.submit(
-              () ->
-                  transactionTemplate.executeWithoutResult(
-                      status -> {
-                        LocalDateTime now = LocalDateTime.now(clock);
-                        refreshTokenRepository.revokeIfActive(old.getId(), now);
-                        refreshTokenRepository.saveAndFlush(
-                            RefreshToken.create(
-                                user.getId(),
-                                "next-hash",
-                                old.getFamilyId(),
-                                now.plusDays(14),
-                                now));
-                        rotating.countDown();
-                        await(finish);
-                      }));
-      assertThat(rotating.await(5, TimeUnit.SECONDS)).isTrue();
-      Future<?> logout = pool.submit(() -> refreshTokenService.revoke(first.token()));
+              () -> {
+                requested.countDown();
+                switch (request) {
+                  case REUSE_OF_USED_TOKEN ->
+                      assertErrorCode(
+                          () -> refreshTokenService.rotate(used), CommonErrorCode.INVALID_TOKEN);
+                  case LOGOUT_WITH_USED_TOKEN -> refreshTokenService.revoke(used);
+                  case LOGOUT_WITH_CURRENT_TOKEN -> refreshTokenService.revoke(current);
+                  case REVOKE_ALL -> refreshTokenService.revokeAll(user.getId());
+                }
+              });
+      await(requested);
 
-      assertThatThrownBy(() -> logout.get(500, TimeUnit.MILLISECONDS))
+      assertThatThrownBy(() -> revocation.get(500, TimeUnit.MILLISECONDS))
           .isInstanceOf(TimeoutException.class);
       finish.countDown();
       rotation.get(5, TimeUnit.SECONDS);
-      logout.get(5, TimeUnit.SECONDS);
+      revocation.get(5, TimeUnit.SECONDS);
 
-      assertThat(refreshTokenRepository.findAll()).hasSize(2).allMatch(RefreshToken::isRevoked);
+      assertThat(refreshTokenRepository.findAll()).hasSize(3).allMatch(RefreshToken::isRevoked);
     } finally {
       finish.countDown();
       pool.shutdownNow();
     }
+  }
+
+  // 목적: 폐기가 호출한 쪽이 읽어 둔 객체를 분리해 버려, 그 객체의 변경이 저장되지 않는 일이 없는지 확인한다.
+  @Test
+  @DisplayName("revokeAll 을 부른 트랜잭션에서 먼저 읽은 객체의 변경은 그대로 저장된다")
+  void revokeAll_keepsCallerEntities() {
+    User user = saveUser("a@devpay.com", "01011110001");
+    refreshTokenService.issue(user.getId());
+    LocalDateTime now = LocalDateTime.now(clock);
+    Long walletId = walletRepository.save(Wallet.create(user.getId(), now)).getId();
+
+    transactionTemplate.executeWithoutResult(
+        status -> {
+          Wallet loaded = walletRepository.findById(walletId).orElseThrow();
+          refreshTokenService.revokeAll(user.getId());
+          loaded.withdraw(now);
+        });
+
+    assertThat(walletRepository.findById(walletId).orElseThrow().isWithdrawn()).isTrue();
+  }
+
+  private enum RevokeRequest {
+    REUSE_OF_USED_TOKEN,
+    LOGOUT_WITH_USED_TOKEN,
+    LOGOUT_WITH_CURRENT_TOKEN,
+    REVOKE_ALL
+  }
+
+  // 다음 토큰 저장이 끝난 직후에 멈춘다. 저장소는 프록시라 실제 동작은 spy 의 기본 응답에 맡긴다
+  @SuppressWarnings("unchecked")
+  private void pauseAfterSave(CountDownLatch saved, CountDownLatch finish) {
+    Answer<Object> real =
+        (Answer<Object>)
+            mockingDetails(refreshTokenRepository).getMockCreationSettings().getDefaultAnswer();
+    doAnswer(
+            invocation -> {
+              Object result = real.answer(invocation);
+              saved.countDown();
+              await(finish);
+              return result;
+            })
+        .when(refreshTokenRepository)
+        .save(any(RefreshToken.class));
   }
 
   private static void await(CountDownLatch latch) {
