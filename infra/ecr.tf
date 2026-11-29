@@ -95,11 +95,11 @@ data "aws_iam_policy_document" "gha_push_assume" {
       values   = ["sts.amazonaws.com"]
     }
 
-    # main 브랜치의 워크플로만 맡을 수 있다. 다른 브랜치와 풀 리퀘스트는 거부된다.
+    # image_push_branches 에 적은 브랜치의 워크플로만 맡을 수 있다. 다른 브랜치와 풀 리퀘스트는 거부된다.
     condition {
       test     = "StringEquals"
       variable = "token.actions.githubusercontent.com:sub"
-      values   = ["repo:${var.github_repository}:ref:refs/heads/main"]
+      values   = [for branch in var.image_push_branches : "repo:${var.github_repository}:ref:refs/heads/${branch}"]
     }
   }
 }

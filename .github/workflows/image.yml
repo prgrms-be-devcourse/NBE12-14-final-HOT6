@@ -1,13 +1,14 @@
 name: image
 
-# main 에 푸시되면 백엔드·프론트 이미지를 빌드해서 ECR 에 올린다. 서버에 배포하지는 않는다.
-# 저장된 액세스 키 없이 OIDC 로 AWS 역할을 맡는다. 역할은 main 브랜치의 워크플로만 맡을 수 있다.
+# main, dev 에 푸시되면 백엔드·프론트 이미지를 빌드해서 ECR 에 올린다. 서버에 배포하지는 않는다.
+# 저장된 액세스 키 없이 OIDC 로 AWS 역할을 맡는다. 역할은 infra 의 image_push_branches 에 적힌 브랜치(main, dev)만 맡을 수 있다.
+# TODO: 시험이 끝나면 dev 를 빼고(infra 변수도 ["main"] 으로) 되돌릴지 정한다.
 on:
   push:
-    branches: [main]
+    branches: [main, dev]
 
 concurrency:
-  group: image-main
+  group: image-${{ github.ref }}
   cancel-in-progress: false
 
 permissions:
