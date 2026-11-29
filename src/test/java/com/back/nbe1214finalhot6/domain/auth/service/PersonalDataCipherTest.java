@@ -64,6 +64,19 @@ class PersonalDataCipherTest {
         .hasMessageNotContaining(DATA_KEY);
   }
 
+  // 목적: 잘못 넣은 키(진짜 키를 틀리게 적은 값일 수 있다)가 오류 메시지와 원인 예외를 통해 서버 로그에 남지 않는지 확인한다.
+  @ParameterizedTest
+  @ValueSource(strings = {"fake-base64-32-byte-data-key", "c2hvcnQ="})
+  @DisplayName("잘못 넣은 키 값은 오류에 담기지 않는다")
+  void invalidKeyIsNotExposed(String invalid) {
+    assertThatThrownBy(() -> cipher(invalid, HASH_KEY))
+        .hasMessageNotContaining(invalid)
+        .hasNoCause();
+    assertThatThrownBy(() -> cipher(DATA_KEY, invalid))
+        .hasMessageNotContaining(invalid)
+        .hasNoCause();
+  }
+
   @Test
   @DisplayName("설정값을 문자열로 바꿔도 키는 드러나지 않는다")
   void keysAreMasked() {
