@@ -56,3 +56,66 @@ jobs:
           build_push frontend ./frontend \
             --build-arg BACKEND_URL=http://backend:8080 \
             --build-arg "NEXT_PUBLIC_NAVER_MAP_CLIENT_ID=${NAVER_MAP_CLIENT_ID}"
+
+  # main 에서만 서버에 배포한다. dev 는 이미지만 올라간다. 배포 역할은 main 브랜치만 맡을 수 있다.
+  # 서버가 꺼진 시간(평일 18시 이후, 주말)에는 실패한다. 서버가 켜진 뒤 Actions 화면의 "Re-run failed jobs"로 다시 실행한다.
+  deploy:
+    needs: build-push
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ap-northeast-2
+
+      - name: 서버 배포 (SSM)
+        env:
+          SERVER_TAG_NAME: devcos-team06--web
+        run: |
+          set -euo pipefail
+          TAG="${GITHUB_SHA::12}"
+
+          online="$(aws ssm describe-instance-information \
+            --filters "Key=tag:Name,Values=${SERVER_TAG_NAME}" "Key=PingStatus,Values=Online" \
+            --query 'length(InstanceInformationList)' --output text)"
+          if [ "$online" != "1" ]; then
+            echo "::error::서버가 꺼져 있거나 SSM 에 연결되어 있지 않습니다. 서버가 켜진 뒤(평일 09~18시) Re-run failed jobs 로 다시 실행하세요"
+            exit 1
+          fi
+
+          command_id="$(aws ssm send-command \
+            --document-name devcos-team06--deploy \
+            --parameters "tag=${TAG}" \
+            --targets "Key=tag:Name,Values=${SERVER_TAG_NAME}" \
+            --comment "deploy ${TAG}" \
+            --timeout-seconds 900 \
+            --query 'Command.CommandId' --output text)"
+          echo "명령 ${command_id} 를 보냈습니다. 배포 ${TAG}"
+
+          # 최대 약 15분 동안 결과를 기다린다
+          status="Pending"
+          for _ in $(seq 1 60); do
+            sleep 15
+            status="$(aws ssm list-command-invocations --command-id "$command_id" \
+              --query 'CommandInvocations[0].Status' --output text)"
+            echo "상태: ${status}"
+            case "$status" in
+              Success | Failed | Cancelled | TimedOut) break ;;
+            esac
+          done
+
+          output="$(aws ssm list-command-invocations --command-id "$command_id" --details \
+            --query 'CommandInvocations[0].CommandPlugins[0].Output' --output text || true)"
+          {
+            echo "### 배포 ${TAG}: ${status}"
+            echo '```'
+            echo "$output"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "$output"
+
+          if [ "$status" != "Success" ]; then
+            echo "::error::배포가 성공하지 않았습니다(${status}). 헬스 체크가 실패했다면 서버에서 이전 태그로 되돌렸습니다. 실행 요약의 출력을 확인하세요"
+            exit 1
+          fi

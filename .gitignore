@@ -44,3 +44,6 @@ out/
 *.tfstate.*
 .terraform/
 *.tfvars
+
+# 서버에서 ECR 배포가 성공한 마지막 태그(deploy-ecr.sh)
+.deployed-tag

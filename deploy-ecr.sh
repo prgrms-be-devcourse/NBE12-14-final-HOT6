@@ -1,10 +1,15 @@
 #!/bin/bash
 # ECR 에 올라간 이미지로 배포한다(서버에서 빌드하지 않는다). 사용법: ./deploy-ecr.sh <커밋 앞 12자리>
-# 서버 .env 에 ECR_REGISTRY 가 있어야 한다. 서버 역할이 ECR 읽기 권한을 가지고 있다. 되돌릴 때는 ./deploy.sh 로 서버에서 직접 빌드한다.
+# 서버 .env 에 ECR_REGISTRY 가 있어야 한다. 서버 역할이 ECR 읽기 권한을 가지고 있다.
+# 기동 뒤 헬스 체크가 실패하면 직전에 성공한 태그(.deployed-tag)로 되돌리고 실패(종료 코드 1)로 끝낸다.
+# 되돌릴 수 없는 첫 배포이거나 문제가 계속되면 ./deploy.sh 로 서버에서 직접 빌드한다.
 set -euo pipefail
 
 TAG="${1:?사용법: ./deploy-ecr.sh <커밋 앞 12자리>}"
 COMPOSE="docker compose -f docker-compose.prod.yml"
+STATE_FILE=".deployed-tag"
+HEALTH_RETRIES=18   # 5초 간격으로 최대 90초. 기동 직후 20~30초는 502 가 나올 수 있다
+HEALTH_INTERVAL=5
 
 cd "$(dirname "$0")"
 
@@ -22,12 +27,52 @@ fi
 aws ecr get-login-password --region ap-northeast-2 | docker login --username AWS --password-stdin "$REGISTRY"
 
 export ECR_REGISTRY="$REGISTRY"
-export IMAGE_TAG="$TAG"
 
-$COMPOSE pull backend frontend
-$COMPOSE up -d
+deploy_tag() {
+  export IMAGE_TAG="$1"
+  echo "== ${IMAGE_TAG} 배포"
+  $COMPOSE pull backend frontend
+  $COMPOSE up -d
+  # nginx 설정 파일만 바뀐 경우에는 컨테이너가 다시 만들어지지 않으므로 설정을 다시 읽게 한다.
+  $COMPOSE exec -T nginx nginx -s reload
+}
 
-# nginx 설정 파일만 바뀐 경우에는 컨테이너가 다시 만들어지지 않으므로 설정을 다시 읽게 한다.
-$COMPOSE exec -T nginx nginx -s reload
+# compose 네트워크 안에서 백엔드의 헬스 체크와 프론트의 응답을 확인한다
+healthy() {
+  local i
+  for i in $(seq 1 "$HEALTH_RETRIES"); do
+    if $COMPOSE exec -T nginx wget -qO- http://backend:8080/actuator/health 2> /dev/null | grep -q '"status":"UP"' \
+      && $COMPOSE exec -T nginx wget -q --spider http://frontend:3000/ 2> /dev/null; then
+      return 0
+    fi
+    echo "헬스 체크 대기 (${i}/${HEALTH_RETRIES})"
+    sleep "$HEALTH_INTERVAL"
+  done
+  return 1
+}
 
-$COMPOSE ps
+PREVIOUS="$(cat "$STATE_FILE" 2> /dev/null || true)"
+
+deploy_tag "$TAG"
+if healthy; then
+  echo "$TAG" > "$STATE_FILE"
+  $COMPOSE ps
+  echo "== 배포 성공: ${TAG}"
+  exit 0
+fi
+
+echo "== 헬스 체크 실패: ${TAG}" >&2
+$COMPOSE logs backend --tail 40 >&2 || true
+
+if [ -n "$PREVIOUS" ] && [ "$PREVIOUS" != "$TAG" ]; then
+  echo "== 이전 태그(${PREVIOUS})로 되돌립니다" >&2
+  deploy_tag "$PREVIOUS"
+  if healthy; then
+    echo "== 되돌렸습니다: ${PREVIOUS}. 이번 배포(${TAG})는 실패입니다" >&2
+  else
+    echo "== 되돌린 뒤에도 헬스 체크가 실패합니다. 서버에서 직접 확인하세요(./deploy.sh 로 직접 빌드할 수 있습니다)" >&2
+  fi
+else
+  echo "== 되돌릴 이전 태그가 없습니다. 서버에서 직접 확인하세요" >&2
+fi
+exit 1
