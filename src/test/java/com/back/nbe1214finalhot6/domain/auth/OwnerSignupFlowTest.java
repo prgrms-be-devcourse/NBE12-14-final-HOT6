@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doThrow;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -18,6 +19,8 @@ import com.back.nbe1214finalhot6.domain.auth.exception.AuthErrorCode;
 import com.back.nbe1214finalhot6.domain.auth.repository.UserRepository;
 import com.back.nbe1214finalhot6.domain.auth.service.AuthService;
 import com.back.nbe1214finalhot6.domain.wallet.entity.Account;
+import com.back.nbe1214finalhot6.domain.wallet.entity.Wallet;
+import com.back.nbe1214finalhot6.domain.wallet.entity.WalletStatus;
 import com.back.nbe1214finalhot6.domain.wallet.repository.AccountRepository;
 import com.back.nbe1214finalhot6.domain.wallet.repository.AccountTransactionRepository;
 import com.back.nbe1214finalhot6.domain.wallet.repository.WalletRepository;
@@ -43,7 +46,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.transaction.annotation.Transactional;
 
-/** 점주 가입이 OWNER 계정과 0원 모의계좌만 만들고, 이용자 계정과는 같은 이메일·전화번호를 쓸 수 있는지 확인한다. */
+/** 점주 가입이 OWNER 계정과 0원 모의계좌·지갑을 만들고, 이용자 계정과는 같은 이메일·전화번호를 쓸 수 있는지 확인한다. */
 @IntegrationTest
 @AutoConfigureMockMvc
 class OwnerSignupFlowTest {
@@ -58,7 +61,7 @@ class OwnerSignupFlowTest {
   @Autowired UserRepository userRepository;
   @MockitoSpyBean AccountRepository accountRepository;
   @Autowired AccountTransactionRepository accountTransactionRepository;
-  @Autowired WalletRepository walletRepository;
+  @MockitoSpyBean WalletRepository walletRepository;
   @Autowired JdbcTemplate jdbcTemplate;
 
   @AfterEach
@@ -70,7 +73,7 @@ class OwnerSignupFlowTest {
   }
 
   @Test
-  @DisplayName("로그인 없이 점주로 가입하면 OWNER 계정과 0원 모의계좌가 생기고, 지갑과 계좌 원장은 없다")
+  @DisplayName("로그인 없이 점주로 가입하면 OWNER 계정과 0원 모의계좌·지갑이 생기고, 계좌 원장은 없다")
   void ownerSignup() throws Exception {
     ResultActions result = postSignup("/api/owners/signup", EMAIL, PHONE, "123456");
 
@@ -80,7 +83,10 @@ class OwnerSignupFlowTest {
     assertThat(passwordEncoder.matches("123456", owner.getPinHash())).isTrue();
     assertThat(accountRepository.findByUserId(owner.getId()).orElseThrow().getBalance()).isZero();
     assertThat(accountTransactionRepository.count()).isZero();
-    assertThat(walletRepository.findByUserId(owner.getId())).isEmpty();
+    Wallet wallet = walletRepository.findByUserId(owner.getId()).orElseThrow();
+    assertThat(wallet.getBalance()).isZero();
+    assertThat(wallet.getCashbackBalance()).isZero();
+    assertThat(wallet.getStatus()).isEqualTo(WalletStatus.ACTIVE);
   }
 
   @Test
@@ -90,6 +96,7 @@ class OwnerSignupFlowTest {
 
     assertThat(userRepository.count()).isZero();
     assertThat(accountRepository.count()).isZero();
+    assertThat(walletRepository.count()).isZero();
   }
 
   @Test
@@ -106,6 +113,20 @@ class OwnerSignupFlowTest {
   }
 
   @Test
+  @DisplayName("점주 가입 중 지갑 저장이 실패하면 회원과 계좌도 저장되지 않는다")
+  void rollbackWhenWalletFails() {
+    doThrow(new IllegalStateException("지갑 저장 실패"))
+        .when(walletRepository)
+        .save(any(Wallet.class));
+
+    assertThatThrownBy(() -> authService.signupOwner(request(EMAIL, PHONE)))
+        .isInstanceOf(IllegalStateException.class);
+
+    assertThat(userRepository.count()).isZero();
+    assertThat(accountRepository.count()).isZero();
+  }
+
+  @Test
   @DisplayName("같은 이메일·전화번호로 이용자와 점주 계정을 하나씩 만들 수 있다(가입 순서와 무관)")
   void sameContactForBothRoles() {
     SignupResponse user = authService.signup(request(EMAIL, PHONE));
@@ -117,6 +138,7 @@ class OwnerSignupFlowTest {
     assertThat(accountRepository.findByUserId(user.id()).orElseThrow().getBalance())
         .isEqualTo(Account.INITIAL_BALANCE);
     assertThat(accountRepository.findByUserId(owner.id()).orElseThrow().getBalance()).isZero();
+    assertThat(walletRepository.count()).isEqualTo(4);
   }
 
   @Test
@@ -182,15 +204,16 @@ class OwnerSignupFlowTest {
       assertThat(results).contains(AuthErrorCode.DUPLICATE_EMAIL);
       assertThat(userRepository.count()).isEqualTo(1);
       assertThat(accountRepository.count()).isEqualTo(1);
+      assertThat(walletRepository.count()).isEqualTo(1);
     } finally {
       executor.shutdownNow();
     }
   }
 
-  // 가입한 점주가 지갑 없이도 가맹점 기능까지 갈 수 있는지 본다. 가맹점 쪽 데이터는 롤백으로 지운다
+  // 가입한 점주가 가맹점 기능까지 갈 수 있고, 지갑이 있어도 지갑 기능은 못 쓰는지 본다. 가맹점 쪽 데이터는 롤백으로 지운다
   @Test
   @Transactional
-  @DisplayName("가입한 점주는 로그인해 가맹점을 등록하고 점주 기능을 쓸 수 있다")
+  @DisplayName("가입한 점주는 로그인해 가맹점을 등록할 수 있고, 지갑 기능은 403 이다")
   void signedUpOwnerRegistersMerchant() throws Exception {
     postSignup("/api/owners/signup", EMAIL, PHONE, "123456").andExpect(status().isCreated());
     String body =
@@ -213,6 +236,9 @@ class OwnerSignupFlowTest {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"name\": \"새 점주 가맹점\", \"address\": \"인천광역시 남동구 1\"}"))
         .andExpect(status().isCreated());
+    mockMvc
+        .perform(get("/api/wallet").header("Authorization", "Bearer " + token))
+        .andExpect(status().isForbidden());
 
     assertThat(userRepository.findAllByEmail(EMAIL))
         .extracting(User::getRole)
