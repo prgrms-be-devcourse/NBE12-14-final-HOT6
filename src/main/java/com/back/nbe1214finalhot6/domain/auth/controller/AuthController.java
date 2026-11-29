@@ -36,7 +36,7 @@ public class AuthController {
   @Operation(
       summary = "점주 가입",
       description =
-          "점주(OWNER) 계정과 잔액 0원인 개인 모의계좌를 만든다. 지갑은 만들지 않는다. "
+          "점주(OWNER) 계정과 잔액 0원인 개인 모의계좌·지갑을 만든다. 점주는 지갑 기능을 쓸 수 없다. "
               + "입력 규칙은 회원가입과 같고, 이메일·전화번호는 점주·운영자 계정과만 겹칠 수 없다")
   @PostMapping("/owners/signup")
   public ResponseEntity<ApiResponse<SignupResponse>> signupOwner(
