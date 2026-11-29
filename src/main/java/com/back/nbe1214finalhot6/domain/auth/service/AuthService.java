@@ -68,13 +68,13 @@ public class AuthService {
     return SignupResponse.from(saved);
   }
 
-  /** 점주(OWNER)로 가입한다. 지갑 없이 잔액 0원인 개인 모의계좌만 만든다. */
+  /** 점주(OWNER)로 가입한다. 잔액 0원인 개인 모의계좌와 지갑을 만든다. 점주는 지갑 기능을 쓸 수 없다. */
   @Transactional
   public SignupResponse signupOwner(SignupRequest request) {
     User saved = saveNewUser(request, UserRole.OWNER, OWNER_SIGNUP_BLOCKING_ROLES);
 
-    // 계좌 생성이 실패하면 회원 저장까지 롤백됨
-    walletOpeningService.openOwnerAccount(saved.getId());
+    // 계좌나 지갑 생성이 실패하면 회원 저장까지 롤백됨
+    walletOpeningService.openOwner(saved.getId());
 
     return SignupResponse.from(saved);
   }

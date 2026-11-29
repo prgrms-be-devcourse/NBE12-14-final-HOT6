@@ -71,6 +71,21 @@ class WalletOpeningServiceTest {
     assertThat(walletRepository.findByUserId(USER_ID)).isPresent();
   }
 
+  @Test
+  @DisplayName("점주는 0원 모의계좌와 지갑(잔액 0, ACTIVE)이 만들어지고 계좌 원장은 없다")
+  void openOwner_createsEmptyAccountAndWallet() {
+    walletOpeningService.openOwner(USER_ID);
+
+    Account account = accountRepository.findByUserId(USER_ID).orElseThrow();
+    assertThat(account.getBalance()).isZero();
+    assertThat(ledgersOf(account.getId())).isEmpty();
+
+    Wallet wallet = walletRepository.findByUserId(USER_ID).orElseThrow();
+    assertThat(wallet.getBalance()).isZero();
+    assertThat(wallet.getCashbackBalance()).isZero();
+    assertThat(wallet.getStatus()).isEqualTo(WalletStatus.ACTIVE);
+  }
+
   // 이 테스트의 계좌에 쌓인 원장만 조회(다른 데이터에 영향받지 않도록)
   private List<AccountTransaction> ledgersOf(Long accountId) {
     return accountTransactionRepository.findAll().stream()
