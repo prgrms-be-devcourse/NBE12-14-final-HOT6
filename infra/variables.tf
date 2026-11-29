@@ -39,6 +39,12 @@ variable "db_instance_class" {
   default     = "db.t4g.micro"
 }
 
+variable "github_repository" {
+  description = "이미지 푸시 역할을 맡을 수 있는 GitHub 저장소(소유자/이름)"
+  type        = string
+  default     = "prgrms-be-devcourse/NBE12-14-final-HOT6"
+}
+
 variable "team_iam_user" {
   description = "운영 역할로 전환할 수 있는 팀 IAM 사용자 이름"
   type        = string

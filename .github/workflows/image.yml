@@ -1,0 +1,57 @@
+name: image
+
+# main 에 푸시되면 백엔드·프론트 이미지를 빌드해서 ECR 에 올린다. 서버에 배포하지는 않는다.
+# 저장된 액세스 키 없이 OIDC 로 AWS 역할을 맡는다. 역할은 main 브랜치의 워크플로만 맡을 수 있다.
+on:
+  push:
+    branches: [main]
+
+concurrency:
+  group: image-main
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  build-push:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ap-northeast-2
+
+      - id: ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: 이미지 빌드와 푸시
+        env:
+          REGISTRY: ${{ steps.ecr.outputs.registry }}
+          REPOSITORY: devcos-team06-app
+          # 프론트는 빌드할 때 값이 번들에 들어간다. 지도 Client ID 는 브라우저에 보이는 값이다(Secret 은 넣지 않는다).
+          NAVER_MAP_CLIENT_ID: ${{ vars.NAVER_MAP_CLIENT_ID }}
+        run: |
+          set -euo pipefail
+          TAG="${GITHUB_SHA::12}"
+
+          # 같은 커밋을 다시 실행해도 이미 올라간 태그는 건너뛴다(태그는 덮어쓸 수 없다)
+          build_push() {
+            local name="$1" context="$2"
+            shift 2
+            local image="${REGISTRY}/${REPOSITORY}:${name}-${TAG}"
+            if aws ecr describe-images --repository-name "$REPOSITORY" --image-ids "imageTag=${name}-${TAG}" > /dev/null 2>&1; then
+              echo "${name}-${TAG} 는 이미 있어 건너뜁니다"
+              return
+            fi
+            docker build "$@" -t "$image" "$context"
+            docker push "$image"
+          }
+
+          build_push backend .
+          build_push frontend ./frontend \
+            --build-arg BACKEND_URL=http://backend:8080 \
+            --build-arg "NEXT_PUBLIC_NAVER_MAP_CLIENT_ID=${NAVER_MAP_CLIENT_ID}"
