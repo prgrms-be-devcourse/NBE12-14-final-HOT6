@@ -6,6 +6,7 @@ import Header from "@/components/Header";
 import LogoutLink from "@/components/LogoutLink";
 import AddressSearch from "@/components/AddressSearch";
 import NaverMap, { type MapPoint } from "@/components/NaverMap";
+import RevenueProofCard from "@/components/RevenueProofCard";
 import { ApiError } from "@/lib/api";
 import { saveCtx } from "@/lib/devContext";
 import { getMyMerchant, updateMerchant } from "@/lib/endpoints";
@@ -73,6 +74,7 @@ export default function MerchantEditPage() {
           <div className="font-semibold">{f.name}</div>
           <span className={`badge mt-1 ${eligible ? "badge-ok" : "badge-warn"}`}>{eligible ? "적립 가능 가맹점" : "적립 제외 가맹점"}</span>
         </div>
+        {loaded && !eligible && <RevenueProofCard onApproved={() => { setEligible(true); setMsg({ ok: true, text: "증빙이 제출되어 적립 가능 가맹점이 되었어요" }); }} />}
         {input("name", "가맹점명")}
         <div>
           <span className="label">주소</span>
