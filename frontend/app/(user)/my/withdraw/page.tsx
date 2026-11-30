@@ -45,6 +45,11 @@ function WithdrawBody() {
             <div><div className="flex justify-between"><span>적립 예정 캐시백{p.pendingCashbackCount > 0 && ` (${p.pendingCashbackCount}건)`}</span><span className="font-semibold">{won(p.pendingCashbackAmount)}</span></div><div className="note">→ 탈퇴하면 소멸돼요</div></div>
             <div><div className="flex justify-between"><span>캐시백 잔액</span><span className={`font-semibold ${p.cashbackBalance < 0 ? "amt-out" : ""}`}>{won(p.cashbackBalance)}</span></div><div className="note">{p.cashbackBalance < 0 ? "→ 정산하지 않고 그대로 탈퇴돼요" : "→ 탈퇴하면 더 이상 쓸 수 없어요"}</div></div>
           </section>
+          <ul className="card-gray note list-disc space-y-1 !pl-8">
+            <li>남은 데브머니는 모의계좌로 환급돼요. 남은 캐시백은 쓸 수 없고 이용 내역은 다시 볼 수 없어요.</li>
+            <li>탈퇴 후 1개월 동안은 같은 이메일·전화번호로 다시 가입할 수 없어요.</li>
+            <li>이름·이메일·전화번호는 분리해 5년 동안 보관해요.</li>
+          </ul>
           <label className="flex items-center gap-2 text-[13px]"><input type="checkbox" className="h-4 w-4" checked={ok} onChange={(e) => setOk(e.target.checked)} /> 위 정산 내용을 확인했습니다</label>
           <button type="button" onClick={go} disabled={!ok} className="btn btn-danger disabled:opacity-40">간편비밀번호 확인 · 탈퇴하기</button>
         </>

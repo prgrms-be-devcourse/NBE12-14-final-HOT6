@@ -7,6 +7,7 @@ import Header from "@/components/Header";
 import LogoutLink from "@/components/LogoutLink";
 import WithdrawLockedDialog from "@/components/WithdrawLockedDialog";
 import { ApiError } from "@/lib/api";
+import { logout } from "@/lib/auth";
 import { won } from "@/lib/format";
 import { dropPin, peekPin } from "@/lib/pinStore";
 import { checkWithdrawal, isAlreadyWithdrawn, settleWithdrawal, type WithdrawalResult } from "@/lib/userApi";
@@ -38,6 +39,7 @@ export default function WithdrawDonePage() {
     finished.current = true;
     pinForResend.current = null;
     clearWithdrawal();
+    logout(); // 탈퇴가 끝나면 바로 로그인 정보를 지운다. 뒤로가기로 돌아가도 이전 내용이 보이지 않는다
     setState({ kind: "ok", res });
   };
 

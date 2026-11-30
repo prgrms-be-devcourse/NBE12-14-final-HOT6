@@ -39,8 +39,9 @@ function PinSetup({ signupHref, doneHref, request, guide }: Props) {
       clearSignupDraft();
       return { ok: true };
     } catch (e) {
-      // 이메일·전화번호 중복은 PIN 이 아니라 1단계 정보를 고쳐야 한다. 자동으로 돌려보내지 않고 사유와 이동 버튼을 보여 준다
-      if (e instanceof ApiError && (e.code === "AUTH-001" || e.code === "AUTH-002")) {
+      // 이메일·전화번호 중복(AUTH-001·002)과 재가입 제한(AUTH-009)은 PIN 이 아니라 1단계 정보를 고쳐야 한다.
+      // 자동으로 돌려보내지 않고 사유와 이동 버튼을 보여 준다
+      if (e instanceof ApiError && (e.code === "AUTH-001" || e.code === "AUTH-002" || e.code === "AUTH-009")) {
         setDup(true);
         return { ok: false, message: e.message };
       }
