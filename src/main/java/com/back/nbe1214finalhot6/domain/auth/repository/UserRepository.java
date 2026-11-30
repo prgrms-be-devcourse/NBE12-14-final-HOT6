@@ -61,15 +61,19 @@ public interface UserRepository extends JpaRepository<User, Long> {
   // 같은 이메일을 이용자 계정과 점주 계정이 함께 쓸 수 있어 여러 건이 나올 수 있다
   List<User> findAllByEmail(String email);
 
-  /** 인증 필터가 요청마다 확인하는 회원 상태와 PIN 잠금 시각. */
+  /** 인증 필터가 요청마다 확인하는 회원 상태, PIN 잠금 시각, 토큰을 거절하는 기준 시각. */
   interface AccountState {
     UserStatus getStatus();
 
     LocalDateTime getPinLockedAt();
+
+    LocalDateTime getTokensRevokedAt();
   }
 
   /** 객체가 아니라 값만 읽는다. 없는 회원이면 비어 있다. */
-  @Query("select u.status as status, u.pinLockedAt as pinLockedAt from User u where u.id = :id")
+  @Query(
+      "select u.status as status, u.pinLockedAt as pinLockedAt, "
+          + "u.tokensRevokedAt as tokensRevokedAt from User u where u.id = :id")
   Optional<AccountState> findAccountStateById(@Param("id") Long id);
 
   /**
@@ -104,15 +108,17 @@ public interface UserRepository extends JpaRepository<User, Long> {
   int resetPinFailCount(@Param("id") Long id);
 
   /**
-   * 활동 중인 회원의 간편비밀번호를 바꾸고 실패 횟수와 잠금을 초기화한다. 반영된 행이 0이면 활동 중인 회원이 아니다.
+   * 활동 중인 회원의 간편비밀번호를 바꾸고 실패 횟수와 잠금을 초기화하며, revokedAt 까지 발급한 액세스 토큰을 거절하게 한다. 반영된 행이 0이면 활동 중인
+   * 회원이 아니다.
    */
   @Modifying(clearAutomatically = true, flushAutomatically = true)
   @Query(
-      "update User u set u.pinHash = :pinHash, u.pinFailCount = 0, u.pinLockedAt = null "
-          + "where u.id = :id and u.status = :active")
+      "update User u set u.pinHash = :pinHash, u.pinFailCount = 0, u.pinLockedAt = null, "
+          + "u.tokensRevokedAt = :revokedAt where u.id = :id and u.status = :active")
   int resetPin(
       @Param("id") Long id,
       @Param("pinHash") String pinHash,
+      @Param("revokedAt") LocalDateTime revokedAt,
       @Param("active") UserStatus active);
 
   /**

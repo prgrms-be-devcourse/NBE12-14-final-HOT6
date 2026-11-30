@@ -65,6 +65,9 @@ public class User {
 
   private LocalDateTime withdrawnAt;
 
+  // 이 시각까지(같은 초 포함) 발급한 액세스 토큰은 받지 않는다. 간편비밀번호를 다시 정할 때 기록하고, 비어 있으면 모두 받는다
+  private LocalDateTime tokensRevokedAt;
+
   // 탈퇴하면 이메일·전화번호는 비우고 비교값만 남긴다. 재가입 제한 기간이 지나면 비교값도 지운다
   @Column(length = 64)
   private String emailHash;

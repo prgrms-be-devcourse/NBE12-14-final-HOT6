@@ -43,7 +43,8 @@ public class TokenSessionService {
       throw new BusinessException(CommonErrorCode.INVALID_TOKEN);
     }
     RefreshTokenService.Rotated rotated = refreshTokenService.rotate(refreshToken);
-    String accessToken = jwtProvider.createAccessToken(rotated.userId(), rotated.role());
+    String accessToken =
+        jwtProvider.createAccessToken(rotated.userId(), rotated.role(), rotated.issuedAt());
     return new Session(
         LoginResponse.bearer(accessToken, jwtProvider.accessTokenExpiresInSeconds()),
         rotated.refreshToken());

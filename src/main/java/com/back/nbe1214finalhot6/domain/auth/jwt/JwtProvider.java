@@ -56,12 +56,16 @@ public class JwtProvider {
   }
 
   public String createAccessToken(Long userId, UserRole role) {
-    Instant now = clock.instant();
+    return createAccessToken(userId, role, clock.instant());
+  }
+
+  /** 발급 시각을 정해서 만든다. 재발급처럼 발급 시각을 회원 행 잠금 안에서 정해야 할 때 쓴다. */
+  public String createAccessToken(Long userId, UserRole role, Instant issuedAt) {
     return Jwts.builder()
         .subject(String.valueOf(userId))
         .claim(ROLE_CLAIM, role.name())
-        .issuedAt(Date.from(now))
-        .expiration(Date.from(now.plus(accessTokenValidity)))
+        .issuedAt(Date.from(issuedAt))
+        .expiration(Date.from(issuedAt.plus(accessTokenValidity)))
         .signWith(key)
         .compact();
   }
@@ -78,10 +82,13 @@ public class JwtProvider {
     try {
       Claims claims = parser.parseSignedClaims(token).getPayload();
       String role = claims.get(ROLE_CLAIM, String.class);
-      if (role == null) { // 서명은 맞아도 역할이 없는 토큰은 받지 않는다
+      Date issuedAt = claims.getIssuedAt();
+      // 서명은 맞아도 역할이나 발급 시각이 없는 토큰은 받지 않는다
+      if (role == null || issuedAt == null) {
         throw new BusinessException(CommonErrorCode.INVALID_TOKEN);
       }
-      return new TokenClaims(Long.valueOf(claims.getSubject()), UserRole.valueOf(role));
+      return new TokenClaims(
+          Long.valueOf(claims.getSubject()), UserRole.valueOf(role), issuedAt.toInstant());
     } catch (ExpiredJwtException e) {
       throw new BusinessException(CommonErrorCode.EXPIRED_TOKEN);
     } catch (JwtException | IllegalArgumentException e) {
