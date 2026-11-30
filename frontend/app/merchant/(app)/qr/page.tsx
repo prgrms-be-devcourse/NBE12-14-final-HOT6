@@ -33,12 +33,17 @@ export default function MerchantQrPage() {
 
   const expire = useCallback(() => setStatus((s) => (s === "WAITING" ? "EXPIRED" : s)), []);
 
+  // 한도는 서버가 정한다. 한도를 넘는 금액은 입력되지 않게 한도에서 멈춘다. 아직 못 불러왔으면 막지 않고, 넘기면 서버가 거절한다
+  const maxAmount = useLoad(() => getQrLimit(), []).data?.maxAmount;
+  const capped = (v: number) => (maxAmount != null ? Math.min(maxAmount, v) : v);
+  const value = capped(amount); // 한도를 불러오기 전에 넣은 금액도 한도까지만 쓴다
+
   const create = async () => {
     setError("");
     setBusy(true);
     setCopied(false);
     try {
-      const res = await createDynamicQr(amount);
+      const res = await createDynamicQr(value);
       setQr(res);
       setStatus("WAITING");
       saveCtx({ merchantQrToken: res.token });
@@ -59,10 +64,6 @@ export default function MerchantQrPage() {
     }
   };
 
-  // 한도는 서버가 정한다. 아직 못 불러왔으면 검사하지 않고, 넘기면 서버가 거절한다
-  const maxAmount = useLoad(() => getQrLimit(), []).data?.maxAmount;
-  const over = maxAmount != null && amount > maxAmount;
-
   // 해지를 신청했거나 해지된 가맹점은 QR을 만들 수 없다. 상태를 못 읽었으면 폼을 그대로 두고 서버가 거절하게 한다
   const merchantStatus = useLoad(() => getMyMerchant(), []).data?.status;
   if (merchantStatus && merchantStatus !== "ACTIVE") {
@@ -81,17 +82,17 @@ export default function MerchantQrPage() {
         <div>
           <label htmlFor="amt" className="label">결제 금액</label>
           <div className="flex items-center gap-2">
-            <input id="amt" inputMode="numeric" className="field text-right text-lg font-medium" value={amount.toLocaleString("ko-KR")} onChange={(e) => setAmount(Number(e.target.value.replace(/\D/g, "")) || 0)} />
+            <input id="amt" inputMode="numeric" className="field text-right text-lg font-medium" value={value.toLocaleString("ko-KR")} onChange={(e) => setAmount(capped(Number(e.target.value.replace(/\D/g, "")) || 0))} />
             <span>원</span>
           </div>
+          {maxAmount != null && <p className="note mt-1">한 번에 최대 {won(maxAmount)}까지 만들 수 있어요</p>}
         </div>
         <div className="-mt-2 flex flex-wrap gap-2">
-          {[1000, 5000, 10000].map((v) => <button key={v} type="button" onClick={() => setAmount((a) => a + v)} className="chip">+{v.toLocaleString("ko-KR")}</button>)}
+          {[1000, 5000, 10000].map((v) => <button key={v} type="button" onClick={() => setAmount((a) => capped(capped(a) + v))} className="chip">+{v.toLocaleString("ko-KR")}</button>)}
           <button type="button" onClick={() => setAmount(0)} className="chip">지우기</button>
         </div>
-        {over && <p role="alert" className="text-[13px] font-medium text-red-600">결제 한도({won(maxAmount ?? 0)})를 넘는 금액은 QR을 만들 수 없어요</p>}
         {error && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-[13px] font-medium text-red-700">{error}</p>}
-        <button type="button" onClick={create} disabled={busy || amount === 0 || over} className="btn btn-primary disabled:opacity-40">{busy ? "만드는 중…" : "QR 생성"}</button>
+        <button type="button" onClick={create} disabled={busy || value === 0} className="btn btn-primary disabled:opacity-40">{busy ? "만드는 중…" : "QR 생성"}</button>
 
         {qr && status && (
           <section className="card text-center">
