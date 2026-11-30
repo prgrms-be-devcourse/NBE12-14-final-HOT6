@@ -26,11 +26,13 @@ public enum AuthErrorCode implements ErrorCode {
   PIN_MISMATCH("AUTH-005", HttpStatus.BAD_REQUEST, "PIN이 일치하지 않습니다"),
   PIN_LOCKED("AUTH-006", HttpStatus.CONFLICT, "PIN이 5회 틀려 잠겼습니다. 잠긴 지 10분이 지나면 다시 시도할 수 있습니다"),
 
-  // 탈퇴. 점주·운영자는 MVP 에서 탈퇴할 수 없다. 금액이 달라졌으면 메시지에 현재 환불 금액을 직접 넣는다
+  // 탈퇴. AUTH-007 은 이용자 탈퇴를 점주·운영자가 요청한 경우다. 금액이 달라졌으면 메시지에 현재 환불 금액을 직접 넣는다
   WITHDRAW_NOT_ALLOWED("AUTH-007", HttpStatus.CONFLICT, "점주와 운영자는 탈퇴할 수 없습니다"),
   WITHDRAW_AMOUNT_CHANGED("AUTH-008", HttpStatus.CONFLICT, "환불 금액이 바뀌었습니다. 다시 확인해 주세요"),
   REJOIN_TOO_EARLY(
-      "AUTH-009", HttpStatus.CONFLICT, "탈퇴 후 1개월 동안은 같은 이메일·전화번호로 다시 가입할 수 없습니다");
+      "AUTH-009", HttpStatus.CONFLICT, "탈퇴 후 1개월 동안은 같은 이메일·전화번호로 다시 가입할 수 없습니다"),
+  // 점주 탈퇴. 영업 중이면 해지 신청부터 하라는 안내를 메시지에 직접 넣는다
+  OWNER_MERCHANT_NOT_CLOSED("AUTH-010", HttpStatus.CONFLICT, "해지 정산이 끝난 뒤 탈퇴할 수 있습니다");
 
   private final String code;
   private final HttpStatus status;

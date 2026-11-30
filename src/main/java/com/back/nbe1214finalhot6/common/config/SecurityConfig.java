@@ -102,10 +102,12 @@ public class SecurityConfig {
                     // PIN 검증은 이용자와 점주가 쓴다. 운영자는 못 쓴다
                     .requestMatchers(HttpMethod.POST, "/api/users/pin/verify")
                     .hasAnyRole("USER", "OWNER")
-                    // 탈퇴는 이용자만 요청할 수 있다. 점주 탈퇴는 아직 지원하지 않는다
+                    // 이용자 탈퇴는 이용자만, 점주 탈퇴는 점주만 요청할 수 있다. 운영자는 탈퇴할 수 없다
                     .requestMatchers(
                         HttpMethod.POST, "/api/users/withdraw", "/api/users/withdraw/settle")
                     .hasRole("USER")
+                    .requestMatchers(HttpMethod.POST, "/api/owners/withdraw")
+                    .hasRole("OWNER")
                     // 나머지는 로그인만 하면 된다
                     .anyRequest()
                     .authenticated());

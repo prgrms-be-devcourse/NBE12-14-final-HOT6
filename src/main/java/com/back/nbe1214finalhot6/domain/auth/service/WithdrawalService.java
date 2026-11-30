@@ -38,7 +38,7 @@ import org.springframework.transaction.annotation.Transactional;
  * </ol>
  *
  * <p>음수 캐시백은 정산하지 않고 감수한다(팀 합의). 데브머니로 상계하지 않고 계좌에서 충전하지도 않으며 음수가 남아 있어도 탈퇴할 수 있다. 양수 캐시백 자체의 소멸은 MVP
- * 이후(이슈 #27)다. 점주·운영자는 MVP 에서 탈퇴할 수 없다.
+ * 이후(이슈 #27)다. 점주는 {@link OwnerWithdrawalService}로 탈퇴하고, 운영자는 탈퇴할 수 없다.
  */
 @Service
 @RequiredArgsConstructor
