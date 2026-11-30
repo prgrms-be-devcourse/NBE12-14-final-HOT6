@@ -57,6 +57,12 @@ variable "github_repository_id" {
   default     = "1456305426"
 }
 
+variable "github_deploy_environment" {
+  description = "서버 배포 job 이 쓰는 GitHub 환경 이름. 이 환경에 승인자와 배포 가능 브랜치(main)를 설정해 두고, 배포 역할은 이 환경의 job 만 맡을 수 있다."
+  type        = string
+  default     = "production"
+}
+
 variable "image_push_branches" {
   description = "ECR 이미지 푸시 역할을 맡을 수 있는 브랜치. 이미지 빌드 시험이 끝나 main 만 허용한다."
   type        = list(string)
