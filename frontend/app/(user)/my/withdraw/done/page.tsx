@@ -7,6 +7,7 @@ import Header from "@/components/Header";
 import LogoutLink from "@/components/LogoutLink";
 import WithdrawLockedDialog from "@/components/WithdrawLockedDialog";
 import { ApiError } from "@/lib/api";
+import { logout } from "@/lib/auth";
 import { won } from "@/lib/format";
 import { dropPin, peekPin } from "@/lib/pinStore";
 import { checkWithdrawal, isAlreadyWithdrawn, settleWithdrawal, type WithdrawalResult } from "@/lib/userApi";
@@ -125,7 +126,7 @@ export default function WithdrawDonePage() {
   if (state.kind === "none")
     return <><Header title="회원 탈퇴" back="/my" /><div className="px-5 pt-20 text-center"><p className="text-sm text-zinc-500">확인한 정산 내용이 없어요</p><Link href="/my/withdraw" className="btn btn-primary mt-4">정산 내용 확인하기</Link></div></>;
   if (state.kind === "locked")
-    return <><Header title="회원 탈퇴" back="/my" /><WithdrawLockedDialog onConfirm={() => router.replace("/my")} /></>;
+    return <><Header title="회원 탈퇴" back="/my" /><WithdrawLockedDialog onConfirm={() => { logout(); router.replace("/locked"); }} /></>;
   if (state.kind === "error") {
     const unknown = state.retry === "send" || state.retry === "check";
     return (

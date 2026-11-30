@@ -33,7 +33,7 @@ export default function PinPad({ mode, doneHref, lockedHref = "/locked", onSubmi
     // 이동 중에는 pending 으로 "확인하는 중" 을 이어서 보여 준다.
     setBusy(false);
     if (res.ok) return startTransition(() => router.push(doneHref));
-    if (res.locked) return startTransition(() => router.push(lockedHref));
+    if (res.locked) return startTransition(() => router.replace(lockedHref));
     if (mode === "set") setFirst(null);
     setError(res.message);
   };

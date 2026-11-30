@@ -11,7 +11,7 @@ import { holdPin } from "@/lib/pinStore";
 import { isAlreadyWithdrawn, verifyPin } from "@/lib/userApi";
 import { clearWithdrawal } from "@/lib/withdrawPending";
 
-// 탈퇴할 때의 간편비밀번호 화면. 잠기면 잠금 화면 대신 안내 창을 띄우고, 이미 탈퇴한 계정이면 완료를 안내한다
+// 탈퇴할 때의 간편비밀번호 화면. 잠기면 안내 창을 띄운 뒤 로그아웃해 잠금 화면으로 보내고, 이미 탈퇴한 계정이면 완료를 안내한다
 export default function WithdrawPinPad() {
   const router = useRouter();
   const [dialog, setDialog] = useState<"locked" | "done" | null>(null);
@@ -43,7 +43,7 @@ export default function WithdrawPinPad() {
   return (
     <>
       <PinPad mode="enter" doneHref="/my/withdraw/done" onSubmit={submit} />
-      {dialog === "locked" && <WithdrawLockedDialog onConfirm={() => { setDialog(null); router.push("/my"); }} />}
+      {dialog === "locked" && <WithdrawLockedDialog onConfirm={() => { setDialog(null); logout(); router.push("/locked"); }} />}
       {dialog === "done" && (
         <AlertDialog
           title="탈퇴가 완료되었어요"
