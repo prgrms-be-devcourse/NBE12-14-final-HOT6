@@ -1,5 +1,5 @@
 import LockedNotice from "@/components/LockedNotice";
 
 export default function LockedPage() {
-  return <LockedNotice loginHref="/login" loginLabel="로그인" />;
+  return <LockedNotice resetHref="/locked/reset" loginHref="/login" loginLabel="로그인" />;
 }
