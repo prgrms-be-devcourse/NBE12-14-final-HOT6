@@ -80,40 +80,24 @@ class AuthServiceLoginTest {
     verify(jwtProvider, never()).createAccessToken(any(), any());
   }
 
-  // 비밀번호가 맞은 본인에게만 탈퇴 안내를 하는지 확인
+  // 탈퇴한 계정은 없는 계정과 똑같이 다룬다. 비밀번호가 맞아도 같은 에러이고, 비교 시간을 맞추려고 비교는 한 번 한다
   @Test
-  @DisplayName("탈퇴한 회원이 비밀번호까지 맞으면 WITHDRAWN_USER 로 안내한다")
+  @DisplayName("탈퇴한 회원은 비밀번호가 맞아도 LOGIN_FAILED 이다")
   void login_withdrawnUser() {
     User user = user(7L, UserRole.USER, UserStatus.WITHDRAWN);
     given(userRepository.findAllByEmail("user@example.com")).willReturn(List.of(user));
-    given(passwordEncoder.matches("Password1!", "hashed-pw")).willReturn(true);
-
-    assertLoginFailed(request, AuthErrorCode.WITHDRAWN_USER);
-
-    verify(jwtProvider, never()).createAccessToken(any(), any());
-  }
-
-  // 비밀번호를 모르는 사람이 탈퇴 여부를 알아내지 못하도록, 비밀번호가 틀리면 탈퇴 계정도 같은 에러다
-  @Test
-  @DisplayName("탈퇴한 회원이어도 비밀번호가 틀리면 LOGIN_FAILED 이다(탈퇴 여부를 알려 주지 않는다)")
-  void login_withdrawnUserWithWrongPassword() {
-    User user = user(7L, UserRole.USER, UserStatus.WITHDRAWN);
-    given(userRepository.findAllByEmail("user@example.com")).willReturn(List.of(user));
-    given(passwordEncoder.matches("Password1!", "hashed-pw")).willReturn(false);
 
     assertLoginFailed(request);
 
+    verify(passwordEncoder).matches(eq("Password1!"), anyString());
     verify(jwtProvider, never()).createAccessToken(any(), any());
   }
 
   private void assertLoginFailed(LoginRequest loginRequest) {
-    assertLoginFailed(loginRequest, AuthErrorCode.LOGIN_FAILED);
-  }
-
-  private void assertLoginFailed(LoginRequest loginRequest, AuthErrorCode expected) {
     assertThatThrownBy(() -> authService.login(loginRequest))
         .isInstanceOfSatisfying(
-            BusinessException.class, e -> assertThat(e.getErrorCode()).isEqualTo(expected));
+            BusinessException.class,
+            e -> assertThat(e.getErrorCode()).isEqualTo(AuthErrorCode.LOGIN_FAILED));
   }
 
   private User user(Long id, UserRole role, UserStatus status) {

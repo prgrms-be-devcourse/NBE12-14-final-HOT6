@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
+import static org.mockito.BDDMockito.willThrow;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -36,6 +37,7 @@ class AuthServiceTest {
   @Mock private UserRepository userRepository;
   @Mock private PasswordEncoder passwordEncoder;
   @Mock private WalletOpeningService walletOpeningService;
+  @Mock private RejoinRestriction rejoinRestriction;
   @InjectMocks private AuthService authService;
 
   private final SignupRequest request =
@@ -77,7 +79,10 @@ class AuthServiceTest {
   @Test
   @DisplayName("이미 등록된 이메일이면 DUPLICATE_EMAIL 예외가 나고 저장되지 않는다")
   void signup_duplicateEmail() {
-    given(userRepository.existsByRoleInAndEmail(any(), eq("user@example.com"))).willReturn(true);
+    given(
+            userRepository.existsByRoleInAndEmailAndStatus(
+                any(), eq("user@example.com"), eq(UserStatus.ACTIVE)))
+        .willReturn(true);
 
     assertThatThrownBy(() -> authService.signup(request))
         .isInstanceOfSatisfying(
@@ -92,12 +97,31 @@ class AuthServiceTest {
   @Test
   @DisplayName("이미 등록된 전화번호면 DUPLICATE_PHONE 예외가 나고 저장되지 않는다")
   void signup_duplicatePhone() {
-    given(userRepository.existsByRoleInAndPhone(any(), eq("01012345678"))).willReturn(true);
+    given(
+            userRepository.existsByRoleInAndPhoneAndStatus(
+                any(), eq("01012345678"), eq(UserStatus.ACTIVE)))
+        .willReturn(true);
 
     assertThatThrownBy(() -> authService.signup(request))
         .isInstanceOfSatisfying(
             BusinessException.class,
             e -> assertThat(e.getErrorCode()).isEqualTo(AuthErrorCode.DUPLICATE_PHONE));
+
+    verify(userRepository, never()).saveAndFlush(any());
+    verifyNoInteractions(passwordEncoder, walletOpeningService);
+  }
+
+  @Test
+  @DisplayName("탈퇴한 지 얼마 안 된 값이면 REJOIN_TOO_EARLY 예외가 나고 저장되지 않는다")
+  void signup_rejoinTooEarly() {
+    willThrow(new BusinessException(AuthErrorCode.REJOIN_TOO_EARLY))
+        .given(rejoinRestriction)
+        .check(any(), eq("user@example.com"), eq("01012345678"));
+
+    assertThatThrownBy(() -> authService.signup(request))
+        .isInstanceOfSatisfying(
+            BusinessException.class,
+            e -> assertThat(e.getErrorCode()).isEqualTo(AuthErrorCode.REJOIN_TOO_EARLY));
 
     verify(userRepository, never()).saveAndFlush(any());
     verifyNoInteractions(passwordEncoder, walletOpeningService);

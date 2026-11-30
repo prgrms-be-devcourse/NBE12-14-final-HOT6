@@ -109,6 +109,7 @@ function SignupFields({ title, pinHref, loginHref }: Props) {
             <input type="checkbox" className="h-4 w-4" checked={agree}
                    onChange={(e) => setAgree(e.target.checked)}/> 이용약관 · 개인정보 수집 동의
           </label>
+          <p className="note">탈퇴하면 이름·이메일·전화번호는 분리해 5년 동안 보관해요.</p>
           {show("agree") &&
               <p role="alert" className="text-[12px] font-medium text-red-600">{show("agree")}</p>}
           <button type="submit" className="btn btn-primary">다음 · 간편비밀번호 설정</button>

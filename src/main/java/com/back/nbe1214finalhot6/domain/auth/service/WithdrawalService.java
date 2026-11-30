@@ -34,7 +34,7 @@ import org.springframework.transaction.annotation.Transactional;
  *   <li>지갑 행을 잠근다. 탈퇴 중에 들어온 결제·입금은 기다렸다가 탈퇴한 지갑이라 거절된다(WAL-002)
  *   <li>남은 데브머니를 모의계좌로 환불한다(환불 서비스 재사용, 원장 기록)
  *   <li>적립 예정(PENDING) 캐시백을 소멸시키고 확보한 예산을 되돌린다(건별 취소)
- *   <li>지갑과 회원을 탈퇴 상태로 바꾼다
+ *   <li>지갑을 탈퇴 상태로 바꾸고, 회원은 개인정보를 암호화해 분리 보관한 뒤 비우고 탈퇴 상태로 바꾼다({@link WithdrawnUserAnonymizer})
  * </ol>
  *
  * <p>음수 캐시백은 정산하지 않고 감수한다(팀 합의). 데브머니로 상계하지 않고 계좌에서 충전하지도 않으며 음수가 남아 있어도 탈퇴할 수 있다. 양수 캐시백 자체의 소멸은 MVP
@@ -49,6 +49,7 @@ public class WithdrawalService {
   private final CashbackEarningRepository earningRepository;
   private final RefundService refundService;
   private final CashbackService cashbackService;
+  private final WithdrawnUserAnonymizer anonymizer;
   private final Clock clock;
 
   /** 실행했을 때 일어날 일을 미리 보여 준다. 아무것도 바꾸지 않는다. */
@@ -76,7 +77,7 @@ public class WithdrawalService {
   @Transactional
   public WithdrawalResult settle(
       Long userId, Long walletId, long expectedRefundAmount, String idempotencyKey) {
-    requireWithdrawable(userId);
+    User user = requireWithdrawable(userId);
 
     // 1. 지갑 행 잠금. 이 트랜잭션에서 지갑을 가장 먼저 읽는 곳이어야 최신 잔액을 본다
     Wallet wallet =
@@ -104,21 +105,17 @@ public class WithdrawalService {
       cashbackService.cancel(earning.getPaymentId());
     }
 
-    // 5. 지갑과 회원을 탈퇴로. 지갑은 잠근 상태에서 같은 객체를 바꾸고, 회원은 다른 요청의 변경을 덮어쓰지 않게 상태만 조건부로 바꾼다
+    // 5. 지갑과 회원을 탈퇴로. 지갑은 잠근 상태에서 같은 객체를 바꾸고, 회원은 개인정보를 보관한 뒤 필요한 칸만 조건부로 바꾼다.
+    // 이미 탈퇴한 회원이면 AUTH-004 가 나고 전부 되돌린다
     LocalDateTime now = LocalDateTime.now(clock);
     wallet.withdraw(now);
-    int changed =
-        userRepository.markWithdrawn(userId, now, UserStatus.ACTIVE, UserStatus.WITHDRAWN);
-    if (changed != 1) {
-      // 지갑을 잠근 상태라 동시에 다른 탈퇴가 끼어들 수 없다. 여기에 오면 이미 탈퇴한 것이므로 전부 되돌린다
-      throw new BusinessException(AuthErrorCode.WITHDRAWN_USER);
-    }
+    anonymizer.withdraw(user, now);
 
     return new WithdrawalResult(refundAmount, pending.size(), sum(pending), now);
   }
 
   // 활동 중인 일반 이용자(USER)만 탈퇴할 수 있다. 역할은 토큰이 아니라 DB의 현재 값으로 본다
-  private void requireWithdrawable(Long userId) {
+  private User requireWithdrawable(Long userId) {
     User user =
         userRepository
             .findById(userId)
@@ -129,6 +126,7 @@ public class WithdrawalService {
     if (user.getRole() != UserRole.USER) {
       throw new BusinessException(AuthErrorCode.WITHDRAW_NOT_ALLOWED);
     }
+    return user;
   }
 
   // 내 지갑이고 아직 탈퇴하지 않았는지

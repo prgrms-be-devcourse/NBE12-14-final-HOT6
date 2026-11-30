@@ -155,23 +155,15 @@ class OwnerSignupFlowTest {
   }
 
   @Test
-  @DisplayName("운영자와 탈퇴한 점주의 이메일·전화번호로는 점주로 가입할 수 없다")
+  @DisplayName("운영자의 이메일·전화번호로는 점주로 가입할 수 없다")
   void reservedContacts() {
     save(EMAIL, PHONE, UserRole.ADMIN);
-    User withdrawn = save("gone@devpay.com", "01055550003", UserRole.OWNER);
-    jdbcTemplate.update("update users set status = 'WITHDRAWN' where id = ?", withdrawn.getId());
 
     assertError(
         () -> authService.signupOwner(request(EMAIL, "01055550002")),
         AuthErrorCode.DUPLICATE_EMAIL);
     assertError(
         () -> authService.signupOwner(request("second@devpay.com", PHONE)),
-        AuthErrorCode.DUPLICATE_PHONE);
-    assertError(
-        () -> authService.signupOwner(request("gone@devpay.com", "01055550002")),
-        AuthErrorCode.DUPLICATE_EMAIL);
-    assertError(
-        () -> authService.signupOwner(request("second@devpay.com", "01055550003")),
         AuthErrorCode.DUPLICATE_PHONE);
   }
 
