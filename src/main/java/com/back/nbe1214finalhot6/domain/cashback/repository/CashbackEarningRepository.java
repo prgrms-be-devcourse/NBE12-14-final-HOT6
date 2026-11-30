@@ -185,6 +185,19 @@ public interface CashbackEarningRepository
       @Param("to") LocalDateTime to,
       @Param("statuses") Collection<EarningStatus> statuses);
 
+  /** 접수 기간의 데브머니 결제금액 합계. 상태가 {@code statuses} 중 하나인 건만 더하며 없으면 0 이다. */
+  @Query(
+      """
+      select coalesce(sum(e.walletUsedAmount), 0L) from CashbackEarning e
+      where e.requestedAt >= :from and e.requestedAt < :to and e.status in :statuses
+      """)
+  long sumWalletUsedRequestedBetween(
+      @Param("from") LocalDateTime from,
+      @Param("to") LocalDateTime to,
+      @Param("statuses") Collection<EarningStatus> statuses);
+
+  boolean existsByRequestedAtBefore(LocalDateTime time);
+
   /** {@link #sumAmountRequestedBetween} 를 접수일별로 나눈 합계. 적립 건이 없는 날은 결과에 없다. */
   @Query(
       """

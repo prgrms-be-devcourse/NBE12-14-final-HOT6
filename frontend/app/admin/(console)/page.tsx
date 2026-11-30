@@ -4,6 +4,7 @@ import Link from "next/link";
 import BudgetGauge from "@/components/BudgetGauge";
 import ForecastAccuracyTable from "@/components/ForecastAccuracyTable";
 import ForecastChart from "@/components/ForecastChart";
+import SameMonthReference from "@/components/SameMonthReference";
 import { ApiError } from "@/lib/api";
 import {
   getAdminNotices, getAnnualBudget, getForecast, getMonthlyBudget, getPayoutStatus, getPolicies, getSettings, STATUS_TEXT, thisYearMonth,
@@ -113,6 +114,7 @@ export default function AdminDashboardPage() {
         <h2 className="mb-3 text-lg font-bold">소진 예측 <span className="note">(최근 7일 수요 기반{f ? ` · 모델 ${f.assumptions.modelVersion}` : ""})</span></h2>
         {forecast.error && <p className="note">{forecast.error}</p>}
         {f && <ForecastChart forecast={f} />}
+        <SameMonthReference />
         <ForecastAccuracyTable />
       </section>
 

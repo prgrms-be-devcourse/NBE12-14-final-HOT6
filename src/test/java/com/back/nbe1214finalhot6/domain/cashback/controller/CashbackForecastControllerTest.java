@@ -15,10 +15,12 @@ import com.back.nbe1214finalhot6.domain.cashback.dto.ForecastPoint;
 import com.back.nbe1214finalhot6.domain.cashback.dto.ForecastResponse;
 import com.back.nbe1214finalhot6.domain.cashback.dto.ForecastScenario;
 import com.back.nbe1214finalhot6.domain.cashback.dto.RateSuggestionResponse;
+import com.back.nbe1214finalhot6.domain.cashback.dto.SameMonthReferenceResponse;
 import com.back.nbe1214finalhot6.domain.cashback.exception.CashbackErrorCode;
 import com.back.nbe1214finalhot6.domain.cashback.service.CashbackForecastAccuracyService;
 import com.back.nbe1214finalhot6.domain.cashback.service.CashbackForecastService;
 import com.back.nbe1214finalhot6.domain.cashback.service.CashbackRateSuggestionService;
+import com.back.nbe1214finalhot6.domain.cashback.service.CashbackSameMonthReferenceService;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
@@ -44,6 +46,7 @@ class CashbackForecastControllerTest {
   @MockitoBean private CashbackForecastService forecastService;
   @MockitoBean private CashbackForecastAccuracyService accuracyService;
   @MockitoBean private CashbackRateSuggestionService suggestionService;
+  @MockitoBean private CashbackSameMonthReferenceService sameMonthService;
 
   private ForecastResponse sample() {
     ForecastScenario scenario =
@@ -178,5 +181,39 @@ class CashbackForecastControllerTest {
   @DisplayName("이용자는 예측 오차를 볼 수 없다")
   void accuracy_forbidden() throws Exception {
     mockMvc.perform(get(URL + "/accuracy")).andExpect(status().isForbidden());
+  }
+
+  // 목적: 평균 증감률과 해별 값이 내려가고, 없는 요율은 비어 있는지 확인한다.
+  @Test
+  @DisplayName("지난 해 같은 달 지표를 반환한다")
+  void sameMonth_ok() throws Exception {
+    given(sameMonthService.reference())
+        .willReturn(
+            new SameMonthReferenceResponse(
+                11,
+                new BigDecimal("-0.0540"),
+                List.of(
+                    new SameMonthReferenceResponse.Observation(
+                        "2025-11",
+                        SameMonthReferenceResponse.Source.INCHEON,
+                        new BigDecimal("-0.0914"),
+                        null))));
+
+    mockMvc
+        .perform(get(URL + "/same-month"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.data.month").value(11))
+        .andExpect(jsonPath("$.data.changeRate").value(-0.054))
+        .andExpect(jsonPath("$.data.history[0].yearMonth").value("2025-11"))
+        .andExpect(jsonPath("$.data.history[0].source").value("INCHEON"))
+        .andExpect(jsonPath("$.data.history[0].rateNote").doesNotExist());
+  }
+
+  // 목적: 운영자가 아니면 지난 해 지표를 볼 수 없는지 확인한다.
+  @Test
+  @WithMockUser(roles = "USER")
+  @DisplayName("이용자는 지난 해 지표를 볼 수 없다")
+  void sameMonth_forbidden() throws Exception {
+    mockMvc.perform(get(URL + "/same-month")).andExpect(status().isForbidden());
   }
 }
