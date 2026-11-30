@@ -50,6 +50,23 @@ jobs:
       - name: 백엔드 테스트
         run: ./gradlew --no-daemon test
 
+      # Gradle 은 테스트 개수를 출력하지 않아서, 결과 XML 을 합산해 실행 요약에 남긴다. 0개로 통과하는 실수를 한눈에 알아보려는 것이다
+      - name: 테스트 개수 요약
+        if: always()
+        run: |
+          python3 - <<'PY' | tee -a "$GITHUB_STEP_SUMMARY"
+          import glob
+          import xml.etree.ElementTree as ET
+          total = failures = errors = skipped = 0
+          for path in glob.glob("build/test-results/test/*.xml"):
+              suite = ET.parse(path).getroot()
+              total += int(suite.get("tests", 0))
+              failures += int(suite.get("failures", 0))
+              errors += int(suite.get("errors", 0))
+              skipped += int(suite.get("skipped", 0))
+          print(f"### 백엔드 테스트: {total}개 실행, 실패 {failures}, 오류 {errors}, 건너뜀 {skipped}")
+          PY
+
       - name: 실패한 테스트 보고서 올리기
         if: failure()
         uses: actions/upload-artifact@v4
