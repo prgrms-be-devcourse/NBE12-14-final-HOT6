@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { getAnnualOverview, type AnnualOverviewMonth } from "@/lib/adminApi";
+import { getAnnualOverview, type AnnualOverview, type AnnualOverviewMonth } from "@/lib/adminApi";
 import { pctText } from "@/lib/cashbackApi";
 import { won } from "@/lib/format";
 import { useLoad } from "@/lib/useLoad";
@@ -14,6 +14,15 @@ const BAR = 15; // 막대 너비
 const shortWon = (n: number) => (n < 10_000 ? `${Math.round(n).toLocaleString("ko-KR")}원` : `${(Math.round(n / 1_000) / 10).toLocaleString("ko-KR")}만`);
 const budgetOf = (m: AnnualOverviewMonth) => m.allocatedAmount + m.carriedInAmount - m.carriedOutAmount;
 const spendOf = (m: AnnualOverviewMonth) => m.paidAmount + m.reservedAmount + (m.forecastAmount ?? 0);
+
+// 예상 소모를 어떻게 냈는지, 못 냈으면 왜인지 알려 준다
+function forecastNote(d: AnnualOverview) {
+  const base = `${d.baseMonth.slice(0, 4)}년 ${Number(d.baseMonth.slice(5))}월`;
+  if (d.forecastStatus === "NO_BASE_SPEND") return `직전에 끝난 ${base}의 소모가 없어 예상 소모와 부족을 표시하지 않아요.`;
+  if (d.forecastStatus === "NO_RATIO") return "12달 자료가 모두 있는 지난 해가 없어 예상 소모와 부족을 표시하지 않아요.";
+  const rate = d.baseRate != null ? `와 요율 비율(그 달 기본 요율 ÷ ${base} 요율 ${pctText(d.baseRate)})` : "";
+  return `예상 소모는 직전에 끝난 ${base}의 소모(${won(d.baseAmount)})에 지난 해들의 달 흐름 비율${rate}을 곱한 달 단위 참고값이에요. 이번 달은 달 예상에서 이미 집행·확보한 금액을 뺀 나머지이고, 달 중 요율 인하는 반영하지 않아요. 부족은 예상 소모 가운데 대비금을 남기고는 감당하지 못하는 금액이에요.`;
+}
 
 // 월별 예산 집행(연간). 달마다 왼쪽은 예산(배정과 이월), 오른쪽은 소모(집행, 확보, 예상)
 export default function AnnualBudgetChart({ year }: { year: number }) {
@@ -128,7 +137,7 @@ export default function AnnualBudgetChart({ year }: { year: number }) {
               </table>
             </div>
           </details>
-          <p className="note">예상 소모는 최근 7일의 하루 수요({won(Math.round(data.dailyDemand))}{data.referenceRate != null ? `, 지금 요율 ${pctText(data.referenceRate)} 기준` : ""})를 날마다 그날 요율에 비례해 더한 값이에요. 이번 달은 남은 날, 앞으로의 달은 그 달 전체이고, 결제 건수와 계절 변화는 넣지 않았어요. 부족은 예상 소모 가운데 대비금을 남기고는 감당하지 못하는 금액이에요.</p>
+          <p className="note">{forecastNote(data)}</p>
         </>
       )}
     </section>
