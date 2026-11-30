@@ -13,7 +13,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** 가입할 때 모의계좌를 만듦. 이용자는 가입 보너스 원장과 지갑까지 만들고, 점주는 계좌만 만듦. 가입 트랜잭션에 참여함. */
+/** 가입할 때 모의계좌와 지갑을 만듦. 이용자 계좌에는 초기 잔액과 가입 보너스 원장이 있고, 점주 계좌는 0원임. 가입 트랜잭션에 참여함. */
 @Service
 @RequiredArgsConstructor
 public class WalletOpeningService {
@@ -46,9 +46,11 @@ public class WalletOpeningService {
     walletRepository.save(Wallet.create(userId, now));
   }
 
-  // 점주는 결제·충전을 하지 않으므로 지갑 없이 잔액 0원인 개인 모의계좌만 만듦
+  // 점주는 잔액 0원인 개인 모의계좌와 지갑을 만듦. 지갑 API 는 이용자만 쓸 수 있어 점주의 지갑에는 돈이 들어가지 않음
   @Transactional
-  public void openOwnerAccount(Long userId) {
-    accountRepository.save(Account.createEmpty(userId, LocalDateTime.now(clock)));
+  public void openOwner(Long userId) {
+    LocalDateTime now = LocalDateTime.now(clock);
+    accountRepository.save(Account.createEmpty(userId, now));
+    walletRepository.save(Wallet.create(userId, now));
   }
 }
