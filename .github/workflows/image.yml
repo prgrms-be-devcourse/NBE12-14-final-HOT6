@@ -1,6 +1,7 @@
 name: image
 
-# main 에 푸시되면 백엔드·프론트 이미지를 빌드해서 ECR 에 올리고, 이어서 서버에 배포한다.
+# main 에 푸시되면 테스트(ci.yml)를 먼저 돌리고, 통과하면 백엔드·프론트 이미지를 빌드해서 ECR 에 올린 뒤 서버에 배포한다.
+# 테스트가 실패하면 이미지도 만들어지지 않고 서버에도 배포되지 않는다.
 # 저장된 액세스 키 없이 OIDC 로 AWS 역할을 맡는다. 역할은 infra 의 image_push_branches 에 적힌 브랜치(main)만 맡을 수 있다.
 on:
   push:
@@ -15,7 +16,11 @@ permissions:
   id-token: write
 
 jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
   build-push:
+    needs: ci
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
