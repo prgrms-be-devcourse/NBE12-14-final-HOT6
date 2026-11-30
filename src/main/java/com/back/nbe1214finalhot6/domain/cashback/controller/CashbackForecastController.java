@@ -3,8 +3,10 @@ package com.back.nbe1214finalhot6.domain.cashback.controller;
 import com.back.nbe1214finalhot6.common.response.ApiResponse;
 import com.back.nbe1214finalhot6.domain.cashback.dto.ForecastAccuracyResponse;
 import com.back.nbe1214finalhot6.domain.cashback.dto.ForecastResponse;
+import com.back.nbe1214finalhot6.domain.cashback.dto.RateSuggestionResponse;
 import com.back.nbe1214finalhot6.domain.cashback.service.CashbackForecastAccuracyService;
 import com.back.nbe1214finalhot6.domain.cashback.service.CashbackForecastService;
+import com.back.nbe1214finalhot6.domain.cashback.service.CashbackRateSuggestionService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
@@ -21,6 +23,7 @@ public class CashbackForecastController {
 
   private final CashbackForecastService forecastService;
   private final CashbackForecastAccuracyService accuracyService;
+  private final CashbackRateSuggestionService suggestionService;
 
   @Operation(
       summary = "월 예산 소진 예측",
@@ -42,5 +45,15 @@ public class CashbackForecastController {
   @GetMapping("/accuracy")
   public ApiResponse<ForecastAccuracyResponse> accuracy() {
     return ApiResponse.ok(accuracyService.accuracy());
+  }
+
+  @Operation(
+      summary = "요율 인하 제안",
+      description =
+          "이번 달 남은 예산이 월말 전에 대비금에 닿을 것으로 예측되면, 닿지 않게 하는 가장 높은 요율(0.5% 단위, 지금 요율 미만)을 준다."
+              + " 제안하지 않으면 status 가 이유다. 읽기만 하며 요율은 바꾸지 않는다. 이번 달 월 예산이 없으면 404(CSH-004)")
+  @GetMapping("/rate-suggestion")
+  public ApiResponse<RateSuggestionResponse> rateSuggestion() {
+    return ApiResponse.ok(suggestionService.suggest());
   }
 }
