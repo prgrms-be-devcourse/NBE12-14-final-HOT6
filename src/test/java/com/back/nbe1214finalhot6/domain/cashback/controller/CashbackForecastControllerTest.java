@@ -188,14 +188,16 @@ class CashbackForecastControllerTest {
   @DisplayName("작년 같은 달 지표를 반환한다")
   void lastYear_ok() throws Exception {
     given(lastYearService.reference())
-        .willReturn(new LastYearReferenceResponse("2025-11", new BigDecimal("-0.0914"), null));
+        .willReturn(
+            new LastYearReferenceResponse("2025-11", null, new BigDecimal("-0.0914"), null));
 
     mockMvc
         .perform(get(URL + "/last-year"))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.data.month").value("2025-11"))
-        .andExpect(jsonPath("$.data.paymentChangeRate").value(-0.0914))
-        .andExpect(jsonPath("$.data.rateNote").doesNotExist());
+        .andExpect(jsonPath("$.data.serviceChangeRate").doesNotExist())
+        .andExpect(jsonPath("$.data.incheonChangeRate").value(-0.0914))
+        .andExpect(jsonPath("$.data.incheonRateNote").doesNotExist());
   }
 
   // 목적: 운영자가 아니면 작년 지표를 볼 수 없는지 확인한다.

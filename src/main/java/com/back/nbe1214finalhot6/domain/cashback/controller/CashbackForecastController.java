@@ -63,7 +63,7 @@ public class CashbackForecastController {
   @Operation(
       summary = "작년 같은 달 지표",
       description =
-          "작년 같은 달의 인천e음 하루 평균 결제금액이 그 전달보다 얼마나 늘거나 줄었는지와 당시 요율을 준다."
+          "작년 같은 달의 하루 평균 결제금액이 그 전달보다 얼마나 늘거나 줄었는지를 이 서비스와 인천e음에 대해 준다(인천e음은 당시 요율 포함)."
               + " 참고용이며 소진 예측과 요율 제안에는 쓰지 않는다. 월 예산이 없어도 응답한다")
   @GetMapping("/last-year")
   public ApiResponse<LastYearReferenceResponse> lastYear() {
