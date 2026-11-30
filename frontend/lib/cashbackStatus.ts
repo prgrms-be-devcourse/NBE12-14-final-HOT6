@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { getSession } from "@/lib/auth";
+import { getSession, isExpired } from "@/lib/auth";
+import { refreshSession } from "@/lib/refresh";
 
 const RETRY_MS = 3_000;
 // 서버는 20초마다 상태를 보낸다. 이 시간 동안 아무것도 오지 않으면 끊긴 연결로 보고 다시 연결한다
@@ -20,8 +21,16 @@ export function useCashbackPaused(enabled = true): boolean | null {
     let retry: ReturnType<typeof setTimeout> | undefined;
 
     const connect = async () => {
-      const session = getSession();
-      if (!session) return;
+      let session = getSession();
+      if (session && isExpired(session)) {
+        try {
+          session = await refreshSession(session);
+        } catch {
+          if (alive) retry = setTimeout(connect, RETRY_MS);
+          return;
+        }
+      }
+      if (!session || !alive) return;
       const current = new AbortController();
       controller = current;
       let silence = setTimeout(() => current.abort(), SILENCE_MS);

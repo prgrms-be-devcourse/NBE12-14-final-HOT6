@@ -101,6 +101,16 @@ input, textarea { caret-color: var(--color-brand-600); }
   .card-gray { @apply rounded-xl border border-brand-100 bg-brand-50/60 p-4; }
   .card-dash { @apply rounded-xl border border-dashed border-slate-300 bg-slate-50 p-3 text-xs text-slate-600; }
 
+  /* 영수증 카드: 아래쪽이 톱니 모양이다. mask 가 box-shadow 를 자르므로 그림자는 바깥 .receipt-shadow 의 drop-shadow 로 준다 */
+  .receipt-shadow { filter: drop-shadow(0 1px 1px rgba(22, 35, 29, 0.08)) drop-shadow(0 8px 18px rgba(22, 35, 29, 0.06)); }
+  .receipt {
+    @apply rounded-t-2xl bg-white px-5 pt-4 pb-7;
+    -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 14px 100%;
+    mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 14px 100%;
+  }
+  .receipt-line { @apply flex items-baseline justify-between py-1 text-[14px] text-slate-500; }
+  .receipt-line b { @apply font-medium text-slate-800 tabular-nums; }
+
   .btn { @apply flex w-full items-center justify-center rounded-lg border border-transparent px-4 py-3 text-[15px] font-bold transition active:scale-[0.99] disabled:cursor-not-allowed; }
   .btn-primary { @apply bg-slate-900 text-white hover:bg-slate-700; }
   .btn-brand { @apply bg-brand-600 text-white hover:bg-brand-700; }

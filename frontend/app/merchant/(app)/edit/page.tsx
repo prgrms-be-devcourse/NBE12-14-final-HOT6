@@ -95,7 +95,7 @@ export default function MerchantEditPage() {
 
         <Link href="/merchant/closure" className="btn btn-danger">가맹점 해지</Link>
         <LogoutLink href="/merchant/login" className="btn btn-outline">로그아웃</LogoutLink>
-        <p className="note">가맹점명, 주소, 위치는 서버에 저장돼요.</p>
+        <p className="text-center"><Link href="/merchant/withdraw" className="note underline">회원 탈퇴</Link></p>
       </div>
     </>
   );

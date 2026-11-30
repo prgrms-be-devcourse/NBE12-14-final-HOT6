@@ -31,6 +31,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -53,6 +54,8 @@ class RefreshTokenServiceTest {
   @Autowired MutableClock clock;
   @Autowired TransactionTemplate transactionTemplate;
 
+  // 로그인 API 를 부른 다른 테스트가 남긴 토큰 행이 있어도 개수 확인이 흔들리지 않게 시작 전에도 지운다
+  @BeforeEach
   @AfterEach
   void cleanUp() {
     refreshTokenRepository.deleteAll();

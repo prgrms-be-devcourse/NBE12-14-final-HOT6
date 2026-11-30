@@ -29,6 +29,21 @@ export function clearQrTokens() {
   }
 }
 
+// 점주가 탈퇴하면 이 브라우저에 남은 가게 정보를 모두 지운다(로그아웃만 할 때는 남긴다).
+export function clearStoreInfo() {
+  try {
+    const ctx = loadCtx();
+    delete ctx.merchantName;
+    delete ctx.merchantAddress;
+    delete ctx.category;
+    delete ctx.eligible;
+    delete ctx.merchantQrToken;
+    localStorage.setItem(KEY, JSON.stringify(ctx));
+  } catch {
+    /* 저장 불가 환경 */
+  }
+}
+
 export function saveCtx(patch: Partial<DevContext>) {
   try {
     localStorage.setItem(KEY, JSON.stringify({ ...loadCtx(), ...patch }));

@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { api, ApiError } from "@/lib/api";
-import { type Audience, canEnter, clearSession, HOME_PATH, LOGIN_API, saveLogin } from "@/lib/auth";
+import { type Audience, canEnter, HOME_PATH, LOGIN_API, logout, saveLogin } from "@/lib/auth";
 
 // 이메일·비밀번호로 로그인한다. 이 화면(audience)에 들어올 수 없는 역할의 계정이면 안내한다.
 // - next: 이용자 로그인 뒤 (간편비밀번호 확인을 거쳐) 돌아갈 화면
@@ -27,7 +27,7 @@ export default function LoginForm({ audience, next }: { audience: Audience; next
       const session = saveLogin(res);
       if (!session) throw new ApiError("로그인 정보를 해석하지 못했어요. 다시 시도해 주세요.", 0);
       if (!canEnter(session.role, audience)) {
-        clearSession();
+        logout(); // 방금 받은 리프레시 토큰도 폐기한다
         throw new ApiError("이 화면에서는 로그인할 수 없는 계정이에요. 올바른 로그인 화면을 이용해 주세요.", 403);
       }
       router.push(audience === "user" && next ? `/pin?next=${encodeURIComponent(next)}` : HOME_PATH[audience]);
