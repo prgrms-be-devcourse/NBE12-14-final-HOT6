@@ -16,6 +16,8 @@ import com.back.nbe1214finalhot6.domain.auth.dto.LoginResponse;
 import com.back.nbe1214finalhot6.domain.auth.exception.AuthErrorCode;
 import com.back.nbe1214finalhot6.domain.auth.jwt.JwtProvider;
 import com.back.nbe1214finalhot6.domain.auth.service.AuthService;
+import com.back.nbe1214finalhot6.domain.auth.service.TokenSessionService;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -41,6 +43,13 @@ class AuthLoginControllerTest {
   @Autowired private MockMvc mockMvc;
   @MockitoBean private JwtProvider jwtProvider; // 보안 설정이 토큰 검사에 쓴다
   @MockitoBean private AuthService authService;
+  @MockitoBean private TokenSessionService tokenSessionService;
+  @MockitoBean private RefreshTokenCookie refreshTokenCookie;
+
+  @BeforeEach
+  void stubRefreshCookie() {
+    given(refreshTokenCookie.issue(any())).willReturn("refresh_token=test");
+  }
 
   @Test
   @DisplayName("로그인하면 인증 없이도 200 과 토큰을 공통 응답 형식으로 반환한다")

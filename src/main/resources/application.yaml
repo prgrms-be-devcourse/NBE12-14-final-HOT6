@@ -32,6 +32,8 @@ jwt:
   access-token-minutes: 30
   refresh:
     days: 14
+    # 리프레시 토큰 쿠키의 Secure 속성. http 로 여는 로컬 개발에서 브라우저가 쿠키를 거절할 때만 false
+    cookie-secure: ${JWT_REFRESH_COOKIE_SECURE:true}
 
 # 탈퇴 회원의 개인정보를 암호화하는 키(data-key)와 재가입 확인용 비교값을 만드는 키(hash-key). 각각 Base64 로 적은 32바이트 값(openssl rand -base64 32)이다.
 # JWT_SECRET 처럼 기본값을 두지 않아 없으면 시작할 때 실패한다. 한 번 정한 값은 바꾸지 않는다. 테스트용 키는 application-test.yaml 에 둔다.

@@ -41,6 +41,8 @@ public class OpenApiConfig {
       Set.of(
           "POST /api/auth/login",
           "POST /api/auth/owner/login",
+          "POST /api/auth/refresh",
+          "POST /api/auth/logout",
           "POST /api/users/signup",
           "POST /api/owners/signup");
 
