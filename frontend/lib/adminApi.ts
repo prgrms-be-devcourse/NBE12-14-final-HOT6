@@ -98,6 +98,12 @@ export type MonthlyLimitUsage = { year: number; month: number; limit: number; us
 export const getMonthlyLimitUsage = () => api<MonthlyLimitUsage>(`${BASE}/statistics/monthly-limit`);
 export type DailyEarningTrend = { days: { date: string; amount: number; previousAverage: number; rate: number | null }[] };
 export const getDailyEarnings = () => api<DailyEarningTrend>(`${BASE}/statistics/daily-earnings`);
+// 요율 인하 제안. AVAILABLE 이 아니면 status 가 제안하지 않는 이유다
+export type RateSuggestion = {
+  status: "AVAILABLE" | "NOT_NEEDED" | "BELOW_CONTINGENCY" | "NOT_ENOUGH" | "LIMIT_REACHED" | "NOT_ACTIVE" | "NO_RATE";
+  currentRate: number | null; suggestedRate: number | null; dailyDemand: number; noticeLineDate: string | null;
+};
+export const getRateSuggestion = () => api<RateSuggestion>(`${BASE}/forecast/rate-suggestion`);
 // 하루 한 번 저장한 예측의 하루 예상 수요와 그날 실제 확보액의 비교. 최근 날짜부터
 export type ForecastAccuracy = {
   averageError: number | null; withinRangeDays: number;
