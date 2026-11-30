@@ -28,7 +28,10 @@ import lombok.NoArgsConstructor;
     // 사장님 결제 내역과 일 정산 집계가 가맹점별로 완료·취소 시각 범위를 조회한다
     indexes = {
       @Index(name = "idx_payment_merchant_completed", columnList = "merchant_id, completed_at"),
-      @Index(name = "idx_payment_merchant_canceled", columnList = "merchant_id, canceled_at")
+      @Index(name = "idx_payment_merchant_canceled", columnList = "merchant_id, canceled_at"),
+      // 이용자 결제 내역: 내 지갑의 결제를 최신순(completed_at desc, id desc)으로 한 페이지씩 본다.
+      // 정렬된 순서대로 앞 페이지만 읽게 해서, 결제가 많은 지갑도 전부 읽고 정렬하지 않게 한다
+      @Index(name = "idx_payment_wallet_completed", columnList = "wallet_id, completed_at, id")
     })
 @AllArgsConstructor
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
