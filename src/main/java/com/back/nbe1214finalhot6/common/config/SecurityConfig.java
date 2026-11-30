@@ -1,13 +1,15 @@
 package com.back.nbe1214finalhot6.common.config;
 
+import com.back.nbe1214finalhot6.common.response.ErrorCode;
 import com.back.nbe1214finalhot6.common.security.RestAccessDeniedHandler;
 import com.back.nbe1214finalhot6.common.security.RestAuthenticationEntryPoint;
-import com.back.nbe1214finalhot6.domain.auth.entity.UserStatus;
 import com.back.nbe1214finalhot6.domain.auth.jwt.JwtProvider;
 import com.back.nbe1214finalhot6.domain.auth.repository.UserRepository;
+import com.back.nbe1214finalhot6.domain.auth.security.AccountBlockCheck;
 import com.back.nbe1214finalhot6.domain.auth.security.JwtAuthenticationFilter;
 import jakarta.servlet.DispatcherType;
-import java.util.function.LongPredicate;
+import java.time.Clock;
+import java.util.function.LongFunction;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -34,16 +36,19 @@ public class SecurityConfig {
       HttpSecurity http,
       JwtProvider jwtProvider,
       JsonMapper jsonMapper,
-      ObjectProvider<UserRepository> userRepository)
+      ObjectProvider<UserRepository> userRepository,
+      ObjectProvider<Clock> clock)
       throws Exception {
-    // 회원 저장소가 없는 환경(컨트롤러 단위 테스트)에서는 탈퇴 확인을 건너뛴다
+    // 회원 저장소가 없는 환경(컨트롤러 단위 테스트)에서는 탈퇴·잠금 확인을 건너뛴다
     UserRepository users = userRepository.getIfAvailable();
-    LongPredicate isWithdrawn =
-        users == null ? id -> false : id -> users.existsByIdAndStatus(id, UserStatus.WITHDRAWN);
+    LongFunction<ErrorCode> blockReason =
+        users == null
+            ? id -> null
+            : new AccountBlockCheck(users, clock.getIfAvailable(Clock::systemDefaultZone));
     http.csrf(AbstractHttpConfigurer::disable)
         .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
         .addFilterBefore(
-            new JwtAuthenticationFilter(jwtProvider, isWithdrawn),
+            new JwtAuthenticationFilter(jwtProvider, blockReason),
             UsernamePasswordAuthenticationFilter.class)
         .exceptionHandling(
             e ->

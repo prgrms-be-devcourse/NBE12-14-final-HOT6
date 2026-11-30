@@ -88,7 +88,12 @@ public class User {
 
   /** 지금(now) PIN 이 잠겨 있는지. 잠긴 지 {@link #PIN_LOCK_DURATION}이 지났으면 잠겨 있지 않은 것으로 본다. */
   public boolean isPinLocked(LocalDateTime now) {
-    return pinLockedAt != null && now.isBefore(pinLockedAt.plus(PIN_LOCK_DURATION));
+    return isPinLockActive(pinLockedAt, now);
+  }
+
+  /** 회원 객체 없이 잠금 시각만 읽었을 때 쓰는 {@link #isPinLocked}와 같은 판단. */
+  public static boolean isPinLockActive(LocalDateTime lockedAt, LocalDateTime now) {
+    return lockedAt != null && now.isBefore(lockedAt.plus(PIN_LOCK_DURATION));
   }
 
   public static User create(

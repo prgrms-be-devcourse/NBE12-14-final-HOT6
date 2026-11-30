@@ -40,8 +40,16 @@ public interface UserRepository extends JpaRepository<User, Long> {
   // 같은 이메일을 이용자 계정과 점주 계정이 함께 쓸 수 있어 여러 건이 나올 수 있다
   List<User> findAllByEmail(String email);
 
-  // 인증 필터가 매 요청 탈퇴 여부를 확인하는 데 쓴다. 객체를 읽지 않고 존재 여부만 가볍게 묻는다
-  boolean existsByIdAndStatus(Long id, UserStatus status);
+  /** 인증 필터가 요청마다 확인하는 회원 상태와 PIN 잠금 시각. */
+  interface AccountState {
+    UserStatus getStatus();
+
+    LocalDateTime getPinLockedAt();
+  }
+
+  /** 객체가 아니라 값만 읽는다. 없는 회원이면 비어 있다. */
+  @Query("select u.status as status, u.pinLockedAt as pinLockedAt from User u where u.id = :id")
+  Optional<AccountState> findAccountStateById(@Param("id") Long id);
 
   /**
    * PIN 실패 횟수를 1 올리고, 올린 값이 한도(max)에 닿으면 같은 문장에서 잠금 시각도 기록한다.
