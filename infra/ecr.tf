@@ -126,6 +126,8 @@ data "aws_iam_policy_document" "gha_push" {
       "ecr:CompleteLayerUpload",
       "ecr:PutImage",
       "ecr:DescribeImages",
+      # docker push 가 올리기 전후로 매니페스트를 조회(HEAD)하는데, ECR 에서는 이 조회가 읽기 권한으로 취급된다
+      "ecr:BatchGetImage",
     ]
     resources = [aws_ecr_repository.app.arn]
   }
