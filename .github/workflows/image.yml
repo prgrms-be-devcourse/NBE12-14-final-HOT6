@@ -48,7 +48,8 @@ jobs:
               echo "${name}-${TAG} 는 이미 있어 건너뜁니다"
               return
             fi
-            docker build "$@" -t "$image" "$context"
+            # 출처·재료 정보(provenance, SBOM) 부가 매니페스트는 만들지 않는다. 푸시 역할에 읽기 권한이 없어 올릴 때 403 이 나고, 지금 쓰는 곳도 없다
+            docker build --provenance=false --sbom=false "$@" -t "$image" "$context"
             docker push "$image"
           }
 
