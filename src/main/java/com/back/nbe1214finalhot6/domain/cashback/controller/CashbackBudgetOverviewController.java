@@ -25,8 +25,8 @@ public class CashbackBudgetOverviewController {
   @Operation(
       summary = "월별 예산 집행(연간)",
       description =
-          "1~12월의 배정·이월·집행·확보와 남은 날의 예상 소모, 부족 예상 금액을 준다. year 를 생략하면 올해다."
-              + " 예상 소모는 최근 7일 수요가 그대로 이어진다고 본 값이고, 지난 달에는 없다")
+          "1~12월의 배정·이월·집행·확보와 앞으로의 예상 소모, 부족 예상 금액을 준다. year 를 생략하면 올해다."
+              + " 예상 소모는 직전에 끝난 달의 소모에 달 흐름 비율과 요율 비율을 곱한 달 단위 값이고, 지난 달에는 없다")
   @GetMapping("/annual-overview")
   public ApiResponse<AnnualOverviewResponse> overview(@RequestParam(required = false) Integer year) {
     return ApiResponse.ok(overviewService.overview(year));
