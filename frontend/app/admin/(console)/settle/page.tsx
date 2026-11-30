@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState, type MouseEvent } from "react";
 import { ApiError } from "@/lib/api";
 import { addDays, ymd } from "@/lib/dates";
 import { getReconciliations, runClosureSettlement, runDailySettlement, runMonthlySettlement, runReconciliation } from "@/lib/endpoints";
+import Tabs, { type TabItem } from "@/components/Tabs";
 import type { ReconciliationResultResponse, ReconciliationType } from "@/lib/types";
 
 type TypeInfo = { type: ReconciliationType; label: string; note: string };
@@ -61,15 +62,18 @@ const MinusIcon = ({ className = "h-4 w-4" }: { className?: string }) => (
     <path d="M6 12h12" />
   </svg>
 );
-const ArrowIcon = () => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4 shrink-0 text-slate-300" aria-hidden>
-    <path d="M9 6l6 6-6 6" />
-  </svg>
-);
+// 다른 운영 화면(적립 관리 등)과 같은 공용 클래스(card, field, label, btn)를 쓴다. 안쪽 여백은 구역마다 직접 준다
+const PANEL = "card !p-0";
+const INPUT = "field !w-44";
+const BTN_PRIMARY = "btn btn-primary !w-auto px-6 disabled:opacity-40";
+const BTN_OUTLINE = "btn btn-outline !w-auto px-4 disabled:opacity-40";
 
-const PANEL = "rounded-2xl border border-slate-200 bg-white shadow-[0_1px_2px_rgba(22,35,29,0.05),0_8px_24px_-12px_rgba(22,35,29,0.08)]";
-const INPUT = "h-10 min-w-[168px] rounded-[10px] border border-slate-300 bg-white px-3 text-[15px] outline-none transition focus:border-brand-600 focus:ring-[3px] focus:ring-brand-100";
-const BTN = "h-10 rounded-[10px] border px-[18px] text-[15px] font-bold transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40";
+type SettleTab = "일 정산" | "월 정산" | "해지 정산";
+const SETTLE_TABS: TabItem<SettleTab>[] = [
+  { id: "일 정산", label: "일 정산" },
+  { id: "월 정산", label: "월 정산" },
+  { id: "해지 정산", label: "해지 정산" },
+];
 
 function StatusPill({ r }: { r: ReconciliationResultResponse | undefined }) {
   if (!r) return <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 py-1 pr-[9px] pl-[7px] text-sm font-bold text-slate-500"><MinusIcon />기록 없음</span>;
@@ -79,7 +83,7 @@ function StatusPill({ r }: { r: ReconciliationResultResponse | undefined }) {
 }
 
 export default function AdminSettlePage() {
-  const [tab, setTab] = useState<"일 정산" | "월 정산" | "해지 정산">("일 정산");
+  const [tab, setTab] = useState<SettleTab>("일 정산");
   const [date, setDate] = useState("");
   const [month, setMonth] = useState("");
   const [running, setRunning] = useState(false);
@@ -168,48 +172,32 @@ export default function AdminSettlePage() {
 
       <section className={PANEL} aria-labelledby="run-heading">
         <h2 id="run-heading" className="px-6 pt-[18px] text-lg font-bold">정산 실행</h2>
-        <div className="grid gap-5 px-6 pt-4 pb-5 md:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] md:gap-0">
+        <div className="px-6 pt-4 pb-5">
           <div>
-            <div className="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="정산 종류와 실행 순서">
-              {(["일 정산", "월 정산", "해지 정산"] as const).map((t, i) => (
-                <span key={t} className="flex items-center gap-1.5">
-                  {i > 0 && <ArrowIcon />}
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={tab === t}
-                    onClick={() => { setTab(t); setRunMsg(null); }}
-                    className={`rounded-full border px-3.5 py-1.5 text-[15px] font-semibold transition ${tab === t ? "border-brand-600 bg-brand-600 text-white" : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"}`}
-                  >
-                    {t}
-                  </button>
-                </span>
-              ))}
-              <ArrowIcon />
-              <span className="px-1 text-[15px] font-semibold text-slate-400">아래 원장 대사</span>
-            </div>
+            <Tabs items={SETTLE_TABS} active={tab} onChange={(id) => { setTab(id); setRunMsg(null); }} label="정산 종류" />
             <div className="mt-4 flex flex-wrap items-end gap-2.5">
               {tab === "일 정산" && (
-                <label className="block"><span className="mb-1 block text-sm font-semibold text-slate-600">날짜 (비우면 어제)</span><input type="date" className={INPUT} value={date} onChange={(e) => setDate(e.target.value)} onClick={openPicker} /></label>
+                <label className="block"><span className="label">정산일</span><input type="date" className={INPUT} value={date} onChange={(e) => setDate(e.target.value)} onClick={openPicker} /></label>
               )}
               {tab === "월 정산" && (
-                <label className="block"><span className="mb-1 block text-sm font-semibold text-slate-600">월 (비우면 지난달)</span><input type="month" className={INPUT} value={month} onChange={(e) => setMonth(e.target.value)} onClick={openPicker} /></label>
+                <label className="block"><span className="label">정산월</span><input type="month" className={INPUT} value={month} onChange={(e) => setMonth(e.target.value)} onClick={openPicker} /></label>
               )}
               {tab === "해지 정산" && <p className="pb-2.5 text-[15px] text-slate-500">해지를 신청한 가맹점 전체를 정산하고 해지를 끝내요</p>}
-              <button type="button" onClick={runSettlement} disabled={running} className={`${BTN} border-transparent bg-slate-900 text-white hover:bg-slate-700`}>{running ? "실행 중…" : "정산 실행"}</button>
+              <button type="button" onClick={runSettlement} disabled={running} className={BTN_PRIMARY}>{running ? "실행 중…" : "정산 실행"}</button>
             </div>
             {runMsg && (
-              <p role={runMsg.ok ? "status" : "alert"} className={`mt-3.5 flex items-center gap-2 rounded-[10px] px-3.5 py-2.5 text-[15px] font-semibold ${runMsg.ok ? "bg-emerald-50 text-emerald-800" : "bg-red-50 text-red-700"}`}>
+              <p role={runMsg.ok ? "status" : "alert"} className={`mt-3.5 flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium ${runMsg.ok ? "bg-emerald-50 text-emerald-800" : "bg-red-50 text-red-700"}`}>
                 {runMsg.ok ? <CheckIcon className="h-4 w-4 shrink-0" /> : <XIcon className="h-4 w-4 shrink-0" />}
                 <span className="whitespace-pre-line leading-relaxed">{runMsg.text}</span>
               </p>
             )}
           </div>
-          <ul className="flex list-none flex-col justify-center gap-2.5 border-slate-200 text-[15px] leading-snug text-slate-600 md:border-l md:pl-7 max-md:border-t max-md:pt-3.5">
+          <ul className="mt-5 flex list-none flex-col gap-2 border-t border-slate-200 pt-4 text-[15px] leading-snug text-slate-600">
             {[
-              <>일 정산은 어제까지, 월 정산은 지난달까지 실행할 수 있어요</>,
+              <>일 정산은 전일까지, 월 정산은 전월까지 실행할 수 있어요</>,
+              <>날짜를 지정하지 않으면 일 정산은 전일, 월 정산은 전월을 기준으로 실행해요</>,
               <>이미 만든 정산과 지급은 건너뛰므로 다시 실행해도 중복되지 않아요</>,
-              <>월 정산은 해당 달의 일 정산이 끝난 뒤에, 해지 정산은 신청 다음 날부터 처리돼요</>,
+              <>월 정산은 해당 월의 일 정산이 끝난 뒤에, 해지 정산은 신청 다음 날부터 처리돼요</>,
             ].map((line, i) => (
               <li key={i} className="relative pl-4 before:absolute before:top-[7px] before:left-0 before:h-[5px] before:w-[5px] before:rounded-full before:bg-brand-200">{line}</li>
             ))}
@@ -221,13 +209,13 @@ export default function AdminSettlePage() {
         <div className="flex flex-wrap items-center justify-between gap-3 px-6 pt-[18px]">
           <h2 id="recon-heading" className="text-lg font-bold">원장 대사<span className="ml-2 text-sm font-medium text-slate-500">{TYPES.length}종 · 독립 실행 · 읽기 전용</span></h2>
           <div className="flex flex-wrap items-end gap-2.5">
-            <label className="block"><span className="mb-1 block text-sm font-semibold text-slate-600">대사 날짜 (비우면 어제)</span><input type="date" className={INPUT} value={reconDate} onChange={(e) => setReconDate(e.target.value)} onClick={openPicker} /></label>
-            <button type="button" onClick={runRecon} disabled={reconBusy} className={`${BTN} border-transparent bg-slate-900 text-white hover:bg-slate-700`}>{reconBusy ? "실행 중…" : "대사 실행"}</button>
-            <button type="button" onClick={() => loadResults().catch((e) => setReconMsg({ ok: false, text: errText(e, "대사 결과를 불러오지 못했어요") }))} className={`${BTN} border-slate-300 bg-white text-slate-700 hover:bg-slate-50`}>결과 새로고침</button>
+            <label className="block"><span className="label">대사 기준일</span><input type="date" className={INPUT} value={reconDate} onChange={(e) => setReconDate(e.target.value)} onClick={openPicker} /></label>
+            <button type="button" onClick={runRecon} disabled={reconBusy} className={BTN_PRIMARY}>{reconBusy ? "실행 중…" : "대사 실행"}</button>
+            <button type="button" onClick={() => loadResults().catch((e) => setReconMsg({ ok: false, text: errText(e, "대사 결과를 불러오지 못했어요") }))} className={BTN_OUTLINE}>결과 새로고침</button>
           </div>
         </div>
 
-        {reconMsg && <p role={reconMsg.ok ? "status" : "alert"} className={`mx-6 mt-3.5 rounded-[10px] px-3.5 py-2.5 text-[15px] font-semibold ${reconMsg.ok ? "bg-emerald-50 text-emerald-800" : "bg-red-50 text-red-700"}`}>{reconMsg.text}</p>}
+        {reconMsg && <p role={reconMsg.ok ? "status" : "alert"} className={`mx-6 mt-3.5 rounded-lg px-3 py-2 text-sm font-medium ${reconMsg.ok ? "bg-emerald-50 text-emerald-800" : "bg-red-50 text-red-700"}`}>{reconMsg.text}</p>}
 
         <div role="status" className={`mx-6 mt-4 flex flex-wrap items-center gap-4 rounded-xl px-[18px] py-4 ${toneBox}`}>
           <div className={`grid h-12 w-12 shrink-0 place-items-center rounded-full bg-white shadow-[0_1px_2px_rgba(22,35,29,0.1)] ${toneIcon}`}>
@@ -283,7 +271,10 @@ export default function AdminSettlePage() {
             </div>
           ))}
         </div>
-        <p className="px-6 pb-[18px] text-sm text-slate-500">불일치는 기록만 하고 자동으로 고치지 않아요</p>
+        <ul className="flex list-none flex-col gap-1 px-6 pb-[18px] text-sm text-slate-500">
+          <li>날짜를 지정하지 않으면 전일 기준으로 대사해요</li>
+          <li>불일치는 기록만 하고 자동으로 고치지 않아요</li>
+        </ul>
       </section>
     </div>
   );
