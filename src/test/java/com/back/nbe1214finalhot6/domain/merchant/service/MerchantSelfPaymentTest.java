@@ -72,4 +72,14 @@ class MerchantSelfPaymentTest {
 
     assertThat(merchantService.isOwnedBySamePerson(merchantId, payerWallet)).isFalse();
   }
+
+  // 목적: 탈퇴로 전화번호가 빈 값이 된 점주·이용자끼리(#306) 같은 사람으로 잘못 판정하지 않는지 확인한다.
+  @Test
+  @DisplayName("전화번호가 둘 다 빈 값이면 본인이 아니다")
+  void emptyPhonesAreNotSelf() {
+    Long merchantId = merchantOf(user("", UserRole.OWNER));
+    Long payerWallet = walletOf(user("", UserRole.USER));
+
+    assertThat(merchantService.isOwnedBySamePerson(merchantId, payerWallet)).isFalse();
+  }
 }

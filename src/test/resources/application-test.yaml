@@ -15,6 +15,11 @@ spring:
 jwt:
   secret: test-only-jwt-secret-key-0123456789-abcdef
 
+# 테스트 전용 탈퇴 정보 키(Base64 32바이트). 운영 키와 무관하다.
+withdrawn:
+  data-key: dGVzdC1vbmx5LXdpdGhkcmF3bi1kYXRhLWtleS0wMzI=
+  hash-key: dGVzdC1vbmx5LXdpdGhkcmF3bi1oYXNoLWtleS0wMzI=
+
 # 테스트에서는 실제 네이버를 호출하지 않는다. 개발 PC 의 .env 에 키가 있어도 비워서, 주소 변환이 건너뛰어지고(위치 없이 저장) 외부 호출이 나가지 않게 한다.
 naver:
   map:

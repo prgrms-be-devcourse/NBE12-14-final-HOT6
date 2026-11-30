@@ -93,6 +93,11 @@ export const updateNotice = (noticeId: number, body: SettingNotice) => api<Admin
 export type Policy = { policyId: number; rate: number; startsAt: string; endsAt: string | null };
 export const getPolicies = () => api<Policy[]>(`${BASE}/policies`);
 export const getForecast = () => api<Forecast>(`${BASE}/forecast`);
+// 적립 통계: 이번 달 월 한도 사용 분포와 최근 일별 적립액
+export type MonthlyLimitUsage = { year: number; month: number; limit: number; userCount: number; below25: number; below50: number; below75: number; below100: number; reached: number };
+export const getMonthlyLimitUsage = () => api<MonthlyLimitUsage>(`${BASE}/statistics/monthly-limit`);
+export type DailyEarningTrend = { days: { date: string; amount: number; previousAverage: number; rate: number | null }[] };
+export const getDailyEarnings = () => api<DailyEarningTrend>(`${BASE}/statistics/daily-earnings`);
 // 하루 한 번 저장한 예측의 하루 예상 수요와 그날 실제 확보액의 비교. 최근 날짜부터
 export type ForecastAccuracy = {
   averageError: number | null; withinRangeDays: number;
@@ -100,8 +105,13 @@ export type ForecastAccuracy = {
 };
 export const getForecastAccuracy = () => api<ForecastAccuracy>(`${BASE}/forecast/accuracy`);
 export const REASON_MAX = 200;
-export const reduceRate = (rate: number, effectiveAt: string, reason: string) =>
-  api<unknown>(`${BASE}/policies/reductions`, { method: "POST", body: { rate, effectiveAt, reason } });
+export type RateReductionBody = { rate: number; effectiveAt: string; reason: string; notice: SettingNotice };
+export const reduceRate = (body: RateReductionBody) => api<unknown>(`${BASE}/policies/reductions`, { method: "POST", body });
+// 아직 적용되지 않은 예약의 지금 값과 수정. 적용이 시작된 구간은 서버가 거절한다
+export type RateReservation = { policyId: number; rate: number; effectiveAt: string; reason: string | null; notice: SettingNotice | null };
+export const getReservation = (policyId: number) => api<RateReservation>(`${BASE}/policies/${policyId}/reduction`);
+export const reviseReduction = (policyId: number, body: RateReductionBody) =>
+  api<unknown>(`${BASE}/policies/${policyId}/reduction`, { method: "PUT", body });
 export const noticeStop = (year: number, month: number) => api<MonthlyBudget>(`${BASE}/budget/monthly/${year}/${month}/notice-stop`, { method: "POST" });
 export const emergencyStop = (year: number, month: number) =>
   api<MonthlyBudget>(`${BASE}/budget/monthly/${year}/${month}/emergency-stop`, { method: "POST", body: { confirm: true } });
@@ -111,8 +121,6 @@ export const thisYearMonth = () => {
   return { year: d.getFullYear(), month: d.getMonth() + 1 };
 };
 export const STATUS_TEXT: Record<BudgetStatus, string> = { ACTIVE: "정상 적립", NOTICED: "중단 공지 중", STOPPED: "적립 중단", CLOSED: "마감" };
-// 그래프 금액 단위. 1만 원에 못 미치는 작은 예산도 보이도록, 가장 큰 값이 1만 원 미만이면 원 단위로 쓴다
-export const moneyUnit = (max: number) => (max >= 10_000 ? { label: "만원", div: 10_000 } : { label: "원", div: 1 });
 export const md = (iso: string | null) => (iso ? `${iso.slice(5, 7)}.${iso.slice(8, 10)}` : "-");
 
 // 연·월 예산 (/api/admin/cashback/budget/**)

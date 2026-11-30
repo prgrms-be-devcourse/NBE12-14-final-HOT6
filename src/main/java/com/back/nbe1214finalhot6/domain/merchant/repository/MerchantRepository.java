@@ -39,11 +39,12 @@ public interface MerchantRepository extends JpaRepository<Merchant, Long> {
   @Query("select m.status from Merchant m where m.id = :id")
   Optional<MerchantStatus> findStatusById(@Param("id") Long id);
 
-  // 가맹점 점주와 지갑 주인(이용자)이 같은 사람인지(전화번호가 같은지) 확인한다. 점주가 없는 가맹점은 false
+  // 가맹점 점주와 지갑 주인(이용자)이 같은 사람인지(전화번호가 같은지) 확인한다. 점주가 없는 가맹점은 false.
+  // 탈퇴하면 전화번호가 빈 값이 되므로(#306) 빈 값끼리는 같은 사람으로 보지 않는다
   @Query(
       "select count(m) > 0 from Merchant m, User owner, Wallet w, User payer"
           + " where m.id = :merchantId and owner.id = m.ownerId"
           + " and w.id = :walletId and payer.id = w.userId"
-          + " and owner.phone = payer.phone")
+          + " and owner.phone <> '' and owner.phone = payer.phone")
   boolean isOwnedBySamePerson(@Param("merchantId") Long merchantId, @Param("walletId") Long walletId);
 }
