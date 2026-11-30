@@ -73,7 +73,7 @@ public class CashbackForecastService {
 
     BigDecimal baseDaily = baseDailyDemand(asOf);
     CashbackProperties.Forecast forecast = properties.forecast();
-    BigDecimal mid = scale(baseDaily.multiply(forecast.demandMultiplier()));
+    BigDecimal mid = applyMultiplier(baseDaily);
     BigDecimal fast = scale(mid.multiply(BigDecimal.ONE.add(forecast.rangeRatio())));
     BigDecimal slow = scale(mid.multiply(BigDecimal.ONE.subtract(forecast.rangeRatio())).max(BigDecimal.ZERO));
 
@@ -113,6 +113,15 @@ public class CashbackForecastService {
         new ForecastScenario(mid, midResult.exhaustionDate(), midResult.noticeLineDate()),
         new ForecastScenario(slow, slowResult.exhaustionDate(), slowResult.noticeLineDate()),
         points);
+  }
+
+  /** 중앙 시나리오의 하루 예상 수요(최근 7일 일평균 × 수요 배율). 월 예산이 없어도 구할 수 있다. */
+  BigDecimal midDailyDemand(LocalDate asOf) {
+    return applyMultiplier(baseDailyDemand(asOf));
+  }
+
+  private BigDecimal applyMultiplier(BigDecimal baseDaily) {
+    return scale(baseDaily.multiply(properties.forecast().demandMultiplier()));
   }
 
   /** 기준일을 뺀 최근 7일(기준일 7일 전 00:00 이상, 기준일 00:00 미만)의 일평균 신규 적립 확보액. */
