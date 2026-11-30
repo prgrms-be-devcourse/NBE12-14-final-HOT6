@@ -156,7 +156,7 @@ docker compose -f docker-compose.prod.yml restart nginx
 
 ### 자동 배포 (GitHub Actions + SSM)
 
-`main`에 푸시되면 이미지를 올린 뒤(`dev`는 이미지만 올라가고 배포하지 않음), 배포 job이 OIDC로 배포 역할을 맡아 SSM 문서 `devcos-team06--deploy`를 서버에서 실행합니다. 이 문서는 커밋 앞 12자리만 받아 서버 코드를 그 커밋으로 맞춘 뒤 `./deploy-ecr.sh`를 실행합니다. 서버에 비밀 키는 없고, 배포 역할은 이 문서와 태그가 붙은 서버에만 명령을 보낼 수 있습니다.
+`main`에 푸시되면 이미지를 올린 뒤, 배포 job이 OIDC로 배포 역할을 맡아 SSM 문서 `devcos-team06--deploy`를 서버에서 실행합니다. 이 문서는 커밋 앞 12자리만 받아 서버 코드를 그 커밋으로 맞춘 뒤 `./deploy-ecr.sh`를 실행합니다. 서버에 비밀 키는 없고, 배포 역할은 이 문서와 태그가 붙은 서버에만 명령을 보낼 수 있습니다.
 
 - 서버가 꺼진 시간(평일 18시 이후, 주말)에는 배포 job이 실패합니다. 서버가 켜진 뒤 Actions 화면에서 **Re-run failed jobs**를 누르면 이미지를 다시 빌드하지 않고 배포만 다시 실행합니다.
 - 실패 알림은 GitHub Actions의 실패 메일이고, 서버의 출력은 실행 요약(Summary)에서 볼 수 있습니다.

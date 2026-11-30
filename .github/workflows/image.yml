@@ -1,11 +1,10 @@
 name: image
 
-# main, dev 에 푸시되면 백엔드·프론트 이미지를 빌드해서 ECR 에 올린다. 서버에 배포하지는 않는다.
-# 저장된 액세스 키 없이 OIDC 로 AWS 역할을 맡는다. 역할은 infra 의 image_push_branches 에 적힌 브랜치(main, dev)만 맡을 수 있다.
-# TODO: 시험이 끝나면 dev 를 빼고(infra 변수도 ["main"] 으로) 되돌릴지 정한다.
+# main 에 푸시되면 백엔드·프론트 이미지를 빌드해서 ECR 에 올리고, 이어서 서버에 배포한다.
+# 저장된 액세스 키 없이 OIDC 로 AWS 역할을 맡는다. 역할은 infra 의 image_push_branches 에 적힌 브랜치(main)만 맡을 수 있다.
 on:
   push:
-    branches: [main, dev]
+    branches: [main]
 
 concurrency:
   group: image-${{ github.ref }}
@@ -58,7 +57,7 @@ jobs:
             --build-arg BACKEND_URL=http://backend:8080 \
             --build-arg "NEXT_PUBLIC_NAVER_MAP_CLIENT_ID=${NAVER_MAP_CLIENT_ID}"
 
-  # main 에서만 서버에 배포한다. dev 는 이미지만 올라간다. 배포 역할은 main 브랜치만 맡을 수 있다.
+  # main 에서만 서버에 배포한다. 배포 역할은 main 브랜치만 맡을 수 있다.
   # 서버가 꺼진 시간(평일 18시 이후, 주말)에는 실패한다. 서버가 켜진 뒤 Actions 화면의 "Re-run failed jobs"로 다시 실행한다.
   deploy:
     needs: build-push

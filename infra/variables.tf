@@ -58,9 +58,9 @@ variable "github_repository_id" {
 }
 
 variable "image_push_branches" {
-  description = "ECR 이미지 푸시 역할을 맡을 수 있는 브랜치. 이미지를 올리는 일은 배포가 아니라서 dev 도 허용해 시험한다. 시험이 끝나면 [\"main\"] 으로 되돌릴 수 있다."
+  description = "ECR 이미지 푸시 역할을 맡을 수 있는 브랜치. 이미지 빌드 시험이 끝나 main 만 허용한다."
   type        = list(string)
-  default     = ["main", "dev"]
+  default     = ["main"]
 }
 
 variable "team_iam_user" {
