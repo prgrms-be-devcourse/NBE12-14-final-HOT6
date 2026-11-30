@@ -24,7 +24,9 @@ const STATUSES = [
 type StatusFilter = (typeof STATUSES)[number]["value"];
 
 const PAGE_SIZE = 5;
-const fmtShort = (iso?: string | null) => (iso ? `${iso.slice(5, 7)}.${iso.slice(8, 10)} ${iso.slice(11, 16)}` : "-");
+// 서버가 주는 한국 시각("2026-11-30T09:48:12")을 "11월 30일" 과 "09:48" 로 나눠 보여 준다
+const fmtDay = (iso?: string | null) => (iso ? `${Number(iso.slice(5, 7))}월 ${Number(iso.slice(8, 10))}일` : "-");
+const fmtTime = (iso?: string | null) => (iso ? iso.slice(11, 16) : "");
 const fmtFull = (iso?: string | null) => (iso ? iso.slice(0, 16).replace("T", " ") : "-");
 const payNo = (id: number) => `PAY-${String(id).padStart(4, "0")}`;
 
@@ -201,12 +203,16 @@ export default function MerchantPaymentsPage() {
                   return (
                     <li key={p.paymentId}>
                       <button type="button" onClick={() => open(p.paymentId)} className="flex w-full items-center justify-between gap-3 rounded-xl border border-slate-300 bg-white px-4 py-3.5 text-left shadow-sm transition active:bg-slate-50">
+                        {/* 점주는 결제번호보다 언제 결제됐는지를 먼저 본다: 날짜·시각을 크게, 결제번호는 아래에 작게 */}
                         <span className="min-w-0">
-                          <span className="flex items-center gap-2">
-                            <span className="text-[15px] font-semibold text-slate-900">{payNo(p.paymentId)}</span>
+                          <span className="flex items-baseline gap-1.5">
+                            <span className="text-[16px] font-semibold text-slate-900">{fmtDay(p.completedAt)}</span>
+                            <span className="text-[15px] font-medium tabular-nums text-slate-700">{fmtTime(p.completedAt)}</span>
+                          </span>
+                          <span className="mt-1 flex items-center gap-1.5">
+                            <span className="text-[12px] tabular-nums text-slate-500">{payNo(p.paymentId)}</span>
                             <span className={`badge ${canceled ? "badge-bad" : "badge-ok"}`}>{canceled ? "취소" : "완료"}</span>
                           </span>
-                          <span className="mt-0.5 block text-[13px] text-slate-500">{fmtShort(p.completedAt)}</span>
                         </span>
                         <span className="shrink-0 text-right">
                           <span className={`block text-[17px] font-bold tabular-nums ${canceled ? "text-slate-400 line-through" : "text-brand-700"}`}>{won(p.amount)}</span>
