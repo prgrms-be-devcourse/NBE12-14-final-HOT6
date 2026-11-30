@@ -104,6 +104,18 @@ public interface UserRepository extends JpaRepository<User, Long> {
   int resetPinFailCount(@Param("id") Long id);
 
   /**
+   * 활동 중인 회원의 간편비밀번호를 바꾸고 실패 횟수와 잠금을 초기화한다. 반영된 행이 0이면 활동 중인 회원이 아니다.
+   */
+  @Modifying(clearAutomatically = true, flushAutomatically = true)
+  @Query(
+      "update User u set u.pinHash = :pinHash, u.pinFailCount = 0, u.pinLockedAt = null "
+          + "where u.id = :id and u.status = :active")
+  int resetPin(
+      @Param("id") Long id,
+      @Param("pinHash") String pinHash,
+      @Param("active") UserStatus active);
+
+  /**
    * 활동 중인 회원을 탈퇴로 바꾸면서 개인정보를 비운다. 객체를 읽어 고쳐 저장하면 그 사이 다른 요청(예: PIN 실패 횟수)이 바꾼 값을 낡은 값으로 덮어쓸 수 있어서,
    * 필요한 칸만 조건부 UPDATE 로 바꾼다. 반영된 행이 0이면 이미 탈퇴한 것이다.
    */
