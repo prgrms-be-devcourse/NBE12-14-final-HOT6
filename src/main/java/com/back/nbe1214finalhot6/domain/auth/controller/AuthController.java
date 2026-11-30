@@ -6,12 +6,15 @@ import com.back.nbe1214finalhot6.domain.auth.dto.LoginResponse;
 import com.back.nbe1214finalhot6.domain.auth.dto.SignupRequest;
 import com.back.nbe1214finalhot6.domain.auth.dto.SignupResponse;
 import com.back.nbe1214finalhot6.domain.auth.service.AuthService;
+import com.back.nbe1214finalhot6.domain.auth.service.TokenSessionService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.CookieValue;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -24,6 +27,8 @@ import org.springframework.web.bind.annotation.RestController;
 public class AuthController {
 
   private final AuthService authService;
+  private final TokenSessionService tokenSessionService;
+  private final RefreshTokenCookie refreshTokenCookie;
 
   @Operation(summary = "회원가입", description = "이메일, 전화번호 중복을 확인하고 회원을 등록")
   @PostMapping("/users/signup")
@@ -48,22 +53,33 @@ public class AuthController {
   @Operation(
       summary = "이용자·운영자 로그인",
       description =
-          "이용자·운영자 계정이 이메일·비밀번호로 로그인하고 액세스 토큰을 발급. 점주 계정은 점주 로그인을 쓴다. "
+          "이용자·운영자 계정이 이메일·비밀번호로 로그인하고 액세스 토큰과 리프레시 토큰 쿠키를 발급. 점주 계정은 점주 로그인을 쓴다. "
               + "실패 사유(이메일 없음·비밀번호 불일치·계정 종류)는 구분하지 않음")
   @PostMapping("/auth/login")
   public ResponseEntity<ApiResponse<LoginResponse>> login(
-      @Valid @RequestBody LoginRequest request) {
-    return ResponseEntity.ok(ApiResponse.ok(authService.login(request)));
+      @Valid @RequestBody LoginRequest request,
+      @CookieValue(name = RefreshTokenCookie.NAME, required = false) String previousToken) {
+    return signedIn(authService.login(request), previousToken);
   }
 
   @Operation(
       summary = "점주 로그인",
       description =
-          "점주(OWNER) 계정이 이메일·비밀번호로 로그인하고 액세스 토큰을 발급. "
+          "점주(OWNER) 계정이 이메일·비밀번호로 로그인하고 액세스 토큰과 리프레시 토큰 쿠키를 발급. "
               + "실패 사유(이메일 없음·비밀번호 불일치·계정 종류)는 구분하지 않음")
   @PostMapping("/auth/owner/login")
   public ResponseEntity<ApiResponse<LoginResponse>> loginOwner(
-      @Valid @RequestBody LoginRequest request) {
-    return ResponseEntity.ok(ApiResponse.ok(authService.loginOwner(request)));
+      @Valid @RequestBody LoginRequest request,
+      @CookieValue(name = RefreshTokenCookie.NAME, required = false) String previousToken) {
+    return signedIn(authService.loginOwner(request), previousToken);
+  }
+
+  // 본문은 액세스 토큰 그대로 두고, 리프레시 토큰은 쿠키로만 준다
+  private ResponseEntity<ApiResponse<LoginResponse>> signedIn(
+      LoginResponse login, String previousToken) {
+    String cookie = refreshTokenCookie.issue(tokenSessionService.start(login, previousToken));
+    return ResponseEntity.ok()
+        .header(HttpHeaders.SET_COOKIE, cookie)
+        .body(ApiResponse.ok(login));
   }
 }

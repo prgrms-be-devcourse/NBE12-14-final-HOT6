@@ -84,6 +84,7 @@ IntelliJ에서는 `Nbe1214FinalHot6Application`을 실행해도 됩니다(작업
 |---|---|---|
 | `DB_PASSWORD` | PostgreSQL 비밀번호 | `devpay1234` |
 | `JWT_SECRET` | JWT 서명 키(32바이트 이상) | 없음. 필수이며 없으면 시작할 때 실패합니다 |
+| `JWT_REFRESH_COOKIE_SECURE` | 리프레시 토큰 쿠키를 HTTPS 에서만 보낼지(http 로컬에서만 `false`) | `true` |
 | `WITHDRAWN_DATA_KEY` | 탈퇴 회원의 개인정보 암호화 키(Base64 32바이트) | 없음. 필수. 한 번 정한 값은 바꾸지 않습니다 |
 | `WITHDRAWN_HASH_KEY` | 재가입 확인용 비교값 키(Base64 32바이트) | 없음. 필수. 한 번 정한 값은 바꾸지 않습니다 |
 

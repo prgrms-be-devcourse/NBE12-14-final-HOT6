@@ -14,7 +14,7 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * 회원을 탈퇴 상태로 바꾸고 개인정보를 비운다. 이용자 탈퇴와 점주 탈퇴가 함께 쓴다.
+ * 회원을 탈퇴 상태로 바꾸고 개인정보를 비우며 리프레시 토큰을 모두 폐기한다. 이용자 탈퇴와 점주 탈퇴가 함께 쓴다.
  *
  * <ol>
  *   <li>이름·이메일·전화번호를 암호화해 보관 테이블에 저장한다
@@ -32,6 +32,7 @@ public class WithdrawnUserAnonymizer {
   private final UserRepository userRepository;
   private final WithdrawnUserArchiveRepository archiveRepository;
   private final PersonalDataCipher cipher;
+  private final RefreshTokenService refreshTokenService;
 
   /**
    * @param user 같은 트랜잭션에서 읽은, 탈퇴 전의 회원
@@ -59,5 +60,7 @@ public class WithdrawnUserAnonymizer {
     if (changed != 1) {
       throw new BusinessException(AuthErrorCode.WITHDRAWN_USER);
     }
+    // 탈퇴한 계정의 로그인은 이어 갈 수 없게 한다
+    refreshTokenService.revokeAll(userId);
   }
 }

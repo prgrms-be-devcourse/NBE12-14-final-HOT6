@@ -18,6 +18,7 @@ import com.back.nbe1214finalhot6.domain.auth.entity.UserRole;
 import com.back.nbe1214finalhot6.domain.auth.exception.AuthErrorCode;
 import com.back.nbe1214finalhot6.domain.auth.jwt.JwtProvider;
 import com.back.nbe1214finalhot6.domain.auth.service.AuthService;
+import com.back.nbe1214finalhot6.domain.auth.service.TokenSessionService;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -44,6 +45,8 @@ class AuthControllerTest {
   @Autowired private MockMvc mockMvc;
   @MockitoBean private JwtProvider jwtProvider; // 보안 설정이 토큰 검사에 쓴다
   @MockitoBean private AuthService authService;
+  @MockitoBean private TokenSessionService tokenSessionService;
+  @MockitoBean private RefreshTokenCookie refreshTokenCookie;
 
   // 정상 요청이 인증 없이도 201 과 공통 응답 형식으로 내려가고, 해시가 응답에 없는지 확인
   @Test
