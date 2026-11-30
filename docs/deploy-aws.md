@@ -161,6 +161,7 @@ docker compose -f docker-compose.prod.yml restart nginx
 - **승인**: Actions의 해당 실행 화면에서 **Review deployments**를 눌러 `production` 환경을 선택하고 승인합니다. 승인하기 전에는 배포되지 않으므로 `main`에 실수로 머지해도 서버는 바뀌지 않습니다. 거절하면 배포 job이 실패로 끝납니다.
 - **환경 설정**(처음 한 번, 저장소 관리자): Settings > Environments > New environment, 이름은 `production`. **Required reviewers**에 승인자를 추가하고(본인 승인 가능), **Deployment branches**를 `main`만 허용합니다. 환경을 코드보다 먼저 만들어야 합니다(없으면 GitHub가 보호 규칙 없는 환경을 자동으로 만들어서 승인 단계가 생기지 않습니다).
 - 배포 역할(AWS)도 이 환경에서 도는 job만 맡을 수 있습니다. 환경 이름을 바꾸면 `infra/variables.tf`의 `github_deploy_environment`도 함께 바꾸고 `apply`합니다.
+- 승인을 기다리는 동안에도 다음 `main` 머지의 CI와 이미지 빌드는 바로 진행됩니다. 배포만 한 번에 하나씩 순서대로 기다리고, 대기 중에 더 새로운 배포가 오면 대기 중이던 것은 취소됩니다. 오래된 커밋의 배포 대기가 남아 있으면 승인하지 말고 **거절**한 뒤 최신 커밋의 배포를 승인합니다(오래된 것을 먼저 승인하면 옛 버전이 배포됩니다).
 - 서버가 꺼진 시간(평일 18시 이후, 주말)에는 승인하지 말고 서버를 켠 뒤 승인합니다. 이미 승인했는데 서버가 꺼져 있으면 배포 job이 실패합니다. 서버가 켜진 뒤 Actions 화면에서 **Re-run failed jobs**를 누르면 이미지를 다시 빌드하지 않고 배포만 다시 실행합니다.
 - 실패 알림은 GitHub Actions의 실패 메일이고, 서버의 출력은 실행 요약(Summary)에서 볼 수 있습니다.
 - 서버 `.env`에 필요한 비밀 키가 없으면 새 이미지의 백엔드가 시작하지 않아 헬스 체크가 실패하고 이전 태그로 되돌아갑니다. 처음 자동 배포를 하기 전에 키를 넣습니다.
