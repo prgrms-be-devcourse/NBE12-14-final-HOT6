@@ -73,7 +73,9 @@ function StopControl({ contingencyRate, emergencyRatio, noticeDays, onFlash }: {
 function BudgetBody() {
   const [tab, setTab] = useTab(TABS);
   const [saved, setSaved] = useState("");
-  const { year, month } = thisYearMonth();
+  const { year: thisYear, month } = thisYearMonth();
+  // 다음 해 예산은 미리 배정할 수 있어 올해와 다음 해를 고른다
+  const [year, setYear] = useState(thisYear);
   // 안내 문구에 쓰는 서버 설정값. 못 불러오면 숫자 없이 안내한다
   const rules = useLoad(() => getCashbackRules(), []).data;
   const flash = (m: string) => { setSaved(m); setTimeout(() => setSaved(""), 3000); };
@@ -85,7 +87,14 @@ function BudgetBody() {
       {saved && <p role="status" className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white">{saved}</p>}
       {/* 입력하던 값이 탭을 오가도 남도록, 예산 화면은 숨기기만 한다 */}
       <div hidden={tab !== "month"}>
-        <BudgetPlanner year={year} thisMonth={month} contingencyRate={rules?.contingencyRate} onFlash={flash} />
+        <label className="mb-4 flex items-center gap-2 text-sm">
+          <span className="text-slate-600">보는 연도</span>
+          <select className="field !w-auto !py-1.5" value={year} onChange={(e) => setYear(Number(e.target.value))}>
+            {[thisYear, thisYear + 1].map((y) => <option key={y} value={y}>{y}년</option>)}
+          </select>
+        </label>
+        {/* 다음 해는 지난 달이 없어 1월부터 배정할 수 있다. 해를 바꾸면 입력하던 값은 버린다 */}
+        <BudgetPlanner key={year} year={year} thisMonth={year === thisYear ? month : 1} contingencyRate={rules?.contingencyRate} onFlash={flash} />
       </div>
       {tab === "stop" && <StopControl contingencyRate={rules?.contingencyRate} emergencyRatio={rules?.emergencyRatio} noticeDays={rules?.noticeDays} onFlash={flash} />}
     </div>

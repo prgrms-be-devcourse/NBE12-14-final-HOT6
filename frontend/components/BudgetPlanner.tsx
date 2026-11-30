@@ -3,12 +3,13 @@
 import { useState } from "react";
 import AnnualBudgetChart from "@/components/AnnualBudgetChart";
 import BudgetGauge from "@/components/BudgetGauge";
-import { getAnnualBudget, listMonthlyBudgets, putAnnualBudget, putMonthlyBudget, transferBudget, type AnnualBudget, type MonthlyBudget } from "@/lib/adminApi";
+import { getAnnualBudget, getMonthRatios, listMonthlyBudgets, putAnnualBudget, putMonthlyBudget, transferBudget, type AnnualBudget, type MonthlyBudget } from "@/lib/adminApi";
 import { pctText } from "@/lib/cashbackApi";
 import { won } from "@/lib/format";
 import { useLoad } from "@/lib/useLoad";
 
 const MONTH_LABELS = ["1월", "2월", "3월", "4월", "5월", "6월", "7월", "8월", "9월", "10월", "11월", "12월"];
+const SOURCE_TEXT = { SERVICE: "우리 서비스", INCHEON: "인천e음" } as const;
 const digits = (v: string) => Number(v.replace(/\D/g, "")) || 0;
 const pct = (n: number, whole: number) => (whole > 0 ? Math.round((n / whole) * 100) : 0);
 const totalOf = (m: MonthlyBudget) => m.allocatedAmount + m.carriedInAmount - m.carriedOutAmount;
@@ -63,6 +64,8 @@ function Planner({ year, thisMonth, contingencyRate, savedAnnual, monthly, onFla
   const [moveAmount, setMoveAmount] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const trend = useLoad(() => getMonthRatios(year), [year]);
+  const ratios = trend.data?.ratios ?? [];
 
   const byMonth = new Map(monthly.map((m) => [m.budgetMonth, m]));
   // 지난 달이거나 예약·지급·이월이 시작된 달은 서버(changeAllocated)가 배정 변경을 거절한다
@@ -88,13 +91,17 @@ function Planner({ year, thisMonth, contingencyRate, savedAnnual, monthly, onFla
   const annualTotal = savedAnnual ? savedAnnual.totalAmount + savedAnnual.carriedInAmount - savedAnnual.carriedOutAmount : 0;
 
   const setOne = (i: number, v: number) => setAlloc((a) => a.map((x, idx) => (idx === i ? v : x)));
-  const fillEven = () => {
-    const editable = alloc.map((_, i) => i).filter((i) => !isLocked(i));
-    if (editable.length === 0) return;
-    const locked = alloc.reduce((s, v, i) => (isLocked(i) ? s + v : s), 0);
-    const share = Math.max(0, Math.floor((annual - locked) / editable.length / 10_000) * 10_000);
-    setAlloc((a) => a.map((v, i) => (isLocked(i) ? v : share)));
+  // 고정된 달을 뺀 배분 가능액을 고정되지 않은 달에 가중치대로 나눠 만 원 단위로 내린다
+  const fill = (weightOf: (i: number) => number) => {
+    const weights = alloc.map((_, i) => (isLocked(i) ? 0 : weightOf(i)));
+    const total = weights.reduce((a, b) => a + b, 0);
+    if (total <= 0) return;
+    const rest = Math.max(0, annual - alloc.reduce((s, v, i) => (isLocked(i) ? s + v : s), 0));
+    setAlloc((a) => a.map((v, i) => (isLocked(i) ? v : Math.floor((rest * weights[i]) / total / 10_000) * 10_000)));
   };
+  const fillEven = () => fill(() => 1);
+  // 비율은 하루 평균 기준이라 배정하는 달의 날 수를 곱한다
+  const fillByTrend = () => fill((i) => ratios[i] * new Date(year, i + 1, 0).getDate());
 
   const run = async (job: () => Promise<unknown>, done: string) => {
     setBusy(true);
@@ -261,7 +268,16 @@ function Planner({ year, thisMonth, contingencyRate, savedAnnual, monthly, onFla
         <div className="flex flex-wrap gap-2">
           <button type="button" disabled={busy || over || !hasAnnual} onClick={saveAlloc} className="btn btn-primary btn-sm !w-auto disabled:opacity-40">배정 저장</button>
           <button type="button" disabled={busy} onClick={fillEven} className="btn btn-outline btn-sm !w-auto">고정되지 않은 달에 균등 배분</button>
+          <button type="button" disabled={busy || ratios.length === 0} onClick={fillByTrend} className="btn btn-outline btn-sm !w-auto disabled:opacity-40">지난 흐름 참고로 채우기</button>
         </div>
+        {trend.error && <p className="note">지난 흐름을 불러오지 못했어요. {trend.error}</p>}
+        {trend.data && (
+          <p className="note">
+            {ratios.length === 0
+              ? "12달 자료가 모두 있는 지난 해가 없어 지난 흐름으로는 채울 수 없어요."
+              : `지난 흐름은 참고용이에요. ${trend.data.basis.map((b) => `${b.year}년(${b.sources.map((s) => SOURCE_TEXT[s]).join("·")})`).join(", ")}의 달별 결제 흐름을 평균 냈고, 해마다 편차가 커요. 칸만 채우므로 배정 저장을 눌러야 반영돼요.`}
+          </p>
+        )}
         <p className="note">지난 달과 예약 · 지급이 시작된 달은 배정을 바꿀 수 없어요. 대비금은 월 배정의 {contingencyRate != null ? pctText(contingencyRate) : "일부"}로 월 시작 시 확정됩니다. 예약 · 차감 · 복원은 결제 시 자동 반영됩니다.</p>
       </section>
     </div>

@@ -99,6 +99,9 @@ export type SameMonthReference = {
   history: { yearMonth: string; source: "SERVICE" | "INCHEON"; changeRate: number; rateNote: string | null }[];
 };
 export const getSameMonthReference = () => api<SameMonthReference>(`${BASE}/forecast/same-month`);
+// 월 배정에 참고하는 1~12월의 비율(1 = 그 해의 달 평균)과 평균에 넣은 해. 쓸 수 있는 해가 없으면 ratios 가 비어 있다
+export type MonthRatios = { ratios: number[]; basis: { year: number; sources: ("SERVICE" | "INCHEON")[] }[] };
+export const getMonthRatios = (year: number) => api<MonthRatios>(`${BASE}/budget/month-ratios?year=${year}`);
 // 적립 통계: 이번 달 월 한도 사용 분포와 최근 일별 적립액
 export type MonthlyLimitUsage = { year: number; month: number; limit: number; userCount: number; below25: number; below50: number; below75: number; below100: number; reached: number };
 export const getMonthlyLimitUsage = () => api<MonthlyLimitUsage>(`${BASE}/statistics/monthly-limit`);
