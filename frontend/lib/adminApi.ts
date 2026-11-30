@@ -93,6 +93,9 @@ export const updateNotice = (noticeId: number, body: SettingNotice) => api<Admin
 export type Policy = { policyId: number; rate: number; startsAt: string; endsAt: string | null };
 export const getPolicies = () => api<Policy[]>(`${BASE}/policies`);
 export const getForecast = () => api<Forecast>(`${BASE}/forecast`);
+// 작년 같은 달의 보조 지표: 인천e음 하루 평균 결제금액의 전월 대비 증감률
+export type LastYearReference = { month: string; paymentChangeRate: number | null; rateNote: string | null };
+export const getLastYearReference = () => api<LastYearReference>(`${BASE}/forecast/last-year`);
 // 적립 통계: 이번 달 월 한도 사용 분포와 최근 일별 적립액
 export type MonthlyLimitUsage = { year: number; month: number; limit: number; userCount: number; below25: number; below50: number; below75: number; below100: number; reached: number };
 export const getMonthlyLimitUsage = () => api<MonthlyLimitUsage>(`${BASE}/statistics/monthly-limit`);
