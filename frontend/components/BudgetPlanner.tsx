@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import AnnualBudgetChart from "@/components/AnnualBudgetChart";
 import BudgetGauge from "@/components/BudgetGauge";
 import { getAnnualBudget, listMonthlyBudgets, putAnnualBudget, putMonthlyBudget, transferBudget, type AnnualBudget, type MonthlyBudget } from "@/lib/adminApi";
 import { pctText } from "@/lib/cashbackApi";
@@ -12,7 +13,7 @@ const digits = (v: string) => Number(v.replace(/\D/g, "")) || 0;
 const pct = (n: number, whole: number) => (whole > 0 ? Math.round((n / whole) * 100) : 0);
 const totalOf = (m: MonthlyBudget) => m.allocatedAmount + m.carriedInAmount - m.carriedOutAmount;
 
-// 위에서부터 연 예산 현황, 선택한 달의 현황과 이월, 연·월 배정
+// 위에서부터 연 예산 현황, 선택한 달의 현황과 이월, 월별 집행 그래프, 연·월 배정
 type Props = { year: number; thisMonth: number; contingencyRate?: number; onFlash: (message: string) => void; onChanged?: () => void };
 
 export default function BudgetPlanner({ year, thisMonth, contingencyRate, onFlash, onChanged }: Props) {
@@ -202,6 +203,8 @@ function Planner({ year, thisMonth, contingencyRate, savedAnnual, monthly, onFla
           </>
         )}
       </section>
+
+      <AnnualBudgetChart year={year} />
 
       <section className="card space-y-3 !p-5" aria-label="월별 예산 배정">
         <div className="flex flex-wrap items-end justify-between gap-3">

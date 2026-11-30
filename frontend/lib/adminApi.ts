@@ -145,6 +145,13 @@ export const getAnnualBudget = (year: number) =>
   });
 export const putAnnualBudget = (year: number, totalAmount: number) =>
   api<AnnualBudget>(`${BASE}/budget/annual/${year}`, { method: "PUT", body: { totalAmount } });
+// 월별 예산 집행(연간). forecastAmount 는 지난 달이면 null
+export type AnnualOverviewMonth = {
+  month: number; assigned: boolean; allocatedAmount: number; carriedInAmount: number; carriedOutAmount: number;
+  paidAmount: number; reservedAmount: number; contingencyAmount: number; baseRate: number | null; forecastAmount: number | null; shortageAmount: number;
+};
+export type AnnualOverview = { year: number; dailyDemand: number; referenceRate: number | null; months: AnnualOverviewMonth[] };
+export const getAnnualOverview = (year: number) => api<AnnualOverview>(`${BASE}/budget/annual-overview?year=${year}`);
 export const listMonthlyBudgets = (year: number) => api<MonthlyBudget[]>(`${BASE}/budget/monthly?year=${year}`);
 // baseRate 는 소수 비율(0.1 = 10%). 비우면 서버가 기존 값이나 이전 달 값을 이어받는다
 export const putMonthlyBudget = (year: number, month: number, allocatedAmount: number, baseRate?: number) =>
