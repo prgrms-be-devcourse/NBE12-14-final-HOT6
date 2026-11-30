@@ -32,7 +32,17 @@ public enum AuthErrorCode implements ErrorCode {
   REJOIN_TOO_EARLY(
       "AUTH-009", HttpStatus.CONFLICT, "탈퇴 후 1개월 동안은 같은 이메일·전화번호로 다시 가입할 수 없습니다"),
   // 점주 탈퇴. 영업 중이면 해지 신청부터 하라는 안내를 메시지에 직접 넣는다
-  OWNER_MERCHANT_NOT_CLOSED("AUTH-010", HttpStatus.CONFLICT, "해지 정산이 끝난 뒤 탈퇴할 수 있습니다");
+  OWNER_MERCHANT_NOT_CLOSED("AUTH-010", HttpStatus.CONFLICT, "해지 정산이 끝난 뒤 탈퇴할 수 있습니다"),
+
+  // 간편비밀번호 재설정 인증번호. 틀림·만료·사용·폐기는 구분하지 않고 같은 응답을 준다
+  INVALID_PIN_RESET_CODE(
+      "AUTH-011", HttpStatus.BAD_REQUEST, "인증번호가 올바르지 않거나 만료됐습니다. 다시 확인해 주세요"),
+  // 마지막으로 보낸 지 1분이 지나지 않은 요청
+  PIN_RESET_CODE_TOO_SOON(
+      "AUTH-012", HttpStatus.CONFLICT, "인증번호를 방금 보냈습니다. 1분 뒤에 다시 요청해 주세요"),
+  // 메일 계정 설정이 없거나 발송에 실패한 경우. 서버 쪽 문제라 503 이다
+  PIN_RESET_MAIL_FAILED(
+      "AUTH-013", HttpStatus.SERVICE_UNAVAILABLE, "인증 메일을 보내지 못했습니다. 잠시 후 다시 시도해 주세요");
 
   private final String code;
   private final HttpStatus status;
