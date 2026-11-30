@@ -1,4 +1,5 @@
 import { api, ApiError } from "@/lib/api";
+import { PIN_RESET_API, type PinResetAudience } from "@/lib/auth";
 
 // 회원가입·내 정보·PIN·탈퇴. 모두 로그인한 회원(토큰) 기준이다 (가입·로그인 제외)
 export type SignupRequest = { name: string; email: string; password: string; phone: string; pin: string };
@@ -17,6 +18,14 @@ export const getMyInfo = () => api<MyInfo>("/users/me");
 // stayHere: 탈퇴 화면처럼 401 이나 잠금이 와도 다른 화면으로 보내지 않고 직접 안내할 때 쓴다
 export const verifyPin = (pin: string, stayHere = false) =>
   api<null>("/users/pin/verify", { method: "POST", body: { pin }, stay401: stayHere, stayLocked: stayHere });
+
+// 이메일 인증으로 간편비밀번호 다시 정하기(로그인 없이 호출).
+// 인증번호 요청: 이메일·비밀번호가 틀리면 401(AUTH-003), 1분 안 재요청 409(AUTH-012), 발송 실패 503(AUTH-013)
+export const sendPinResetCode = (audience: PinResetAudience, body: { email: string; password: string }) =>
+  api<null>(`${PIN_RESET_API[audience]}/code`, { method: "POST", body });
+// 재설정: 인증번호가 틀리거나 만료면 400(AUTH-011). 성공하면 잠금이 풀리고 그 계정의 로그인이 모두 끝난다
+export const resetPin = (audience: PinResetAudience, body: { email: string; code: string; newPin: string }) =>
+  api<null>(PIN_RESET_API[audience], { method: "POST", body });
 
 export const previewWithdrawal = () => api<WithdrawalPreview>("/users/withdraw", { method: "POST" });
 // AUTH-004 는 탈퇴가 끝난 뒤에 보낸 요청, WAL-002 는 앞 요청이 처리되는 동안 다시 보낸 요청이다

@@ -10,6 +10,12 @@ spring:
     hibernate:
       ddl-auto: create
     show-sql: false
+  # 테스트에서는 실제 메일을 보내지 않는다. 개발 PC 의 .env 에 계정이 있어도 비우고, 아무도 듣지 않는 주소로 바꾼다.
+  mail:
+    host: localhost
+    port: 1
+    username: ""
+    password: ""
 
 # 테스트 전용 JWT 서명 키(32바이트 이상). 운영 키와 무관하다.
 jwt:

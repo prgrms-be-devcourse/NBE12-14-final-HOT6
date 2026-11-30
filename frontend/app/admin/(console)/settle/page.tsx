@@ -1,12 +1,15 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type MouseEvent } from "react";
 import { ApiError } from "@/lib/api";
 import { addDays, ymd } from "@/lib/dates";
 import { getReconciliations, runClosureSettlement, runDailySettlement, runMonthlySettlement, runReconciliation } from "@/lib/endpoints";
+import Tabs, { type TabItem } from "@/components/Tabs";
 import type { ReconciliationResultResponse, ReconciliationType } from "@/lib/types";
 
-const TYPES: { type: ReconciliationType; label: string; note: string }[] = [
+type TypeInfo = { type: ReconciliationType; label: string; note: string };
+
+const TYPES: TypeInfo[] = [
   { type: "ACCOUNT_BALANCE", label: "계좌 잔액", note: "계좌 잔액 = 계좌 원장 합" },
   { type: "DEVMONEY_BALANCE", label: "데브머니 잔액", note: "지갑 데브머니 = 원장 합" },
   { type: "CASHBACK_BALANCE", label: "캐시백 잔액", note: "지갑 캐시백 = 원장 합" },
@@ -20,13 +23,67 @@ const TYPES: { type: ReconciliationType; label: string; note: string }[] = [
   { type: "MERCHANT_CLOSURE", label: "해지", note: "해지 가맹점: 대기 건 없음, 차감 = 이월, 확정액 − 차감 = 지급" },
 ];
 
+const infoOf = (type: ReconciliationType) => TYPES.find((t) => t.type === type) as TypeInfo;
+
+const GROUPS: { title: string; hint?: string; types: ReconciliationType[] }[] = [
+  { title: "잔액", hint: "실행 시점 전체 기준", types: ["ACCOUNT_BALANCE", "DEVMONEY_BALANCE", "CASHBACK_BALANCE"] },
+  { title: "캐시백", types: ["CASHBACK_EARNING", "CASHBACK_BUDGET"] },
+  { title: "충전과 환불", types: ["CHARGE_TRANSFER", "REFUND_TRANSFER"] },
+  { title: "정산", types: ["DAILY_NET_SALES", "SETTLEMENT_CARRY", "MONTHLY_PAYOUT", "MERCHANT_CLOSURE"] },
+];
+
 type Msg = { ok: boolean; text: string } | null;
 
 const fmtTime = (iso: string) => iso.slice(0, 16).replace("T", " ");
+const fmtMonthDay = (date: string) => date.slice(5).replace("-", "/");
 const errText = (e: unknown, fallback: string) => (e instanceof ApiError ? e.message : fallback);
 
+// 날짜 칸의 어느 곳을 눌러도 달력이 열리게 한다. 지원하지 않는 브라우저에서는 기본 동작(달력 아이콘)을 그대로 쓴다
+const openPicker = (e: MouseEvent<HTMLInputElement>) => {
+  try {
+    e.currentTarget.showPicker?.();
+  } catch {
+    // 일부 브라우저는 사용자 동작이 아니면 거절한다. 입력은 그대로 할 수 있다
+  }
+};
+
+const CheckIcon = ({ className = "h-4 w-4" }: { className?: string }) => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden>
+    <path d="M5 12.5l4.5 4.5L19 7.5" />
+  </svg>
+);
+const XIcon = ({ className = "h-4 w-4" }: { className?: string }) => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden>
+    <path d="M6 6l12 12M18 6L6 18" />
+  </svg>
+);
+const MinusIcon = ({ className = "h-4 w-4" }: { className?: string }) => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" className={className} aria-hidden>
+    <path d="M6 12h12" />
+  </svg>
+);
+// 다른 운영 화면(적립 관리 등)과 같은 공용 클래스(card, field, label, btn)를 쓴다. 안쪽 여백은 구역마다 직접 준다
+const PANEL = "card !p-0";
+const INPUT = "field !w-44";
+const BTN_PRIMARY = "btn btn-primary !w-auto px-6 disabled:opacity-40";
+const BTN_OUTLINE = "btn btn-outline !w-auto px-4 disabled:opacity-40";
+
+type SettleTab = "일 정산" | "월 정산" | "해지 정산";
+const SETTLE_TABS: TabItem<SettleTab>[] = [
+  { id: "일 정산", label: "일 정산" },
+  { id: "월 정산", label: "월 정산" },
+  { id: "해지 정산", label: "해지 정산" },
+];
+
+function StatusPill({ r }: { r: ReconciliationResultResponse | undefined }) {
+  if (!r) return <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 py-1 pr-[9px] pl-[7px] text-sm font-bold text-slate-500"><MinusIcon />기록 없음</span>;
+  if (r.status === "MATCHED") return <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 py-1 pr-[9px] pl-[7px] text-sm font-bold text-emerald-700"><CheckIcon />일치</span>;
+  if (r.status === "MISMATCHED") return <span className="inline-flex items-center gap-1 rounded-full bg-red-50 py-1 pr-[9px] pl-[7px] text-sm font-bold text-red-700"><XIcon />불일치 {r.mismatchCount}</span>;
+  return <span className="inline-flex items-center gap-1 rounded-full bg-red-50 py-1 pr-[9px] pl-[7px] text-sm font-bold text-red-700"><XIcon />오류</span>;
+}
+
 export default function AdminSettlePage() {
-  const [tab, setTab] = useState<"일 정산" | "월 정산" | "해지 정산">("일 정산");
+  const [tab, setTab] = useState<SettleTab>("일 정산");
   const [date, setDate] = useState("");
   const [month, setMonth] = useState("");
   const [running, setRunning] = useState(false);
@@ -53,17 +110,17 @@ export default function AdminSettlePage() {
     try {
       if (tab === "일 정산") {
         const r = await runDailySettlement(date || undefined);
-        setRunMsg({ ok: r.failed === 0, text: `${r.date} 일 정산: 새로 만든 건 ${r.created}, 이미 있어 건너뜀 ${r.skipped}, 실패 ${r.failed}` });
+        setRunMsg({ ok: r.failed === 0, text: `${r.date} 일 정산\n새로 만든 건 ${r.created} · 이미 있어 건너뜀 ${r.skipped} · 실패 ${r.failed}` });
       } else if (tab === "월 정산") {
         const r = await runMonthlySettlement(month || undefined);
-        setRunMsg({ ok: r.failed === 0, text: `${r.month} 월 정산: 새로 만든 건 ${r.created}, 지급 완료 ${r.paid}, 실패 ${r.failed}` });
+        setRunMsg({ ok: r.failed === 0, text: `${r.month} 월 정산\n새로 만든 건 ${r.created} · 지급 완료 ${r.paid} · 실패 ${r.failed}` });
       } else {
         const r = await runClosureSettlement();
         const held = r.held > 0 ? ` (가맹점 #${r.heldMerchantIds.join(", #")})` : "";
-        const hint = r.dailyIncomplete > 0 ? " · 일 정산이 덜 끝난 가맹점이 있어요. 일 정산을 먼저 실행해 주세요" : "";
+        const hint = r.dailyIncomplete > 0 ? "\n일 정산이 덜 끝난 가맹점이 있어요. 일 정산을 먼저 실행해 주세요" : "";
         setRunMsg({
           ok: r.failed === 0 && r.held === 0 && r.dailyIncomplete === 0,
-          text: `해지 정산: 해지 완료 ${r.closed}, 보류 ${r.held}${held}, 신청일이 지나지 않아 대기 ${r.waiting}, 일 정산 미완료 ${r.dailyIncomplete}, 실패 ${r.failed}${hint}`,
+          text: `해지 정산\n해지 완료 ${r.closed} · 보류 ${r.held}${held} · 신청일이 지나지 않아 대기 ${r.waiting} · 일 정산 미완료 ${r.dailyIncomplete} · 실패 ${r.failed}${hint}`,
         });
       }
     } catch (e) {
@@ -79,13 +136,10 @@ export default function AdminSettlePage() {
     try {
       const fresh = await runReconciliation(reconDate || undefined);
       setResults((prev) => [...fresh, ...prev]);
-      const bad = fresh.filter((r) => r.status !== "MATCHED").length;
       const missing = TYPES.length - fresh.length;
       if (missing > 0) {
         // 서버가 일부 종류를 돌려주지 않았다. 일치한다고 보이면 안 된다
         setReconMsg({ ok: false, text: `${TYPES.length}종류 중 ${fresh.length}종류만 결과가 왔어요. 나머지 ${missing}종류는 실행되지 않았어요` });
-      } else {
-        setReconMsg({ ok: bad === 0, text: bad === 0 ? `${fresh.length}종류가 모두 일치해요` : `${fresh.length}종류 중 ${bad}종류가 불일치이거나 오류예요` });
       }
     } catch (e) {
       setReconMsg({ ok: false, text: errText(e, "대사를 실행하지 못했어요") });
@@ -97,62 +151,130 @@ export default function AdminSettlePage() {
   // 종류별로 가장 최근에 실행한 결과 하나만 보여 준다
   const latestOf = (type: ReconciliationType) => results.find((r) => r.type === type);
 
+  const latest = TYPES.map((t) => latestOf(t.type));
+  const recorded = latest.filter((r): r is ReconciliationResultResponse => r !== undefined);
+  const matched = recorded.filter((r) => r.status === "MATCHED").length;
+  const bad = recorded.filter((r) => r.status !== "MATCHED").length;
+  const hasError = recorded.some((r) => r.status === "ERROR");
+  const noRecord = TYPES.length - recorded.length;
+  const checked = recorded.reduce((sum, r) => sum + r.checkedCount, 0);
+  const lastRun = recorded.reduce<ReconciliationResultResponse | null>((a, r) => (a === null || r.executedAt > a.executedAt ? r : a), null);
+
+  const tone = bad > 0 ? "bad" : noRecord === 0 ? "ok" : "idle";
+  const toneBox = { ok: "bg-emerald-50 text-emerald-800", bad: "bg-red-50 text-red-700", idle: "bg-slate-100 text-slate-600" }[tone];
+  const toneIcon = { ok: "text-emerald-500", bad: "text-red-600", idle: "text-slate-400" }[tone];
+  const summaryTitle =
+    recorded.length === 0 ? "대사 기록 없음" : bad > 0 ? `${hasError ? "불일치·오류" : "불일치"} ${bad}건` : noRecord === 0 ? "모두 일치" : `기록 없음 ${noRecord}건`;
+
   return (
     <div className="mx-auto max-w-5xl space-y-5">
-      <h1 className="text-2xl font-semibold">정산 · 원장 대사</h1>
+      <h1 className="text-2xl font-extrabold">정산 · 원장 대사</h1>
 
-      <section className="card">
-        <h2 className="mb-2 font-semibold">일 / 월 / 해지 정산 실행</h2>
-        <div className="flex flex-wrap items-end gap-3">
-          <div className="flex gap-2" role="tablist">
-            {(["일 정산", "월 정산", "해지 정산"] as const).map((t) => (
-              <button key={t} type="button" role="tab" aria-selected={tab === t} onClick={() => { setTab(t); setRunMsg(null); }} className={`chip ${tab === t ? "chip-on" : ""}`}>{t}</button>
-            ))}
+      <section className={PANEL} aria-labelledby="run-heading">
+        <h2 id="run-heading" className="px-6 pt-[18px] text-lg font-bold">정산 실행</h2>
+        <div className="px-6 pt-4 pb-5">
+          <div>
+            <Tabs items={SETTLE_TABS} active={tab} onChange={(id) => { setTab(id); setRunMsg(null); }} label="정산 종류" />
+            <div className="mt-4 flex flex-wrap items-end gap-2.5">
+              {tab === "일 정산" && (
+                <label className="block"><span className="label">정산일</span><input type="date" className={INPUT} value={date} onChange={(e) => setDate(e.target.value)} onClick={openPicker} /></label>
+              )}
+              {tab === "월 정산" && (
+                <label className="block"><span className="label">정산월</span><input type="month" className={INPUT} value={month} onChange={(e) => setMonth(e.target.value)} onClick={openPicker} /></label>
+              )}
+              {tab === "해지 정산" && <p className="pb-2.5 text-[15px] text-slate-500">해지를 신청한 가맹점 전체를 정산하고 해지를 끝내요</p>}
+              <button type="button" onClick={runSettlement} disabled={running} className={BTN_PRIMARY}>{running ? "실행 중…" : "정산 실행"}</button>
+            </div>
+            {runMsg && (
+              <p role={runMsg.ok ? "status" : "alert"} className={`mt-3.5 flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium ${runMsg.ok ? "bg-emerald-50 text-emerald-800" : "bg-red-50 text-red-700"}`}>
+                {runMsg.ok ? <CheckIcon className="h-4 w-4 shrink-0" /> : <XIcon className="h-4 w-4 shrink-0" />}
+                <span className="whitespace-pre-line leading-relaxed">{runMsg.text}</span>
+              </p>
+            )}
           </div>
-          {tab === "일 정산" && (
-            <label className="block"><span className="label">날짜 (비우면 어제)</span><input type="date" className="field" value={date} onChange={(e) => setDate(e.target.value)} /></label>
-          )}
-          {tab === "월 정산" && (
-            <label className="block"><span className="label">월 (비우면 지난달)</span><input type="month" className="field" value={month} onChange={(e) => setMonth(e.target.value)} /></label>
-          )}
-          {tab === "해지 정산" && <p className="note pb-2">해지를 신청한 가맹점 전체를 정산하고 해지를 끝내요</p>}
-          <button type="button" onClick={runSettlement} disabled={running} className="btn btn-primary btn-sm !w-auto disabled:opacity-40">{running ? "실행 중…" : "정산 실행"}</button>
+          <ul className="mt-5 flex list-none flex-col gap-2 border-t border-slate-200 pt-4 text-[15px] leading-snug text-slate-600">
+            {[
+              <>일 정산은 전일까지, 월 정산은 전월까지 실행할 수 있어요</>,
+              <>날짜를 지정하지 않으면 일 정산은 전일, 월 정산은 전월을 기준으로 실행해요</>,
+              <>이미 만든 정산과 지급은 건너뛰므로 다시 실행해도 중복되지 않아요</>,
+              <>월 정산은 해당 월의 일 정산이 끝난 뒤에, 해지 정산은 신청 다음 날부터 처리돼요</>,
+            ].map((line, i) => (
+              <li key={i} className="relative pl-4 before:absolute before:top-[7px] before:left-0 before:h-[5px] before:w-[5px] before:rounded-full before:bg-brand-200">{line}</li>
+            ))}
+          </ul>
         </div>
-        {runMsg && <p role={runMsg.ok ? "status" : "alert"} className={`mt-3 rounded-lg px-3 py-2 text-sm font-medium ${runMsg.ok ? "bg-emerald-50 text-emerald-800" : "bg-red-50 text-red-700"}`}>{runMsg.text}</p>}
-        <p className="note mt-2">
-          • 일 정산은 어제까지, 월 정산은 지난달까지 실행할 수 있어요 • 이미 만든 정산과 지급은 건너뛰므로 다시 실행해도 중복되지 않아요 • 월 정산은 해당 달의 일 정산이 끝난 뒤에 실행해요 • 해지 정산은 신청 다음 날부터 처리되고, 일 정산 → 해지 정산 → 대사 순서로 실행해요
-        </p>
       </section>
 
-      <section className="card">
-        <h2 className="font-semibold">원장 대사 <span className="note">({TYPES.length}종 · 독립 실행 · 읽기전용)</span></h2>
-        <div className="mt-2 flex flex-wrap items-end gap-3">
-          <label className="block"><span className="label">대사 날짜 (비우면 어제)</span><input type="date" className="field" value={reconDate} onChange={(e) => setReconDate(e.target.value)} /></label>
-          <button type="button" onClick={runRecon} disabled={reconBusy} className="btn btn-primary btn-sm !w-auto disabled:opacity-40">{reconBusy ? "실행 중…" : "대사 실행"}</button>
-          <button type="button" onClick={() => loadResults().catch((e) => setReconMsg({ ok: false, text: errText(e, "대사 결과를 불러오지 못했어요") }))} className="btn btn-outline btn-sm !w-auto">결과 새로고침</button>
+      <section className={PANEL} aria-labelledby="recon-heading">
+        <div className="flex flex-wrap items-center justify-between gap-3 px-6 pt-[18px]">
+          <h2 id="recon-heading" className="text-lg font-bold">원장 대사<span className="ml-2 text-sm font-medium text-slate-500">{TYPES.length}종 · 독립 실행 · 읽기 전용</span></h2>
+          <div className="flex flex-wrap items-end gap-2.5">
+            <label className="block"><span className="label">대사 기준일</span><input type="date" className={INPUT} value={reconDate} onChange={(e) => setReconDate(e.target.value)} onClick={openPicker} /></label>
+            <button type="button" onClick={runRecon} disabled={reconBusy} className={BTN_PRIMARY}>{reconBusy ? "실행 중…" : "대사 실행"}</button>
+            <button type="button" onClick={() => loadResults().catch((e) => setReconMsg({ ok: false, text: errText(e, "대사 결과를 불러오지 못했어요") }))} className={BTN_OUTLINE}>결과 새로고침</button>
+          </div>
         </div>
-        {reconMsg && <p role={reconMsg.ok ? "status" : "alert"} className={`mt-3 rounded-lg px-3 py-2 text-sm font-medium ${reconMsg.ok ? "bg-emerald-50 text-emerald-800" : "bg-red-50 text-red-700"}`}>{reconMsg.text}</p>}
-        <ul className="mt-3 grid gap-2 sm:grid-cols-2">
-          {TYPES.map(({ type, label, note }) => {
-            const r = latestOf(type);
-            return (
-              <li key={type} className="rounded-lg border border-zinc-200 px-3 py-2">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-sm font-medium">{label}</span>
-                  {!r && <span className="badge">기록 없음</span>}
-                  {r?.status === "MATCHED" && <span className="badge badge-ok">일치</span>}
-                  {r?.status === "MISMATCHED" && <span className="badge badge-bad">불일치 {r.mismatchCount}</span>}
-                  {r?.status === "ERROR" && <span className="badge badge-bad">오류</span>}
-                </div>
-                <div className="note mt-0.5">{note}</div>
-                {r && <div className="note mt-1">{r.targetDate} 기준 · 검사 {r.checkedCount}건 · {fmtTime(r.executedAt)} 실행</div>}
-                {r?.status === "MISMATCHED" && r.mismatchRefs && <div className="mt-1 break-all text-xs text-red-700">{r.mismatchRefs}</div>}
-                {r?.status === "ERROR" && r.errorMessage && <div className="mt-1 break-all text-xs text-red-700">{r.errorMessage}</div>}
-              </li>
-            );
-          })}
+
+        {reconMsg && <p role={reconMsg.ok ? "status" : "alert"} className={`mx-6 mt-3.5 rounded-lg px-3 py-2 text-sm font-medium ${reconMsg.ok ? "bg-emerald-50 text-emerald-800" : "bg-red-50 text-red-700"}`}>{reconMsg.text}</p>}
+
+        <div role="status" className={`mx-6 mt-4 flex flex-wrap items-center gap-4 rounded-xl px-[18px] py-4 ${toneBox}`}>
+          <div className={`grid h-12 w-12 shrink-0 place-items-center rounded-full bg-white shadow-[0_1px_2px_rgba(22,35,29,0.1)] ${toneIcon}`}>
+            {tone === "bad" ? <XIcon className="h-6 w-6" /> : tone === "ok" ? <CheckIcon className="h-6 w-6" /> : <MinusIcon className="h-6 w-6" />}
+          </div>
+          <div className="min-w-0 flex-1">
+            <h3 className="text-[22px] font-bold tracking-tight">{summaryTitle}</h3>
+            {lastRun && (
+              <p className="mt-1 text-[15px] leading-relaxed whitespace-pre-line opacity-85">{`기준일 ${lastRun.targetDate}\n마지막 실행 ${fmtTime(lastRun.executedAt)}`}</p>
+            )}
+          </div>
+          <dl className="ml-auto flex gap-5 text-center">
+            {[
+              { v: matched, l: "일치" },
+              { v: bad, l: "불일치" },
+              { v: checked, l: "검사한 건" },
+            ].map(({ v, l }) => (
+              <div key={l} className="flex min-w-14 flex-col-reverse">
+                <dt className="text-sm opacity-80">{l}</dt>
+                <dd className="text-[28px] leading-tight font-bold tabular-nums">{v}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+
+        <div className="px-6 pt-2 pb-5">
+          {GROUPS.map((g) => (
+            <div key={g.title}>
+              <div className="mt-[18px] flex items-center justify-between pb-2 text-[15px] font-bold text-slate-700">
+                <span>{g.title}</span>
+                {g.hint && <span className="font-semibold text-slate-400">{g.hint}</span>}
+              </div>
+              <ul className="border-t border-slate-200">
+                {g.types.map((type) => {
+                  const { label, note } = infoOf(type);
+                  const r = latestOf(type);
+                  const isBad = r !== undefined && r.status !== "MATCHED";
+                  return (
+                    <li key={type} className={`grid grid-cols-[104px_minmax(0,1fr)_104px_120px] items-center gap-3 border-b px-1 py-[11px] transition max-sm:grid-cols-[98px_minmax(0,1fr)_76px] ${isBad ? "border-red-200 bg-red-50/40" : "border-slate-100 hover:bg-slate-50"}`}>
+                      <span><StatusPill r={r} /></span>
+                      <div>
+                        <div className="text-base font-semibold">{label}</div>
+                        <div className="mt-px text-sm text-slate-500">{note}</div>
+                      </div>
+                      <div className="text-right text-[15px] text-slate-600 tabular-nums">{r ? <>{r.checkedCount}<em className="ml-0.5 text-sm text-slate-400 not-italic">건</em></> : "–"}</div>
+                      <div className="text-right text-sm text-slate-500 tabular-nums max-sm:hidden">{r ? `${fmtMonthDay(r.targetDate)} 기준` : "–"}</div>
+                      {r?.status === "MISMATCHED" && r.mismatchRefs && <div className="col-span-full mt-1 rounded-lg bg-red-50 px-3 py-2 text-sm font-medium break-all text-red-700 sm:col-start-2">{r.mismatchRefs}</div>}
+                      {r?.status === "ERROR" && r.errorMessage && <div className="col-span-full mt-1 rounded-lg bg-red-50 px-3 py-2 text-sm font-medium break-all text-red-700 sm:col-start-2">{r.errorMessage}</div>}
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ))}
+        </div>
+        <ul className="flex list-none flex-col gap-1 px-6 pb-[18px] text-sm text-slate-500">
+          <li>날짜를 지정하지 않으면 전일 기준으로 대사해요</li>
+          <li>불일치는 기록만 하고 자동으로 고치지 않아요</li>
         </ul>
-        <p className="note mt-3">• 잔액 대사(계좌·데브머니·캐시백)는 날짜와 상관없이 실행 시점의 전체를 봐요 • 불일치는 기록만 하고 자동으로 고치지 않아요</p>
       </section>
     </div>
   );

@@ -29,6 +29,10 @@ export const LOCKED_PATH: Record<Audience, string> = { user: "/locked", merchant
 // 화면마다 부르는 로그인 API. 점주 계정은 점주 로그인만 받는다
 export const LOGIN_API: Record<Audience, string> = { user: "/auth/login", merchant: "/auth/owner/login", admin: "/auth/login" };
 
+// 간편비밀번호를 이메일 인증으로 다시 정하는 API. 인증번호 요청은 뒤에 /code 를 붙인다. 운영자는 간편비밀번호를 쓰지 않는다
+export type PinResetAudience = Exclude<Audience, "admin">;
+export const PIN_RESET_API: Record<PinResetAudience, string> = { user: "/users/pin/unlock", merchant: "/owners/pin/unlock" };
+
 export const canEnter = (role: Role, audience: Audience) => ALLOWED[audience].includes(role);
 
 // 로그인 직후 처음 보여 줄 화면

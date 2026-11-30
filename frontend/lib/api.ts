@@ -1,4 +1,4 @@
-import { audienceOfPath, clearSession, getSession, isExpired, LOCKED_PATH, LOGIN_API, LOGIN_PATH, logout, type Session } from "@/lib/auth";
+import { audienceOfPath, clearSession, getSession, isExpired, LOCKED_PATH, LOGIN_API, LOGIN_PATH, logout, PIN_RESET_API, type Session } from "@/lib/auth";
 import { refreshSession } from "@/lib/refresh";
 
 // 백엔드 공통 응답: { success, code, message, data }
@@ -19,7 +19,12 @@ export class ApiError extends Error {
 type Options = { method?: string; body?: unknown; idempotencyKey?: string; stay401?: boolean; stayLocked?: boolean };
 
 // 로그인 없이 부르는 요청. 만료된 토큰이 남아 있어도 다시 받지 않고 토큰 없이 보낸다
-const PUBLIC_API = [...Object.values(LOGIN_API), "/users/signup", "/owners/signup"];
+const PUBLIC_API = [
+  ...Object.values(LOGIN_API),
+  "/users/signup",
+  "/owners/signup",
+  ...Object.values(PIN_RESET_API).flatMap((path) => [path, `${path}/code`]),
+];
 const OFFLINE = "백엔드에 연결할 수 없습니다. 서버가 켜져 있는지 확인해 주세요.";
 
 export async function api<T>(path: string, options: Options = {}): Promise<T> {
@@ -35,8 +40,9 @@ export async function api<T>(path: string, options: Options = {}): Promise<T> {
     ({ res, json } = await send<T>(path, options, session));
   }
 
-  // 토큰이 없거나 만료·무효면 세션을 지우고 해당 앱의 로그인 화면으로 보낸다. 로그인 요청 자체의 401(자격 증명 오류)은 화면이 메시지로 보여 준다
-  if (res.status === 401 && !Object.values(LOGIN_API).includes(path)) endSession(stay401);
+  // 토큰이 없거나 만료·무효면 세션을 지우고 해당 앱의 로그인 화면으로 보낸다.
+  // 토큰 없이 부르는 요청의 401(로그인·인증번호 요청의 자격 증명 오류)은 화면이 메시지로 보여 준다
+  if (res.status === 401 && !isPublic) endSession(stay401);
 
   // 간편비밀번호가 잠긴 계정은 어느 요청이든 거절된다. 로그아웃하고 해당 앱의 잠금 화면으로 보낸다
   if (json?.code === "AUTH-006" && !stayLocked && typeof window !== "undefined") {

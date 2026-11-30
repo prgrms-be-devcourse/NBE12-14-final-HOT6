@@ -109,8 +109,19 @@ public class AuthService {
     return authenticate(request, OWNER_LOGIN_ROLES);
   }
 
-  // 트랜잭션을 두지 않는다. 조회한 뒤에 하는 BCrypt 비교(느림) 동안 DB 연결을 잡고 있지 않기 위해서다.
   private LoginResponse authenticate(LoginRequest request, Set<UserRole> roles) {
+    User user = authenticateAccount(request, roles);
+
+    String accessToken = jwtProvider.createAccessToken(user.getId(), user.getRole());
+    return LoginResponse.bearer(accessToken, jwtProvider.accessTokenExpiresInSeconds());
+  }
+
+  /**
+   * 이메일·비밀번호가 맞는, 주어진 종류의 활동 중인 계정. 없으면 AUTH-003 이다. 로그인과 간편비밀번호 재설정의 본인 확인이 함께 쓴다.
+   *
+   * <p>트랜잭션을 두지 않는다. 조회한 뒤에 하는 BCrypt 비교(느림) 동안 DB 연결을 잡고 있지 않기 위해서다.
+   */
+  User authenticateAccount(LoginRequest request, Set<UserRole> roles) {
     // 받지 않는 종류의 계정과 탈퇴한 계정은 없는 계정과 똑같이 처리한다
     List<User> accounts =
         userRepository.findAllByEmail(request.email()).stream()
@@ -123,9 +134,7 @@ public class AuthService {
     if (user == null) {
       throw new BusinessException(AuthErrorCode.LOGIN_FAILED);
     }
-
-    String accessToken = jwtProvider.createAccessToken(user.getId(), user.getRole());
-    return LoginResponse.bearer(accessToken, jwtProvider.accessTokenExpiresInSeconds());
+    return user;
   }
 
   // 비밀번호가 맞는 계정을 찾는다

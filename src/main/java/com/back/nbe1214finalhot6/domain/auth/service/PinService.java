@@ -36,7 +36,8 @@ public class PinService {
    * <ul>
    *   <li>없는 회원: COM-009(404)
    *   <li>탈퇴한 회원: AUTH-004(401)
-   *   <li>이미 잠긴 회원: AUTH-006(409). 맞는 PIN 이어도 거절한다. 잠긴 지 10분이 지나면 자동으로 풀린다(임시 방식, MVP 이후 이메일 인증 해제로 대체)
+   *   <li>이미 잠긴 회원: AUTH-006(409). 맞는 PIN 이어도 거절한다. 잠긴 지 10분이 지나면 자동으로 풀리고, 그 전에는 이메일 인증으로 PIN 을
+   *       다시 정해 풀 수 있다({@link PinResetService})
    *   <li>틀림: AUTH-005(400), 메시지에 남은 횟수. 5번째로 틀려 잠기면 AUTH-006(409)
    * </ul>
    */
@@ -55,7 +56,6 @@ public class PinService {
     }
     if (user.getPinLockedAt() != null) {
       // 잠긴 지 User.PIN_LOCK_DURATION(10분)이 지났다. 잠금과 실패 횟수를 초기화하고 처음부터 다시 시작한다.
-      // (임시 방식: MVP 이후에는 이메일 인증으로 해제(U7)로 바꾼다. User.PIN_LOCK_DURATION 참고)
       recorder.unlockIfExpired(userId, now.minus(User.PIN_LOCK_DURATION));
     }
 

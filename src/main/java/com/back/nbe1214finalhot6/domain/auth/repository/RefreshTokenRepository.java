@@ -29,7 +29,7 @@ public interface RefreshTokenRepository extends JpaRepository<RefreshToken, Long
           + " where t.familyId = :familyId and t.revokedAt is null")
   int revokeFamily(@Param("familyId") String familyId, @Param("now") LocalDateTime now);
 
-  /** 회원의 모든 기기를 로그아웃시킨다(탈퇴, 비밀번호 변경). 호출한 트랜잭션이 읽어 둔 객체는 비우지 않는다. */
+  /** 회원의 모든 기기를 로그아웃시킨다(탈퇴, 간편비밀번호 재설정). 호출한 트랜잭션이 읽어 둔 객체는 비우지 않는다. */
   @Modifying(flushAutomatically = true)
   @Query(
       "update RefreshToken t set t.revokedAt = :now"
