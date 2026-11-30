@@ -114,9 +114,10 @@ class SecurityConfigTest {
         Arguments.of("POST", "/api/wallet/refunds", 401, 200, 403, 403),
         Arguments.of("GET", "/api/wallet/account", 401, 200, 403, 403),
         Arguments.of("GET", "/api/wallet/account/transactions", 401, 200, 403, 403),
-        // 탈퇴는 이용자만(점주 탈퇴는 아직 지원하지 않는다)
+        // 이용자 탈퇴는 이용자만, 점주 탈퇴는 점주만
         Arguments.of("POST", "/api/users/withdraw", 401, 200, 403, 403),
         Arguments.of("POST", "/api/users/withdraw/settle", 401, 200, 403, 403),
+        Arguments.of("POST", "/api/owners/withdraw", 401, 403, 200, 403),
         // QR 한도·상태 조회는 이용자와 점주가 함께 쓴다. 함께 여는 것은 조회(GET)뿐이다
         Arguments.of("GET", "/api/qr/limit", 401, 200, 200, 403),
         Arguments.of("GET", "/api/qr/abc/status", 401, 200, 200, 403),
