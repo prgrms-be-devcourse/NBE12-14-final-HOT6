@@ -14,10 +14,12 @@ import com.back.nbe1214finalhot6.domain.cashback.dto.ForecastAssumptions;
 import com.back.nbe1214finalhot6.domain.cashback.dto.ForecastPoint;
 import com.back.nbe1214finalhot6.domain.cashback.dto.ForecastResponse;
 import com.back.nbe1214finalhot6.domain.cashback.dto.ForecastScenario;
+import com.back.nbe1214finalhot6.domain.cashback.dto.LastYearReferenceResponse;
 import com.back.nbe1214finalhot6.domain.cashback.dto.RateSuggestionResponse;
 import com.back.nbe1214finalhot6.domain.cashback.exception.CashbackErrorCode;
 import com.back.nbe1214finalhot6.domain.cashback.service.CashbackForecastAccuracyService;
 import com.back.nbe1214finalhot6.domain.cashback.service.CashbackForecastService;
+import com.back.nbe1214finalhot6.domain.cashback.service.CashbackLastYearReferenceService;
 import com.back.nbe1214finalhot6.domain.cashback.service.CashbackRateSuggestionService;
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -44,6 +46,7 @@ class CashbackForecastControllerTest {
   @MockitoBean private CashbackForecastService forecastService;
   @MockitoBean private CashbackForecastAccuracyService accuracyService;
   @MockitoBean private CashbackRateSuggestionService suggestionService;
+  @MockitoBean private CashbackLastYearReferenceService lastYearService;
 
   private ForecastResponse sample() {
     ForecastScenario scenario =
@@ -178,5 +181,28 @@ class CashbackForecastControllerTest {
   @DisplayName("이용자는 예측 오차를 볼 수 없다")
   void accuracy_forbidden() throws Exception {
     mockMvc.perform(get(URL + "/accuracy")).andExpect(status().isForbidden());
+  }
+
+  // 목적: 작년 같은 달의 증감률과 당시 요율이 내려가고, 없는 값은 비어 있는지 확인한다.
+  @Test
+  @DisplayName("작년 같은 달 지표를 반환한다")
+  void lastYear_ok() throws Exception {
+    given(lastYearService.reference())
+        .willReturn(new LastYearReferenceResponse("2025-11", new BigDecimal("-0.0914"), null));
+
+    mockMvc
+        .perform(get(URL + "/last-year"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.data.month").value("2025-11"))
+        .andExpect(jsonPath("$.data.paymentChangeRate").value(-0.0914))
+        .andExpect(jsonPath("$.data.rateNote").doesNotExist());
+  }
+
+  // 목적: 운영자가 아니면 작년 지표를 볼 수 없는지 확인한다.
+  @Test
+  @WithMockUser(roles = "USER")
+  @DisplayName("이용자는 작년 지표를 볼 수 없다")
+  void lastYear_forbidden() throws Exception {
+    mockMvc.perform(get(URL + "/last-year")).andExpect(status().isForbidden());
   }
 }

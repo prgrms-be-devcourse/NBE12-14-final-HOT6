@@ -3,9 +3,11 @@ package com.back.nbe1214finalhot6.domain.cashback.controller;
 import com.back.nbe1214finalhot6.common.response.ApiResponse;
 import com.back.nbe1214finalhot6.domain.cashback.dto.ForecastAccuracyResponse;
 import com.back.nbe1214finalhot6.domain.cashback.dto.ForecastResponse;
+import com.back.nbe1214finalhot6.domain.cashback.dto.LastYearReferenceResponse;
 import com.back.nbe1214finalhot6.domain.cashback.dto.RateSuggestionResponse;
 import com.back.nbe1214finalhot6.domain.cashback.service.CashbackForecastAccuracyService;
 import com.back.nbe1214finalhot6.domain.cashback.service.CashbackForecastService;
+import com.back.nbe1214finalhot6.domain.cashback.service.CashbackLastYearReferenceService;
 import com.back.nbe1214finalhot6.domain.cashback.service.CashbackRateSuggestionService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -24,6 +26,7 @@ public class CashbackForecastController {
   private final CashbackForecastService forecastService;
   private final CashbackForecastAccuracyService accuracyService;
   private final CashbackRateSuggestionService suggestionService;
+  private final CashbackLastYearReferenceService lastYearService;
 
   @Operation(
       summary = "월 예산 소진 예측",
@@ -55,5 +58,15 @@ public class CashbackForecastController {
   @GetMapping("/rate-suggestion")
   public ApiResponse<RateSuggestionResponse> rateSuggestion() {
     return ApiResponse.ok(suggestionService.suggest());
+  }
+
+  @Operation(
+      summary = "작년 같은 달 지표",
+      description =
+          "작년 같은 달의 인천e음 하루 평균 결제금액이 그 전달보다 얼마나 늘거나 줄었는지와 당시 요율을 준다."
+              + " 참고용이며 소진 예측과 요율 제안에는 쓰지 않는다. 월 예산이 없어도 응답한다")
+  @GetMapping("/last-year")
+  public ApiResponse<LastYearReferenceResponse> lastYear() {
+    return ApiResponse.ok(lastYearService.reference());
   }
 }
