@@ -23,6 +23,30 @@ spring:
     properties:
       hibernate:
         format_sql: true
+  # 인증 메일(Gmail SMTP). 계정은 환경 변수(.env)로만 받는다. MAIL_PASSWORD 는 Google 계정의 앱 비밀번호다.
+  # 두 값이 비어 있어도 서버는 시작하고, 인증번호 요청만 실패한다(AUTH-013).
+  mail:
+    host: smtp.gmail.com
+    port: 587 # STARTTLS 용 발송 포트
+    username: ${MAIL_USERNAME:} # `:` 뒤가 비어 있어, 환경 변수가 없으면 빈 값이 된다
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: true # 계정으로 로그인한 뒤 보낸다
+          starttls:
+            enable: true # 평문으로 연결한 뒤 TLS 암호화로 바꾼다
+            required: true # 암호화하지 못하면 보내지 않는다
+          # 기본값은 무한 대기라 메일 서버가 응답하지 않으면 요청이 끝나지 않는다(밀리초)
+          connectiontimeout: 5000 # 연결할 때
+          timeout: 5000 # 응답을 기다릴 때
+          writetimeout: 5000 # 보낼 때
+
+# 메일 서버 상태는 헬스 체크에서 뺀다. 넣으면 계정이 없거나 Gmail 이 잠깐 안 될 때 서버 전체가 비정상이 되어 배포가 되돌아간다.
+management:
+  health:
+    mail:
+      enabled: false
 
 # JWT. 서명 키는 기본값을 두지 않는다. 환경 변수 JWT_SECRET(32바이트 이상)이 없으면 시작할 때 실패한다.
 # 저장소에 공개된 기본 키가 있으면 설정을 빠뜨린 서버가 그 키로 서명한 토큰(예: 운영자)을 믿게 되기 때문이다.
