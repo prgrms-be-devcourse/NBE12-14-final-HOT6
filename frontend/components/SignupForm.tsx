@@ -32,16 +32,17 @@ type Props = {
   title: string;
   pinHref: string; // 2단계(간편비밀번호 설정) 화면
   loginHref: string;
+  retentionNote?: string; // 개인정보 보관 안내 뒤에 덧붙이는 문장. 점주 가입은 가맹점 정보 보관을 더한다
 };
 
-// 회원가입 1단계. 이용자와 점주가 같은 입력 규칙을 쓰고, 이어지는 화면만 다르다
+// 회원가입 1단계. 이용자와 점주가 같은 입력 규칙을 쓰고, 이어지는 화면과 보관 안내만 다르다
 export default function SignupForm(props: Props) {
   // 가입 흐름을 벗어나면 번호가 바뀌어, 다시 들어올 때 빈 화면으로 새로 만든다
   const flow = useSyncExternalStore(subscribeSignupFlow, getSignupFlow, () => 0);
   return <SignupFields key={flow} {...props} />;
 }
 
-function SignupFields({ title, pinHref, loginHref }: Props) {
+function SignupFields({ title, pinHref, loginHref, retentionNote }: Props) {
   const router = useRouter();
   // 2단계에서 돌아오면 비밀번호를 뺀 입력값을 채워 둔다
   const [init] = useState(() => loadSignupDraft());
@@ -110,6 +111,7 @@ function SignupFields({ title, pinHref, loginHref }: Props) {
                    onChange={(e) => setAgree(e.target.checked)}/> 이용약관 · 개인정보 수집 동의
           </label>
           <p className="note">탈퇴하면 이름·이메일·전화번호는 분리해 5년 동안 보관해요.</p>
+          {retentionNote && <p className="note">{retentionNote}</p>}
           {show("agree") &&
               <p role="alert" className="text-[12px] font-medium text-red-600">{show("agree")}</p>}
           <button type="submit" className="btn btn-primary">다음 · 간편비밀번호 설정</button>
