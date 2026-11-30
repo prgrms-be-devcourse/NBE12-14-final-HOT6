@@ -39,6 +39,18 @@ variable "db_instance_class" {
   default     = "db.t4g.micro"
 }
 
+variable "github_repository" {
+  description = "이미지 푸시 역할을 맡을 수 있는 GitHub 저장소(소유자/이름)"
+  type        = string
+  default     = "prgrms-be-devcourse/NBE12-14-final-HOT6"
+}
+
+variable "image_push_branches" {
+  description = "ECR 이미지 푸시 역할을 맡을 수 있는 브랜치. 이미지를 올리는 일은 배포가 아니라서 dev 도 허용해 시험한다. 시험이 끝나면 [\"main\"] 으로 되돌릴 수 있다."
+  type        = list(string)
+  default     = ["main", "dev"]
+}
+
 variable "team_iam_user" {
   description = "운영 역할로 전환할 수 있는 팀 IAM 사용자 이름"
   type        = string

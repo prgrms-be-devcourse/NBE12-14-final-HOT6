@@ -1,5 +1,7 @@
 services:
   backend:
+    # ECR_REGISTRY 와 IMAGE_TAG 는 ECR 이미지로 배포할 때(deploy-ecr.sh)만 채워지고, 비어 있으면 아래 build 로 서버에서 직접 빌드한다(deploy.sh).
+    image: ${ECR_REGISTRY:-local}/devcos-team06-app:backend-${IMAGE_TAG:-local}
     build: .
     container_name: devpay-backend
     restart: unless-stopped
@@ -9,6 +11,7 @@ services:
       TZ: Asia/Seoul
 
   frontend:
+    image: ${ECR_REGISTRY:-local}/devcos-team06-app:frontend-${IMAGE_TAG:-local}
     build:
       context: ./frontend
       args:

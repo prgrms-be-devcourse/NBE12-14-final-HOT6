@@ -137,6 +137,23 @@ docker compose -f docker-compose.prod.yml restart nginx
 - 확인할 때는 `./deploy.sh dev`로 `dev`를 배포하고, 최종 제출 때는 `dev`를 `main`에 머지한 뒤 인자 없이 `./deploy.sh`로 `main`을 배포합니다.
 - 서버는 GitHub에 올라간 브랜치를 받아 오므로, 로컬에서 고친 내용은 push한 뒤에 배포됩니다.
 
+### ECR 이미지로 배포 (서버에서 빌드하지 않음)
+
+`main`에 푸시되면 GitHub Actions(`.github/workflows/image.yml`)가 이미지를 빌드해서 ECR 저장소 `devcos-team06-app`에 `backend-<커밋 앞 12자리>`, `frontend-<커밋 앞 12자리>` 태그로 올립니다. 서버는 이 이미지를 받아 실행합니다. 서버에 AWS 액세스 키는 없고, 서버 역할(읽기 전용)의 임시 자격 증명을 씁니다.
+
+처음 한 번 준비합니다.
+
+1. 서버에 AWS CLI를 설치합니다: `sudo snap install aws-cli --classic`
+2. 서버 `.env`에 ECR 주소를 추가합니다. 값은 `terraform output ecr_registry`에서 확인하고, 저장소와 채팅에는 올리지 않습니다.
+3. GitHub 저장소의 Settings > Secrets and variables > Actions > Variables에 `AWS_ROLE_ARN`(`terraform output gha_push_role_arn`)과 `NAVER_MAP_CLIENT_ID`(브라우저에 보이는 지도 Client ID, Secret이 아님)를 추가합니다.
+
+```bash
+./deploy-ecr.sh <커밋 앞 12자리>
+```
+
+- 되돌릴 때는 서버에서 직접 빌드하는 `./deploy.sh`를 그대로 쓸 수 있습니다.
+- 서버 `.env`에 필요한 비밀 키(`WITHDRAWN_DATA_KEY`, `WITHDRAWN_HASH_KEY` 등)가 없으면 새 이미지를 받아도 백엔드가 시작하지 않으므로, 키를 넣은 뒤에 배포합니다.
+
 ## 7. 접속 확인
 
 | 확인 | 주소 | 기대 결과 |
