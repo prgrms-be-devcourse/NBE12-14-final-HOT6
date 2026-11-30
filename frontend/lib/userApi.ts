@@ -14,12 +14,14 @@ export const signupOwner = (body: SignupRequest) => api<SignupResponse>("/owners
 export const getMyInfo = () => api<MyInfo>("/users/me");
 
 // 맞으면 200. 틀리면 400(AUTH-005, 메시지에 남은 횟수), 5번째로 틀리면 409(AUTH-006, 10분 뒤 자동 해제)
-export const verifyPin = (pin: string, stay401 = false) => api<null>("/users/pin/verify", { method: "POST", body: { pin }, stay401 });
+// stayHere: 탈퇴 화면처럼 401 이나 잠금이 와도 다른 화면으로 보내지 않고 직접 안내할 때 쓴다
+export const verifyPin = (pin: string, stayHere = false) =>
+  api<null>("/users/pin/verify", { method: "POST", body: { pin }, stay401: stayHere, stayLocked: stayHere });
 
 export const previewWithdrawal = () => api<WithdrawalPreview>("/users/withdraw", { method: "POST" });
 // AUTH-004 는 탈퇴가 끝난 뒤에 보낸 요청, WAL-002 는 앞 요청이 처리되는 동안 다시 보낸 요청이다
 export const isAlreadyWithdrawn = (e: unknown) => e instanceof ApiError && (e.code === "AUTH-004" || e.code === "WAL-002");
-// 아래 둘은 탈퇴한 계정이라는 401 이 와도 로그인 화면으로 보내지 않는다. 탈퇴 화면이 완료를 안내한다
-export const checkWithdrawal = () => api<WithdrawalPreview>("/users/withdraw", { method: "POST", stay401: true });
+// 아래 둘은 탈퇴한 계정이라는 401 이나 간편비밀번호 잠금이 와도 다른 화면으로 보내지 않는다. 탈퇴 화면이 안내한다
+export const checkWithdrawal = () => api<WithdrawalPreview>("/users/withdraw", { method: "POST", stay401: true, stayLocked: true });
 export const settleWithdrawal = (expectedRefundAmount: number, idempotencyKey: string, pin: string) =>
-  api<WithdrawalResult>("/users/withdraw/settle", { method: "POST", body: { expectedRefundAmount, pin }, idempotencyKey, stay401: true });
+  api<WithdrawalResult>("/users/withdraw/settle", { method: "POST", body: { expectedRefundAmount, pin }, idempotencyKey, stay401: true, stayLocked: true });

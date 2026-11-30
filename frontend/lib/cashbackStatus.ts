@@ -31,8 +31,8 @@ export function useCashbackPaused(enabled = true): boolean | null {
           cache: "no-store",
           signal: current.signal,
         });
-        // 로그인이 만료됐거나 권한이 없으면 다시 시도해도 같다. 로그인 이동은 다른 조회가 맡는다
-        if (res.status === 401 || res.status === 403) return;
+        // 로그인이 만료됐거나 권한이 없거나 계정이 잠겼으면(409) 다시 시도해도 같다. 화면 이동은 다른 조회가 맡는다
+        if (res.status === 401 || res.status === 403 || res.status === 409) return;
         if (res.ok && res.body) {
           const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
           let buffer = "";

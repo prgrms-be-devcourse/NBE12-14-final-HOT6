@@ -17,6 +17,9 @@ const ALLOWED: Record<Audience, Role[]> = { user: ["USER"], merchant: ["OWNER"],
 
 export const LOGIN_PATH: Record<Audience, string> = { user: "/login", merchant: "/merchant/login", admin: "/admin/login" };
 
+// 간편비밀번호가 잠겼을 때 보여 줄 화면. 운영자는 간편비밀번호를 쓰지 않아 로그인 화면이다
+export const LOCKED_PATH: Record<Audience, string> = { user: "/locked", merchant: "/merchant/locked", admin: "/admin/login" };
+
 // 화면마다 부르는 로그인 API. 점주 계정은 점주 로그인만 받는다
 export const LOGIN_API: Record<Audience, string> = { user: "/auth/login", merchant: "/auth/owner/login", admin: "/auth/login" };
 

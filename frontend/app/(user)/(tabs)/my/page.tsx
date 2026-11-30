@@ -27,7 +27,7 @@ export default function MyPage() {
         {me.error && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-[13px] font-medium text-red-600">{me.error}</p>}
         <section className="card flex items-center justify-between">
           <div>
-            <div className="flex items-center gap-2 font-medium">{me.data?.name ?? "…"}{me.data?.pinLocked && <span className="badge badge-bad">간편비밀번호 잠김</span>}</div>
+            <div className="flex items-center gap-2 font-medium">{me.data?.name ?? "…"}</div>
             <div className="note">{me.data?.email ?? ""}</div>
           </div>
           <Link href="/my/profile" className="btn btn-outline btn-sm !w-auto">내정보 수정</Link>
