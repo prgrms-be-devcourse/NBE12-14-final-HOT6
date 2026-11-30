@@ -57,6 +57,7 @@ resource "aws_route_table_association" "public" {
   route_table_id = aws_route_table.public.id
 }
 
+# description 은 바꾸면 보안 그룹이 교체되므로 그대로 둔다. SSH(22번)는 닫았고 접속은 SSM 세션으로 한다.
 resource "aws_security_group" "web" {
   name        = "${local.prefix}-web-sg"
   description = "nginx 80, 443 and SSH from my IP"
@@ -76,14 +77,6 @@ resource "aws_security_group" "web" {
     to_port     = 443
     protocol    = "tcp"
     cidr_blocks = ["0.0.0.0/0"]
-  }
-
-  ingress {
-    description = "SSH from my IP"
-    from_port   = 22
-    to_port     = 22
-    protocol    = "tcp"
-    cidr_blocks = [var.my_ip_cidr]
   }
 
   egress {

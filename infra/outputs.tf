@@ -3,8 +3,9 @@ output "server_ip" {
   value       = data.aws_eip.main.public_ip
 }
 
-output "ssh_command" {
-  value = "ssh -i ~/.ssh/${var.key_pair_name}.pem ubuntu@${data.aws_eip.main.public_ip}"
+output "ssm_command" {
+  description = "서버 접속(SSH 22번은 닫혀 있다). 운영 역할 프로필로 SSM 세션을 연다"
+  value       = "aws ssm start-session --target ${aws_instance.web.id} --profile devcos-ops"
 }
 
 output "db_endpoint" {

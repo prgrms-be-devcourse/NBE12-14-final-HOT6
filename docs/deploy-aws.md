@@ -13,7 +13,7 @@ EC2 1대에서 Docker로 nginx, 백엔드, 프론트엔드를 실행하고, DB�
 | EC2 | t3.medium 1대, Ubuntu 24.04, gp3 20GB, 스왑 2GB |
 | RDS | PostgreSQL 17, db.t4g.micro (부족하면 small), gp3 20GB, 단일 AZ, 비공개 서브넷 |
 | 네트워크 | VPC `10.6.0.0/16`, 공개 서브넷 1개, 비공개 서브넷 2개, NAT 없음 |
-| 보안 그룹 | web-sg(80, 443은 전체, 22는 내 IP), db-sg(5432는 web-sg만) |
+| 보안 그룹 | web-sg(80, 443은 전체, 22번은 닫음: 접속은 SSM 세션), db-sg(5432는 web-sg만) |
 
 모든 리소스에 `Team: devcos-team06` 태그가 붙습니다. 비밀번호, 키, 상태 파일은 저장소에 올리지 않습니다. 아래의 값은 모두 예시입니다.
 
@@ -23,12 +23,20 @@ EC2 1대에서 Docker로 nginx, 백엔드, 프론트엔드를 실행하고, DB�
 2. 콘솔에서 탄력적 IP를 할당합니다. 태그는 `Name = devcos-team06-eip`, `Team = devcos-team06`입니다. 키 페어와 탄력적 IP는 `terraform destroy`를 해도 남도록 Terraform이 아니라 콘솔에서 만들고, Terraform은 이름으로 찾아서 연결만 합니다.
 3. Terraform과 AWS CLI를 설치하고, 내 터미널에서 `aws configure --profile devcos-team06`로 접속 정보를 설정합니다.
 4. 루트 `.gitignore`에 `*.pem`, `*.tfstate`, `*.tfstate.*`, `.terraform/`, `*.tfvars`가 들어 있는지 확인합니다.
+5. 서버 접속용으로 [Session Manager 플러그인](https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager-working-with-install-plugin.html)을 설치하고, 운영 역할로 전환하는 프로필을 만듭니다. `세션 이름`은 본인의 GitHub 아이디이고, 접속 기록에 남습니다.
+
+```bash
+aws configure set role_arn arn:aws:iam::<계정 번호>:role/devcos-team06--ops-role --profile devcos-ops
+aws configure set source_profile devcos-team06 --profile devcos-ops
+aws configure set role_session_name <GitHub 아이디> --profile devcos-ops
+aws configure set region ap-northeast-2 --profile devcos-ops
+```
 
 ## 2. 인프라 생성 (Terraform)
 
 ```bash
 cd infra
-cp terraform.tfvars.example terraform.tfvars   # my_ip_cidr를 내 공인 IP/32로 수정
+cp terraform.tfvars.example terraform.tfvars   # 지금은 채울 값이 없다
 read -rs -p "DB 비밀번호: " TF_VAR_db_password; export TF_VAR_db_password; echo
 terraform init
 terraform plan
@@ -37,14 +45,15 @@ terraform apply
 
 - `plan`에서 변경과 삭제가 0개이고, 모든 리소스 이름에 `devcos-team06`이 들어 있는지 확인한 뒤 `apply`합니다. 공유 계정이므로 다른 팀 자원이 대상이 아니어야 합니다.
 - RDS 생성에 10~15분이 걸립니다.
-- 완료되면 `server_ip`, `ssh_command`, `db_endpoint`가 출력됩니다.
+- 완료되면 `server_ip`, `ssm_command`, `db_endpoint`가 출력됩니다.
 - `terraform.tfstate`는 저장소에 올리지 않고, 저장소 밖에 백업해 둡니다.
 - DB 비밀번호는 `terraform apply`를 다시 실행할 때마다 같은 값으로 입력해야 합니다.
 
 ## 3. 서버 확인
 
 ```bash
-ssh -i ~/.ssh/devcos-team06-key.pem ubuntu@<탄력적 IP>
+aws ssm start-session --target <서버 인스턴스 ID> --profile devcos-ops   # SSH 22번은 닫혀 있다
+sudo -iu ubuntu                 # 배포는 ubuntu 사용자의 홈에서 한다
 cloud-init status --wait        # status: done
 swapon --show                   # /swapfile 2G
 docker --version
@@ -140,7 +149,7 @@ docker compose -f docker-compose.prod.yml restart nginx
 
 | 증상 | 확인할 것 |
 |---|---|
-| 서버 SSH 접속이 안 됨 | 내 IP가 바뀌었는지 확인하고, `terraform.tfvars`의 `my_ip_cidr`를 고친 뒤 `terraform apply`를 다시 실행합니다. |
+| 서버에 접속이 안 됨 | SSH(22번)는 닫혀 있으므로 SSM 세션을 씁니다. 서버가 꺼져 있으면 먼저 켭니다. `aws ssm describe-instance-information --profile devcos-ops`에서 서버가 `Online`인지, 플러그인이 설치되어 있는지(`session-manager-plugin --version`), 프로필의 세션 이름이 맞는지 확인합니다. `docker` 명령은 `ssm-user`에게 권한이 없으므로 `sudo`를 붙이거나 `sudo -iu ubuntu`로 전환합니다. |
 | 백엔드가 계속 재시작됨 | `logs backend`에서 DB 연결 오류를 확인합니다. `.env`의 주소와 비밀번호, RDS 보안 그룹을 점검합니다. |
 | nginx가 계속 재시작됨 | `logs nginx`의 `[emerg]` 줄을 확인합니다. 인증서 파일이 없으면 발급이 먼저 필요합니다. |
 | 빌드 중 `Killed` 또는 종료 코드 137 | 메모리 부족이므로 `free -h`로 스왑이 켜져 있는지 확인하고, 빌드를 한 번에 하나씩 실행합니다. |
