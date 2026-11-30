@@ -44,7 +44,11 @@ public class OpenApiConfig {
           "POST /api/auth/refresh",
           "POST /api/auth/logout",
           "POST /api/users/signup",
-          "POST /api/owners/signup");
+          "POST /api/owners/signup",
+          "POST /api/users/pin/unlock/code",
+          "POST /api/owners/pin/unlock/code",
+          "POST /api/users/pin/unlock",
+          "POST /api/owners/pin/unlock");
 
   /** 실패했을 때의 응답 본문. 성공 응답과 같은 틀({@code success/code/message/data})이다. */
   @Schema(name = "ErrorResponse", description = "실패 응답. 성공 응답과 같은 틀이고 data 는 null 이다")

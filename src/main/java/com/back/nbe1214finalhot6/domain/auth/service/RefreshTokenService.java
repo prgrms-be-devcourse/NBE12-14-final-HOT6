@@ -110,7 +110,7 @@ public class RefreshTokenService {
             });
   }
 
-  /** 회원의 모든 기기를 로그아웃시킨다. 탈퇴, 비밀번호 변경에서 쓴다. */
+  /** 회원의 모든 기기를 로그아웃시킨다. 탈퇴, 간편비밀번호 재설정에서 쓴다. */
   @Transactional
   public int revokeAll(Long userId) {
     userRepository.lockById(userId);

@@ -50,7 +50,11 @@ class SecurityRuleCoverageTest {
           "POST /api/auth/refresh",
           "POST /api/auth/logout",
           "POST /api/users/signup",
-          "POST /api/owners/signup");
+          "POST /api/owners/signup",
+          "POST /api/users/pin/unlock/code",
+          "POST /api/owners/pin/unlock/code",
+          "POST /api/users/pin/unlock",
+          "POST /api/owners/pin/unlock");
 
   /** 역할 구분 없이 로그인만 하면 되는 경로. 의도한 공통 경로만 보안 검토 후 추가한다. */
   private static final Set<String> ANY_LOGGED_IN_ENDPOINTS = Set.of("GET /api/users/me");

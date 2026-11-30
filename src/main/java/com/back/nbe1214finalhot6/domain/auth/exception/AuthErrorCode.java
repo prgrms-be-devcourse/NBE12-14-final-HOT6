@@ -22,7 +22,7 @@ public enum AuthErrorCode implements ErrorCode {
   WITHDRAWN_USER("AUTH-004", HttpStatus.UNAUTHORIZED, "탈퇴한 계정입니다."),
 
   // PIN. 401 은 프론트가 "토큰 만료"로 처리하므로 쓰지 않는다. 불일치 메시지에는 남은 횟수를 직접 넣는다.
-  // 잠금은 10분 뒤 자동으로 풀린다(임시 방식, MVP 이후 이메일 인증으로 해제(U7)로 대체 예정)
+  // 잠금은 10분 뒤 자동으로 풀리고, 그 전에는 이메일 인증으로 PIN 을 다시 정해 풀 수 있다
   PIN_MISMATCH("AUTH-005", HttpStatus.BAD_REQUEST, "PIN이 일치하지 않습니다"),
   PIN_LOCKED("AUTH-006", HttpStatus.CONFLICT, "PIN이 5회 틀려 잠겼습니다. 잠긴 지 10분이 지나면 다시 시도할 수 있습니다"),
 
