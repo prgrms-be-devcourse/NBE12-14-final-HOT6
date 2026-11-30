@@ -68,7 +68,9 @@ function OwnerGate({ children }: { children: React.ReactNode }) {
   }, []);
 
   if (state === "loading") return null;
-  if (state === "none") return <>{children}</>;
+  const withdrawLink = <p className="pb-6 text-center"><Link href="/merchant/withdraw" className="note underline">회원 탈퇴</Link></p>;
+  // 가맹점이 없는 점주는 마이페이지에 들어갈 수 없어, 등록 화면에 탈퇴 입구를 둔다
+  if (state === "none") return <>{children}{withdrawLink}</>;
   if (state === "closed") {
     return (
       <div className="space-y-3 px-5 pt-6">
@@ -77,6 +79,7 @@ function OwnerGate({ children }: { children: React.ReactNode }) {
           <p className="note mt-2">점주 한 명은 가맹점을 하나만 등록할 수 있어서, 해지한 뒤에는 다시 등록할 수 없어요.</p>
         </section>
         <Link href="/merchant/daily" className="btn btn-outline">정산 보러 가기</Link>
+        {withdrawLink}
       </div>
     );
   }

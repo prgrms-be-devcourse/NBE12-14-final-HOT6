@@ -12,6 +12,8 @@ export const registerMerchant = (body: MerchantRegisterRequest) =>
 
 // 가맹점은 토큰의 회원으로 찾는다 (점주 기능은 /merchants/me 아래)
 export const getMyMerchant = () => api<MerchantResponse>("/merchants/me");
+// 점주 탈퇴. 탈퇴한 계정이라는 401 과 잠금(AUTH-006)에는 화면을 옮기지 않고 탈퇴 화면이 직접 안내한다
+export const withdrawOwner = (pin: string) => api<null>("/owners/withdraw", { method: "POST", body: { pin }, stay401: true, stayLocked: true });
 
 export const updateMerchant = (body: MerchantUpdateRequest) => api<MerchantResponse>("/merchants/me", { method: "PATCH", body });
 
