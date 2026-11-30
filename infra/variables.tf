@@ -45,6 +45,18 @@ variable "github_repository" {
   default     = "prgrms-be-devcourse/NBE12-14-final-HOT6"
 }
 
+variable "github_owner_id" {
+  description = "GitHub 조직(소유자)의 고유 번호. 조직이 OIDC 토큰의 sub 에 owner@번호, 저장소@번호 형식을 쓰도록 설정해 두었다(비밀 값이 아니다)."
+  type        = string
+  default     = "88020948"
+}
+
+variable "github_repository_id" {
+  description = "GitHub 저장소의 고유 번호. sub 의 저장소@번호 부분이다(비밀 값이 아니다)."
+  type        = string
+  default     = "1456305426"
+}
+
 variable "image_push_branches" {
   description = "ECR 이미지 푸시 역할을 맡을 수 있는 브랜치. 이미지를 올리는 일은 배포가 아니라서 dev 도 허용해 시험한다. 시험이 끝나면 [\"main\"] 으로 되돌릴 수 있다."
   type        = list(string)
