@@ -145,13 +145,22 @@ docker compose -f docker-compose.prod.yml restart nginx
 
 1. 서버에 AWS CLI를 설치합니다: `sudo snap install aws-cli --classic`
 2. 서버 `.env`에 ECR 주소를 추가합니다. 값은 `terraform output ecr_registry`에서 확인하고, 저장소와 채팅에는 올리지 않습니다.
-3. GitHub 저장소의 Settings > Secrets and variables > Actions > Variables에 `AWS_ROLE_ARN`(`terraform output gha_push_role_arn`)과 `NAVER_MAP_CLIENT_ID`(브라우저에 보이는 지도 Client ID, Secret이 아님)를 추가합니다.
+3. GitHub 저장소의 Settings > Secrets and variables > Actions > Variables에 `AWS_ROLE_ARN`(`terraform output gha_push_role_arn`), `AWS_DEPLOY_ROLE_ARN`(`terraform output gha_deploy_role_arn`), `NAVER_MAP_CLIENT_ID`(브라우저에 보이는 지도 Client ID, Secret이 아님)를 추가합니다.
 
 ```bash
 ./deploy-ecr.sh <커밋 앞 12자리>
 ```
 
+- 기동 뒤 백엔드 헬스 체크(`UP`)와 프론트 응답을 최대 90초 확인하고, 실패하면 직전에 성공한 태그(서버의 `.deployed-tag`)로 되돌린 뒤 실패로 끝납니다. 되돌릴 때는 ECR에서 받지 않고 **서버에 남아 있는 이전 이미지**를 씁니다(ECR은 오래된 이미지를 규칙으로 지우므로 이전 이미지가 없을 수 있습니다). 서버에서 이미지를 정리(`docker image prune` 등)하면 되돌릴 수 없으니 하지 않습니다. 되돌릴 이전 태그가 없는 첫 배포이거나 되돌린 뒤에도 실패하면 `./deploy.sh`로 서버에서 직접 빌드합니다.
 - 되돌릴 때는 서버에서 직접 빌드하는 `./deploy.sh`를 그대로 쓸 수 있습니다.
+
+### 자동 배포 (GitHub Actions + SSM)
+
+`main`에 푸시되면 이미지를 올린 뒤(`dev`는 이미지만 올라가고 배포하지 않음), 배포 job이 OIDC로 배포 역할을 맡아 SSM 문서 `devcos-team06--deploy`를 서버에서 실행합니다. 이 문서는 커밋 앞 12자리만 받아 서버 코드를 그 커밋으로 맞춘 뒤 `./deploy-ecr.sh`를 실행합니다. 서버에 비밀 키는 없고, 배포 역할은 이 문서와 태그가 붙은 서버에만 명령을 보낼 수 있습니다.
+
+- 서버가 꺼진 시간(평일 18시 이후, 주말)에는 배포 job이 실패합니다. 서버가 켜진 뒤 Actions 화면에서 **Re-run failed jobs**를 누르면 이미지를 다시 빌드하지 않고 배포만 다시 실행합니다.
+- 실패 알림은 GitHub Actions의 실패 메일이고, 서버의 출력은 실행 요약(Summary)에서 볼 수 있습니다.
+- 서버 `.env`에 필요한 비밀 키가 없으면 새 이미지의 백엔드가 시작하지 않아 헬스 체크가 실패하고 이전 태그로 되돌아갑니다. 처음 자동 배포를 하기 전에 키를 넣습니다.
 - 서버 `.env`에 필요한 비밀 키(`WITHDRAWN_DATA_KEY`, `WITHDRAWN_HASH_KEY` 등)가 없으면 새 이미지를 받아도 백엔드가 시작하지 않으므로, 키를 넣은 뒤에 배포합니다.
 
 ## 7. 접속 확인
