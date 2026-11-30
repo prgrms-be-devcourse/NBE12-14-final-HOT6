@@ -7,6 +7,7 @@ import PolicyHistoryTable from "@/components/PolicyHistoryTable";
 import Tabs, { useTab, type TabItem } from "@/components/Tabs";
 import RateReductionModal from "@/components/RateReductionModal";
 import RateSimulator from "@/components/RateSimulator";
+import RateSuggestionCard from "@/components/RateSuggestionCard";
 import { ApiError } from "@/lib/api";
 import { getBudgetSeries, getCashbackRules, getMonthlyBudget, getPolicies, thisYearMonth, type Policy } from "@/lib/adminApi";
 import { pctText } from "@/lib/cashbackApi";
@@ -22,6 +23,8 @@ const TABS: TabItem<TabId>[] = [
 function PolicyBody() {
   const [tab, setTab] = useTab(TABS);
   const [saved, setSaved] = useState("");
+  // 인하를 저장할 때마다 늘려, 제안을 다시 불러오게 한다
+  const [savedCount, setSavedCount] = useState(0);
   const [rateInput, setRate] = useState<string | null>(null);
   const { year, month } = thisYearMonth();
   const now = new Date();
@@ -64,6 +67,7 @@ function PolicyBody() {
     setModal(null);
     flash(message);
     policies.reload();
+    setSavedCount((n) => n + 1);
   };
 
   return (
@@ -83,6 +87,15 @@ function PolicyBody() {
             <button type="button" onClick={() => setModal(p)} className="btn btn-outline btn-sm !w-auto">수정</button>
           </div>
         ))}
+        {budget.data && (
+          <RateSuggestionCard
+            key={savedCount}
+            onPick={(value) => {
+              setRate(value);
+              setModal("new");
+            }}
+          />
+        )}
         {budget.loading || series.loading || rulesLoad.loading ? (
           <p className="note">이번 달 예산을 불러오는 중…</p>
         ) : budget.error || series.error || rulesLoad.error ? (

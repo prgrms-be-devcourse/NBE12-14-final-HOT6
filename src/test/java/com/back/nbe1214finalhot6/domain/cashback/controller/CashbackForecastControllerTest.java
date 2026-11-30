@@ -14,9 +14,11 @@ import com.back.nbe1214finalhot6.domain.cashback.dto.ForecastAssumptions;
 import com.back.nbe1214finalhot6.domain.cashback.dto.ForecastPoint;
 import com.back.nbe1214finalhot6.domain.cashback.dto.ForecastResponse;
 import com.back.nbe1214finalhot6.domain.cashback.dto.ForecastScenario;
+import com.back.nbe1214finalhot6.domain.cashback.dto.RateSuggestionResponse;
 import com.back.nbe1214finalhot6.domain.cashback.exception.CashbackErrorCode;
 import com.back.nbe1214finalhot6.domain.cashback.service.CashbackForecastAccuracyService;
 import com.back.nbe1214finalhot6.domain.cashback.service.CashbackForecastService;
+import com.back.nbe1214finalhot6.domain.cashback.service.CashbackRateSuggestionService;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
@@ -41,6 +43,7 @@ class CashbackForecastControllerTest {
   @MockitoBean private JwtProvider jwtProvider; // 보안 설정이 토큰 검사에 쓴다
   @MockitoBean private CashbackForecastService forecastService;
   @MockitoBean private CashbackForecastAccuracyService accuracyService;
+  @MockitoBean private CashbackRateSuggestionService suggestionService;
 
   private ForecastResponse sample() {
     ForecastScenario scenario =
@@ -137,6 +140,36 @@ class CashbackForecastControllerTest {
         .andExpect(jsonPath("$.data.withinRangeDays").value(1))
         .andExpect(jsonPath("$.data.days[0].date").value("2026-11-17"))
         .andExpect(jsonPath("$.data.days[0].actualAmount").value(120_000));
+  }
+
+  // 목적: 요율 제안이 상태와 값으로 내려가는지 확인한다.
+  @Test
+  @DisplayName("요율 인하 제안을 반환한다")
+  void rateSuggestion_ok() throws Exception {
+    given(suggestionService.suggest())
+        .willReturn(
+            new RateSuggestionResponse(
+                RateSuggestionResponse.Status.AVAILABLE,
+                new BigDecimal("0.0300"),
+                new BigDecimal("0.020"),
+                new BigDecimal("100000.00"),
+                LocalDate.of(2026, 11, 27)));
+
+    mockMvc
+        .perform(get(URL + "/rate-suggestion"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.data.status").value("AVAILABLE"))
+        .andExpect(jsonPath("$.data.currentRate").value(0.03))
+        .andExpect(jsonPath("$.data.suggestedRate").value(0.02))
+        .andExpect(jsonPath("$.data.noticeLineDate").value("2026-11-27"));
+  }
+
+  // 목적: 운영자가 아니면 요율 제안을 볼 수 없는지 확인한다.
+  @Test
+  @WithMockUser(roles = "USER")
+  @DisplayName("이용자는 요율 제안을 볼 수 없다")
+  void rateSuggestion_forbidden() throws Exception {
+    mockMvc.perform(get(URL + "/rate-suggestion")).andExpect(status().isForbidden());
   }
 
   // 목적: 운영자가 아니면 예측 오차를 볼 수 없는지 확인한다.
