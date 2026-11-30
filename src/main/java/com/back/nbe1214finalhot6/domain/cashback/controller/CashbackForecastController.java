@@ -3,12 +3,12 @@ package com.back.nbe1214finalhot6.domain.cashback.controller;
 import com.back.nbe1214finalhot6.common.response.ApiResponse;
 import com.back.nbe1214finalhot6.domain.cashback.dto.ForecastAccuracyResponse;
 import com.back.nbe1214finalhot6.domain.cashback.dto.ForecastResponse;
-import com.back.nbe1214finalhot6.domain.cashback.dto.LastYearReferenceResponse;
 import com.back.nbe1214finalhot6.domain.cashback.dto.RateSuggestionResponse;
+import com.back.nbe1214finalhot6.domain.cashback.dto.SameMonthReferenceResponse;
 import com.back.nbe1214finalhot6.domain.cashback.service.CashbackForecastAccuracyService;
 import com.back.nbe1214finalhot6.domain.cashback.service.CashbackForecastService;
-import com.back.nbe1214finalhot6.domain.cashback.service.CashbackLastYearReferenceService;
 import com.back.nbe1214finalhot6.domain.cashback.service.CashbackRateSuggestionService;
+import com.back.nbe1214finalhot6.domain.cashback.service.CashbackSameMonthReferenceService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
@@ -26,7 +26,7 @@ public class CashbackForecastController {
   private final CashbackForecastService forecastService;
   private final CashbackForecastAccuracyService accuracyService;
   private final CashbackRateSuggestionService suggestionService;
-  private final CashbackLastYearReferenceService lastYearService;
+  private final CashbackSameMonthReferenceService sameMonthService;
 
   @Operation(
       summary = "월 예산 소진 예측",
@@ -61,12 +61,13 @@ public class CashbackForecastController {
   }
 
   @Operation(
-      summary = "작년 같은 달 지표",
+      summary = "지난 해 같은 달 지표",
       description =
-          "작년 같은 달의 하루 평균 결제금액이 그 전달보다 얼마나 늘거나 줄었는지를 이 서비스와 인천e음에 대해 준다(인천e음은 당시 요율 포함)."
+          "이번 달과 같은 달의 하루 평균 결제금액이 전달보다 얼마나 늘거나 줄었는지를 값이 있는 최근 3개 해의 평균과 해별 값으로 준다."
+              + " 이 서비스의 기록과 넣어 둔 인천e음 자료의 증감률을 합치며 금액은 주지 않는다."
               + " 참고용이며 소진 예측과 요율 제안에는 쓰지 않는다. 월 예산이 없어도 응답한다")
-  @GetMapping("/last-year")
-  public ApiResponse<LastYearReferenceResponse> lastYear() {
-    return ApiResponse.ok(lastYearService.reference());
+  @GetMapping("/same-month")
+  public ApiResponse<SameMonthReferenceResponse> sameMonth() {
+    return ApiResponse.ok(sameMonthService.reference());
   }
 }
