@@ -25,6 +25,7 @@ export const ICONS = {
   arrowOut: svg(<path d="M12 19V5M6 11l6-6 6 6" />, 18),
   arrowRight: svg(<path d="M5 12h14M13 6l6 6-6 6" />, 16),
   chevronDown: svg(<path d="m6 9.5 6 6 6-6" />, 18),
+  chevronRight: svg(<path d="m9.5 6 6 6-6 6" />, 16),
   trendUp: svg(<path d="M4 17 10 11l4 4 6-7M15 8h5v5" />, 16),
   star: svg(<path d="m12 4 2.4 5 5.4.7-4 3.7 1 5.4-4.8-2.7-4.8 2.7 1-5.4-4-3.7 5.4-.7Z" />, 18),
   payout: svg(<><rect x="3" y="6" width="18" height="12" rx="2" /><circle cx="12" cy="12" r="2.5" /><path d="M6.5 9.5v5M17.5 9.5v5" /></>, 20),
