@@ -3,6 +3,7 @@ package com.back.nbe1214finalhot6.domain.merchant.service;
 import com.back.nbe1214finalhot6.domain.merchant.entity.MerchantClosureDeduction;
 import com.back.nbe1214finalhot6.domain.merchant.entity.MerchantStatus;
 import com.back.nbe1214finalhot6.domain.merchant.repository.MerchantClosureDeductionRepository;
+import com.back.nbe1214finalhot6.domain.merchant.repository.MerchantClosureRepository;
 import com.back.nbe1214finalhot6.domain.merchant.repository.MerchantRepository;
 import com.back.nbe1214finalhot6.domain.settlement.entity.DailySettlement;
 import com.back.nbe1214finalhot6.domain.settlement.entity.MonthlySettlement;
@@ -43,6 +44,7 @@ public class MerchantClosureSettlementProcessor {
   private record Payout(LocalDate month, long amount) {}
 
   private final MerchantRepository merchantRepository;
+  private final MerchantClosureRepository closureRepository;
   private final MerchantClosureDeductionRepository deductionRepository;
   private final DailySettlementRepository dailySettlementRepository;
   private final MonthlySettlementRepository monthlySettlementRepository;
@@ -76,6 +78,8 @@ public class MerchantClosureSettlementProcessor {
     }
 
     LocalDateTime now = LocalDateTime.now(clock);
+    // 해지가 끝난 시각을 남긴다. 가맹점 정보의 보존 기간을 이 시각부터 센다
+    closureRepository.markClosed(merchantId, now);
     // 달별 차감액을 남겨 둔다. 월 지급 대사가 확정액의 합에서 이 금액을 빼고 지급액과 비교한다
     for (Payout deduction : deductions) {
       deductionRepository.save(

@@ -2,6 +2,7 @@ package com.back.nbe1214finalhot6.domain.merchant.repository;
 
 import com.back.nbe1214finalhot6.domain.merchant.entity.Merchant;
 import com.back.nbe1214finalhot6.domain.merchant.entity.MerchantStatus;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.data.domain.Page;
@@ -34,6 +35,22 @@ public interface MerchantRepository extends JpaRepository<Merchant, Long> {
   @Query("update Merchant m set m.status = :to where m.id = :id and m.status = :from")
   int updateStatusIfCurrent(
       @Param("id") Long id, @Param("from") MerchantStatus from, @Param("to") MerchantStatus to);
+
+  // 해지 완료이고 해지가 끝난 시각(남아 있지 않으면 신청 시각)이 limit 이전(같은 시각 포함)인 가맹점의 이름을 prefix+번호로 바꾸고 주소와 좌표를 비운다.
+  // 이미 비운 가맹점은 세지 않는다. 행과 owner_id 는 남아 결제·정산 기록이 이어지고 같은 점주는 다시 등록할 수 없다
+  @Modifying(flushAutomatically = true, clearAutomatically = true)
+  @Query(
+      "update Merchant m set m.name = concat(:prefix, cast(m.id as string)), m.address = '',"
+          + " m.latitude = null, m.longitude = null"
+          + " where m.status = :closed"
+          + " and (m.name <> concat(:prefix, cast(m.id as string)) or m.address <> ''"
+          + " or m.latitude is not null or m.longitude is not null)"
+          + " and exists (select 1 from MerchantClosure c"
+          + " where c.merchantId = m.id and coalesce(c.closedAt, c.requestedAt) <= :limit)")
+  int anonymizeClosedBefore(
+      @Param("limit") LocalDateTime limit,
+      @Param("closed") MerchantStatus closed,
+      @Param("prefix") String prefix);
 
   // 상태만 읽는다. 호출한 트랜잭션에 남은 이전 엔티티 값을 읽지 않기 위해 엔티티 대신 값만 조회한다
   @Query("select m.status from Merchant m where m.id = :id")
