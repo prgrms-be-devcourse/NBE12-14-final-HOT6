@@ -32,10 +32,31 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
   boolean existsByPhone(String phone);
 
-  // 주어진 계정 종류 중에 이 이메일·전화번호를 쓰는 계정이 있는지(탈퇴한 계정 포함)
-  boolean existsByRoleInAndEmail(Collection<UserRole> roles, String email);
+  // 주어진 계정 종류 중에 이 상태이면서 이 이메일·전화번호를 쓰는 계정이 있는지
+  boolean existsByRoleInAndEmailAndStatus(
+      Collection<UserRole> roles, String email, UserStatus status);
 
-  boolean existsByRoleInAndPhone(Collection<UserRole> roles, String phone);
+  boolean existsByRoleInAndPhoneAndStatus(
+      Collection<UserRole> roles, String phone, UserStatus status);
+
+  /** 주어진 계정 종류에서 비교값이 하나라도 같은 계정의 가장 최근 탈퇴 시각. 비교값은 탈퇴한 계정에만 있다. */
+  @Query(
+      "select max(u.withdrawnAt) from User u where u.role in :roles "
+          + "and (u.emailHash = :emailHash or u.phoneHash = :phoneHash)")
+  Optional<LocalDateTime> findLatestWithdrawnAt(
+      @Param("roles") Collection<UserRole> roles,
+      @Param("emailHash") String emailHash,
+      @Param("phoneHash") String phoneHash);
+
+  /** 탈퇴한 지 한 달(달력 기준)이 지난 계정의 비교값을 지운다. */
+  @Modifying(clearAutomatically = true, flushAutomatically = true)
+  @Query(
+      value =
+          "update users set email_hash = null, phone_hash = null "
+              + "where (email_hash is not null or phone_hash is not null) "
+              + "and withdrawn_at + interval '1 month' <= :now",
+      nativeQuery = true)
+  int clearExpiredHashes(@Param("now") LocalDateTime now);
 
   // 같은 이메일을 이용자 계정과 점주 계정이 함께 쓸 수 있어 여러 건이 나올 수 있다
   List<User> findAllByEmail(String email);
@@ -75,15 +96,20 @@ public interface UserRepository extends JpaRepository<User, Long> {
   int resetPinFailCount(@Param("id") Long id);
 
   /**
-   * 활동 중인 회원을 탈퇴로 바꾼다. 객체를 읽어 고쳐 저장하면 그 사이 다른 요청(예: PIN 실패 횟수)이 바꾼 값을 낡은 값으로 덮어쓸 수 있어서, 상태와 탈퇴 시각만
-   * 조건부 UPDATE 로 바꾼다. 반영된 행이 0이면 이미 탈퇴한 것이다.
+   * 활동 중인 회원을 탈퇴로 바꾸면서 개인정보를 비운다. 객체를 읽어 고쳐 저장하면 그 사이 다른 요청(예: PIN 실패 횟수)이 바꾼 값을 낡은 값으로 덮어쓸 수 있어서,
+   * 필요한 칸만 조건부 UPDATE 로 바꾼다. 반영된 행이 0이면 이미 탈퇴한 것이다.
    */
   @Modifying(clearAutomatically = true, flushAutomatically = true)
   @Query(
-      "update User u set u.status = :withdrawn, u.withdrawnAt = :now "
+      "update User u set u.status = :withdrawn, u.withdrawnAt = :now, u.name = :name, "
+          + "u.email = '', u.phone = '', u.passwordHash = '', u.pinHash = '', "
+          + "u.emailHash = :emailHash, u.phoneHash = :phoneHash "
           + "where u.id = :id and u.status = :active")
-  int markWithdrawn(
+  int anonymize(
       @Param("id") Long id,
+      @Param("name") String name,
+      @Param("emailHash") String emailHash,
+      @Param("phoneHash") String phoneHash,
       @Param("now") LocalDateTime now,
       @Param("active") UserStatus active,
       @Param("withdrawn") UserStatus withdrawn);

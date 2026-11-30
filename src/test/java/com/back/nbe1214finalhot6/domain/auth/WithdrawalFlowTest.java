@@ -63,6 +63,7 @@ class WithdrawalFlowTest {
   @AfterEach
   void cleanUp() {
     jdbcTemplate.update("delete from cashback_earning");
+    jdbcTemplate.update("delete from withdrawn_user_archive");
     jdbcTemplate.update("delete from wallet_transaction");
     jdbcTemplate.update("delete from refund");
     accountTransactionRepository.deleteAll();
@@ -185,8 +186,8 @@ class WithdrawalFlowTest {
         .andExpect(status().isUnauthorized())
         .andExpect(jsonPath("$.code").value("AUTH-004"));
 
-    // 6) 탈퇴한 회원은 다시 로그인할 수 없다
-    login().andExpect(status().isUnauthorized()).andExpect(jsonPath("$.code").value("AUTH-004"));
+    // 6) 탈퇴한 회원은 다시 로그인할 수 없다. 없는 계정과 같은 응답이다
+    login().andExpect(status().isUnauthorized()).andExpect(jsonPath("$.code").value("AUTH-003"));
   }
 
   // 목적: PIN 없이 또는 틀린 PIN 으로는 아무것도 바뀌지 않고, 5번 틀리면 잠겨 맞는 PIN 으로도 탈퇴되지 않는지 확인한다.

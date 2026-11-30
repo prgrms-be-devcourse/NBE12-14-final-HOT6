@@ -13,7 +13,6 @@ import com.back.nbe1214finalhot6.domain.auth.jwt.JwtProvider;
 import com.back.nbe1214finalhot6.domain.auth.repository.UserRepository;
 import com.back.nbe1214finalhot6.domain.wallet.service.WalletOpeningService;
 import java.util.Collections;
-import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Locale;
@@ -49,14 +48,11 @@ public class AuthService {
   private static final Set<UserRole> OWNER_LOGIN_ROLES =
       Collections.unmodifiableSet(EnumSet.of(UserRole.OWNER));
 
-  // 같은 이메일의 탈퇴 계정과 활동 계정이 함께 있으면 활동 중인 계정을 먼저 확인한다
-  private static final Comparator<User> ACTIVE_FIRST =
-      Comparator.comparing((User user) -> user.getStatus() != UserStatus.ACTIVE);
-
   private final UserRepository userRepository;
   private final PasswordEncoder passwordEncoder;
   private final WalletOpeningService walletOpeningService;
   private final JwtProvider jwtProvider;
+  private final RejoinRestriction rejoinRestriction;
 
   @Transactional
   public SignupResponse signup(SignupRequest request) {
@@ -79,16 +75,20 @@ public class AuthService {
     return SignupResponse.from(saved);
   }
 
-  // 중복을 확인하고 비밀번호·PIN 을 암호화해 저장한다. 호출한 가입의 트랜잭션 안에서 실행된다
+  // 중복과 재가입 제한을 확인하고 비밀번호·PIN 을 암호화해 저장한다. 호출한 가입의 트랜잭션 안에서 실행된다
   private User saveNewUser(SignupRequest request, UserRole role, Set<UserRole> blockingRoles) {
     // 이메일 중복이면 예외
-    if (userRepository.existsByRoleInAndEmail(blockingRoles, request.email())) {
+    if (userRepository.existsByRoleInAndEmailAndStatus(
+        blockingRoles, request.email(), UserStatus.ACTIVE)) {
       throw new BusinessException(AuthErrorCode.DUPLICATE_EMAIL);
     }
     // 전화번호 중복이면 예외
-    if (userRepository.existsByRoleInAndPhone(blockingRoles, request.phone())) {
+    if (userRepository.existsByRoleInAndPhoneAndStatus(
+        blockingRoles, request.phone(), UserStatus.ACTIVE)) {
       throw new BusinessException(AuthErrorCode.DUPLICATE_PHONE);
     }
+    // 탈퇴한 지 얼마 안 됐으면 예외. 활동 중인 계정을 먼저 확인해야, 두 확인 사이에 탈퇴가 끝나도 여기서 걸린다
+    rejoinRestriction.check(blockingRoles, request.email(), request.phone());
     // 암호화
     String passwordHash = passwordEncoder.encode(request.password());
     String pinHash = passwordEncoder.encode(request.pin());
@@ -111,10 +111,11 @@ public class AuthService {
 
   // 트랜잭션을 두지 않는다. 조회한 뒤에 하는 BCrypt 비교(느림) 동안 DB 연결을 잡고 있지 않기 위해서다.
   private LoginResponse authenticate(LoginRequest request, Set<UserRole> roles) {
-    // 받지 않는 종류의 계정은 없는 계정과 똑같이 처리한다
+    // 받지 않는 종류의 계정과 탈퇴한 계정은 없는 계정과 똑같이 처리한다
     List<User> accounts =
         userRepository.findAllByEmail(request.email()).stream()
             .filter(account -> roles.contains(account.getRole()))
+            .filter(account -> account.getStatus() == UserStatus.ACTIVE)
             .toList();
     User user = findByPassword(accounts, request.password());
 
@@ -122,16 +123,12 @@ public class AuthService {
     if (user == null) {
       throw new BusinessException(AuthErrorCode.LOGIN_FAILED);
     }
-    // 비밀번호까지 맞았는데 탈퇴한 계정이면 안내한다. 비밀번호를 모르는 사람은 이 응답에 닿지 못한다
-    if (user.getStatus() != UserStatus.ACTIVE) {
-      throw new BusinessException(AuthErrorCode.WITHDRAWN_USER);
-    }
 
     String accessToken = jwtProvider.createAccessToken(user.getId(), user.getRole());
     return LoginResponse.bearer(accessToken, jwtProvider.accessTokenExpiresInSeconds());
   }
 
-  // 비밀번호가 맞는 계정을 찾는다. 여럿이면 활동 중인 계정이 먼저다
+  // 비밀번호가 맞는 계정을 찾는다
   private User findByPassword(List<User> accounts, String rawPassword) {
     // 회원이 없어도 비밀번호 비교는 한다(응답 시간 차이 방지)
     if (accounts.isEmpty()) {
@@ -139,7 +136,6 @@ public class AuthService {
       return null;
     }
     return accounts.stream()
-        .sorted(ACTIVE_FIRST)
         .filter(user -> passwordEncoder.matches(rawPassword, user.getPasswordHash()))
         .findFirst()
         .orElse(null);

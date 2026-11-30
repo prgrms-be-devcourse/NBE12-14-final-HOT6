@@ -20,10 +20,12 @@ import org.hibernate.annotations.CreationTimestamp;
 @Table(
     name = "users",
     // 이메일·전화번호의 중복 제약(활동 중인 계정끼리, 계정 종류별)은 부분 유니크 인덱스라 schema.sql 에서 만든다.
-    // 아래는 탈퇴한 계정까지 찾는 조회(로그인, 가입 중복 확인)가 쓰는 인덱스다
+    // 아래는 로그인·가입 중복 확인(email, phone)과 재가입 제한 확인(비교값)이 쓰는 인덱스다
     indexes = {
       @Index(name = "idx_users_email", columnList = "email"),
-      @Index(name = "idx_users_phone", columnList = "phone")
+      @Index(name = "idx_users_phone", columnList = "phone"),
+      @Index(name = "idx_users_email_hash", columnList = "email_hash"),
+      @Index(name = "idx_users_phone_hash", columnList = "phone_hash")
     })
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
@@ -62,6 +64,13 @@ public class User {
   private UserStatus status;
 
   private LocalDateTime withdrawnAt;
+
+  // 탈퇴하면 이메일·전화번호는 비우고 비교값만 남긴다. 재가입 제한 기간이 지나면 비교값도 지운다
+  @Column(length = 64)
+  private String emailHash;
+
+  @Column(length = 64)
+  private String phoneHash;
 
   @Column(nullable = false, updatable = false)
   @CreationTimestamp

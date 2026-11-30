@@ -72,19 +72,6 @@ class AccountRoleUniquenessTest {
         AuthErrorCode.DUPLICATE_PHONE);
   }
 
-  @Test
-  @DisplayName("탈퇴한 이용자의 이메일·전화번호로는 아직 다시 가입할 수 없다")
-  void withdrawnUserStillBlocked() {
-    Long id = authService.signup(request(EMAIL, PHONE)).id();
-    withdraw(id);
-
-    assertError(
-        () -> authService.signup(request(EMAIL, "01011112222")), AuthErrorCode.DUPLICATE_EMAIL);
-    assertError(
-        () -> authService.signup(request("other@devpay.com", PHONE)),
-        AuthErrorCode.DUPLICATE_PHONE);
-  }
-
   // 사전 확인을 거치지 않고 저장해도 DB 의 부분 유니크 인덱스가 막는지 확인한다
   @Test
   @DisplayName("DB 는 활동 중인 계정의 (이메일, 역할), (전화번호, 역할) 중복만 막는다")
@@ -151,7 +138,7 @@ class AccountRoleUniquenessTest {
   }
 
   @Test
-  @DisplayName("탈퇴한 이용자는 같은 이메일의 점주 계정이 있어도 이용자 로그인에서 AUTH-004 를 받는다")
+  @DisplayName("탈퇴한 이용자는 같은 이메일의 점주 계정이 있어도 이용자 로그인에 실패한다")
   void withdrawnUserWithActiveOwner() {
     Long userId = authService.signup(request(EMAIL, PHONE)).id();
     withdraw(userId);
@@ -159,7 +146,7 @@ class AccountRoleUniquenessTest {
 
     assertError(
         () -> authService.login(new LoginRequest(EMAIL, USER_PASSWORD)),
-        AuthErrorCode.WITHDRAWN_USER);
+        AuthErrorCode.LOGIN_FAILED);
     assertThat(ownerLoginId(USER_PASSWORD)).isEqualTo(owner.getId());
   }
 
