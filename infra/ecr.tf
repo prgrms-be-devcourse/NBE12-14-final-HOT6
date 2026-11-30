@@ -80,6 +80,12 @@ data "aws_iam_openid_connect_provider" "github" {
   url = "https://token.actions.githubusercontent.com"
 }
 
+# 이 조직의 토큰 sub 는 기본 형식(repo:소유자/저장소:...)이 아니라 고유 번호가 붙은 repo:소유자@번호/저장소@번호:ref:... 형식이다.
+# 저장소 이름이 바뀌거나 같은 이름으로 다시 만들어져도 같은 역할을 맡지 못한다. 이미지 푸시와 배포 역할의 신뢰 조건이 함께 쓴다.
+locals {
+  github_sub_prefix = "repo:${split("/", var.github_repository)[0]}@${var.github_owner_id}/${split("/", var.github_repository)[1]}@${var.github_repository_id}"
+}
+
 data "aws_iam_policy_document" "gha_push_assume" {
   statement {
     actions = ["sts:AssumeRoleWithWebIdentity"]
@@ -99,7 +105,7 @@ data "aws_iam_policy_document" "gha_push_assume" {
     condition {
       test     = "StringEquals"
       variable = "token.actions.githubusercontent.com:sub"
-      values   = [for branch in var.image_push_branches : "repo:${var.github_repository}:ref:refs/heads/${branch}"]
+      values   = [for branch in var.image_push_branches : "${local.github_sub_prefix}:ref:refs/heads/${branch}"]
     }
   }
 }
