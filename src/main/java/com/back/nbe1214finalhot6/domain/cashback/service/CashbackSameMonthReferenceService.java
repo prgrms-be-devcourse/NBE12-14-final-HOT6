@@ -33,7 +33,7 @@ public class CashbackSameMonthReferenceService {
   private static final int LOOKBACK_YEARS = 10;
 
   /** 결제금액에 넣는 상태. 적립에서 제외한 결제도 소비이므로 넣고, 취소하거나 회수한 결제는 뺀다. */
-  private static final Set<EarningStatus> PAYMENT_STATUSES =
+  static final Set<EarningStatus> PAYMENT_STATUSES =
       Set.of(EarningStatus.PENDING, EarningStatus.PAID, EarningStatus.EXCLUDED);
 
   private final IncheonEumMonthlyData incheonData;

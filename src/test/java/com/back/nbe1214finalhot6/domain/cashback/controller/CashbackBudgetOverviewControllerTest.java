@@ -9,7 +9,10 @@ import com.back.nbe1214finalhot6.common.config.SecurityConfig;
 import com.back.nbe1214finalhot6.domain.auth.jwt.JwtProvider;
 import com.back.nbe1214finalhot6.domain.cashback.dto.AnnualOverviewMonth;
 import com.back.nbe1214finalhot6.domain.cashback.dto.AnnualOverviewResponse;
+import com.back.nbe1214finalhot6.domain.cashback.dto.MonthRatioResponse;
+import com.back.nbe1214finalhot6.domain.cashback.dto.SameMonthReferenceResponse;
 import com.back.nbe1214finalhot6.domain.cashback.service.CashbackAnnualOverviewService;
+import com.back.nbe1214finalhot6.domain.cashback.service.CashbackMonthRatioService;
 import java.math.BigDecimal;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
@@ -27,10 +30,12 @@ import org.springframework.test.web.servlet.MockMvc;
 class CashbackBudgetOverviewControllerTest {
 
   private static final String URL = "/api/admin/cashback/budget/annual-overview";
+  private static final String RATIO_URL = "/api/admin/cashback/budget/month-ratios";
 
   @Autowired private MockMvc mockMvc;
   @MockitoBean private JwtProvider jwtProvider; // 보안 설정이 토큰 검사에 쓴다
   @MockitoBean private CashbackAnnualOverviewService overviewService;
+  @MockitoBean private CashbackMonthRatioService monthRatioService;
 
   // 목적: 연도를 넘기고, 월별 값이 공통 응답 형식으로 내려가는지 확인한다.
   @Test
@@ -63,5 +68,33 @@ class CashbackBudgetOverviewControllerTest {
   @DisplayName("이용자는 볼 수 없다")
   void overview_forbidden() throws Exception {
     mockMvc.perform(get(URL)).andExpect(status().isForbidden());
+  }
+
+  // 목적: 달의 비율과 평균에 넣은 해·자료가 내려가는지 확인한다.
+  @Test
+  @DisplayName("월 배정 참고 비율을 반환한다")
+  void monthRatios_ok() throws Exception {
+    given(monthRatioService.ratios(2027))
+        .willReturn(
+            new MonthRatioResponse(
+                List.of(new BigDecimal("0.9664")),
+                List.of(
+                    new MonthRatioResponse.BasisYear(
+                        2025, List.of(SameMonthReferenceResponse.Source.INCHEON)))));
+
+    mockMvc
+        .perform(get(RATIO_URL).param("year", "2027"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.data.ratios[0]").value(0.9664))
+        .andExpect(jsonPath("$.data.basis[0].year").value(2025))
+        .andExpect(jsonPath("$.data.basis[0].sources[0]").value("INCHEON"));
+  }
+
+  // 목적: 운영자가 아니면 비율을 볼 수 없는지 확인한다.
+  @Test
+  @WithMockUser(roles = "USER")
+  @DisplayName("이용자는 참고 비율을 볼 수 없다")
+  void monthRatios_forbidden() throws Exception {
+    mockMvc.perform(get(RATIO_URL).param("year", "2027")).andExpect(status().isForbidden());
   }
 }
