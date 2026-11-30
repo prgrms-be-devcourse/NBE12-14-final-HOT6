@@ -28,11 +28,17 @@ aws ecr get-login-password --region ap-northeast-2 | docker login --username AWS
 
 export ECR_REGISTRY="$REGISTRY"
 
+# 두 번째 인자가 local 이면 ECR 에서 받지 않고 서버에 있는 이미지로 기동한다(되돌릴 때 쓴다)
 deploy_tag() {
   export IMAGE_TAG="$1"
   echo "== ${IMAGE_TAG} 배포"
-  $COMPOSE pull backend frontend
-  $COMPOSE up -d
+  if [ "${2:-pull}" = "local" ]; then
+    # ECR 은 오래된 이미지를 수명 주기 규칙으로 지우므로, 이전 이미지가 ECR 에 없을 수 있다. 서버에 남은 이미지를 쓴다
+    $COMPOSE up -d --pull never
+  else
+    $COMPOSE pull backend frontend
+    $COMPOSE up -d
+  fi
   # nginx 설정 파일만 바뀐 경우에는 컨테이너가 다시 만들어지지 않으므로 설정을 다시 읽게 한다.
   $COMPOSE exec -T nginx nginx -s reload
 }
@@ -65,12 +71,11 @@ echo "== 헬스 체크 실패: ${TAG}" >&2
 $COMPOSE logs backend --tail 40 >&2 || true
 
 if [ -n "$PREVIOUS" ] && [ "$PREVIOUS" != "$TAG" ]; then
-  echo "== 이전 태그(${PREVIOUS})로 되돌립니다" >&2
-  deploy_tag "$PREVIOUS"
-  if healthy; then
+  echo "== 이전 태그(${PREVIOUS})로 되돌립니다(서버에 있는 이미지 사용)" >&2
+  if deploy_tag "$PREVIOUS" local && healthy; then
     echo "== 되돌렸습니다: ${PREVIOUS}. 이번 배포(${TAG})는 실패입니다" >&2
   else
-    echo "== 되돌린 뒤에도 헬스 체크가 실패합니다. 서버에서 직접 확인하세요(./deploy.sh 로 직접 빌드할 수 있습니다)" >&2
+    echo "== 되돌리지 못했습니다(이전 이미지가 서버에 없거나 헬스 체크가 실패). 서버가 실패한 버전일 수 있으니 직접 확인하세요(./deploy.sh 로 직접 빌드할 수 있습니다)" >&2
   fi
 else
   echo "== 되돌릴 이전 태그가 없습니다. 서버에서 직접 확인하세요" >&2

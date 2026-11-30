@@ -23,8 +23,9 @@ resource "aws_ssm_document" "deploy" {
         name   = "deploy"
         inputs = {
           timeoutSeconds = "900"
+          # runShellScript 는 sh(우분투에서는 dash)로 실행되므로 bash 전용 옵션(pipefail)을 쓰지 않는다
           runCommand = [
-            "set -euo pipefail",
+            "set -eu",
             "cd /home/ubuntu/NBE12-14-final-HOT6",
             "sudo -u ubuntu -H git fetch origin",
             "sudo -u ubuntu -H git checkout --detach {{ tag }}",
