@@ -9,9 +9,9 @@ import { won } from "@/lib/format";
 import { useLoad } from "@/lib/useLoad";
 import { getMyInfo } from "@/lib/userApi";
 
+// 결제 내역은 이용내역의 "결제·결제 취소" 필터로 본다(같은 결제를 두 메뉴에서 보여 주지 않는다)
 const MENUS = [
   { href: "/wallet/history?from=my", label: "이용내역" },
-  { href: "/pay/history", label: "결제 내역" },
   { href: "/cashback", label: "캐시백 내역" },
   { href: "/notices?from=my", label: "공지사항" },
 ];
