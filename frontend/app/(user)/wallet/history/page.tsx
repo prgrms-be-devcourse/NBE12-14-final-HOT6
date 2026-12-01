@@ -74,7 +74,7 @@ function UsageHistory() {
         ))}
       </div>
       <HelpTip id="devmoney-help" open={help} className="mx-5 mt-3">
-        데브머니 내역은 지갑에서 충전과 환불만 노출
+        충전과 환불만 보여요
       </HelpTip>
 
       <div className="px-5 pb-4 pt-3">
