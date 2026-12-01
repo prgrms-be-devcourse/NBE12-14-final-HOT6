@@ -104,9 +104,9 @@ export type MonthRatios = { ratios: number[]; basis: { year: number; sources: ("
 export const getMonthRatios = (year: number) => api<MonthRatios>(`${BASE}/budget/month-ratios?year=${year}`);
 // 적립 통계: 이번 달 월 한도 사용 분포와 최근 일별 적립액
 export type MonthlyLimitUsage = { year: number; month: number; limit: number; userCount: number; below25: number; below50: number; below75: number; below100: number; reached: number };
-export const getMonthlyLimitUsage = () => api<MonthlyLimitUsage>(`${BASE}/statistics/monthly-limit`);
+export const getMonthlyLimitUsage = (year: number, month: number) => api<MonthlyLimitUsage>(`${BASE}/statistics/monthly-limit?year=${year}&month=${month}`);
 export type DailyEarningTrend = { days: { date: string; amount: number; previousAverage: number; rate: number | null }[] };
-export const getDailyEarnings = () => api<DailyEarningTrend>(`${BASE}/statistics/daily-earnings`);
+export const getDailyEarnings = (year: number, month: number) => api<DailyEarningTrend>(`${BASE}/statistics/daily-earnings?year=${year}&month=${month}`);
 // 요율 인하 제안. AVAILABLE 이 아니면 status 가 제안하지 않는 이유다
 export type RateSuggestion = {
   status: "AVAILABLE" | "NOT_NEEDED" | "BELOW_CONTINGENCY" | "NOT_ENOUGH" | "LIMIT_REACHED" | "NOT_ACTIVE" | "NO_RATE";
