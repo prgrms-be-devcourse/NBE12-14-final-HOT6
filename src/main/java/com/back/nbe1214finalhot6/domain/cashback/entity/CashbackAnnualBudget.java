@@ -80,7 +80,7 @@ public class CashbackAnnualBudget {
     validateTotal(totalAmount);
     if (totalAmount + carriedInAmount - carriedOutAmount < reservedAmount + paidAmount) {
       throw new BusinessException(
-          CashbackErrorCode.INVALID_BUDGET, "이미 확보하거나 지급한 금액보다 작게 줄일 수 없습니다");
+          CashbackErrorCode.INVALID_BUDGET, "이미 지급했거나 지급 예정인 금액보다 작게 줄일 수 없습니다");
     }
     if (totalAmount < allocatedSum) {
       throw new BusinessException(CashbackErrorCode.BUDGET_ALLOCATION_EXCEEDED);
