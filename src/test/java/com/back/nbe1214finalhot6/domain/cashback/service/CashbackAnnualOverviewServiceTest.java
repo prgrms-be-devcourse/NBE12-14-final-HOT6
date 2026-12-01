@@ -9,11 +9,15 @@ import com.back.nbe1214finalhot6.domain.cashback.dto.AnnualOverviewMonth;
 import com.back.nbe1214finalhot6.domain.cashback.dto.AnnualOverviewResponse;
 import com.back.nbe1214finalhot6.domain.cashback.dto.AnnualOverviewResponse.ForecastStatus;
 import com.back.nbe1214finalhot6.domain.cashback.dto.MonthlyBudgetRequest;
+import com.back.nbe1214finalhot6.domain.cashback.entity.CashbackEarning;
 import com.back.nbe1214finalhot6.domain.cashback.exception.CashbackErrorCode;
+import com.back.nbe1214finalhot6.domain.cashback.repository.CashbackEarningRepository;
 import com.back.nbe1214finalhot6.support.IntegrationTest;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -24,7 +28,7 @@ import org.springframework.transaction.annotation.Transactional;
 /**
  * 월별 예산 집행(연간). 테스트 시계는 2026-11-18 이라 기준 달은 10월이다. 인천e음의 달 비율은 10월 0.9897, 11월 0.9346, 12월 0.9408 이라, 10월
  * 소모가 306,807(= 9897 × 31)이면 11월 예상은 280,380(= 9346 × 30), 12월은 291,648(= 9408 × 31)이다. 11·12월 배정은 각
- * 1,000,000(대비금 100,000), 요율은 세 달 모두 3% 다.
+ * 1,000,000(대비금 100,000), 요율은 세 달 모두 3% 다. 이번 달(11월)의 예상은 소진 예측과 같아 최근 7일 적립이 없으면 0 이다.
  */
 @IntegrationTest
 @Transactional
@@ -32,6 +36,7 @@ class CashbackAnnualOverviewServiceTest {
 
   @Autowired private CashbackAnnualOverviewService overviewService;
   @Autowired private CashbackBudgetService budgetService;
+  @Autowired private CashbackEarningRepository earningRepository;
   @Autowired private JdbcTemplate jdbcTemplate;
   @PersistenceContext private EntityManager entityManager;
 
@@ -61,6 +66,37 @@ class CashbackAnnualOverviewServiceTest {
     entityManager.clear();
   }
 
+  /** 11-11 ~ 11-17 에 하루 10,000원을 3% 로 적립했다. */
+  private void recentDemand() {
+    entityManager.flush();
+    for (int day = 11; day <= 17; day++) {
+      earningRepository.save(
+          CashbackEarning.pending(
+              (long) day,
+              7L,
+              300_000L,
+              LocalDateTime.of(2026, 11, day, 12, 0),
+              new BigDecimal("0.03"),
+              null,
+              10_000L,
+              LocalDateTime.of(2026, 11, day + 4, 0, 0),
+              LocalDate.of(2026, 11, 1),
+              LocalDateTime.of(2026, 11, day, 12, 0)));
+    }
+    entityManager.flush();
+  }
+
+  private void reduction(String rate, LocalDateTime from, LocalDateTime to) {
+    entityManager.flush();
+    jdbcTemplate.update(
+        "insert into cashback_policy(rate, starts_at, ends_at, created_at) values (?, ?, ?, ?)",
+        new BigDecimal(rate),
+        from,
+        to,
+        from);
+    entityManager.clear();
+  }
+
   private AnnualOverviewMonth month(AnnualOverviewResponse response, int month) {
     return response.months().get(month - 1);
   }
@@ -80,22 +116,36 @@ class CashbackAnnualOverviewServiceTest {
     assertThat(result.baseRate()).isEqualByComparingTo("0.03");
     assertThat(result.months()).hasSize(12);
     assertThat(month(result, 10).forecastAmount()).isNull();
-    assertThat(month(result, 11).forecastAmount()).isEqualTo(280_380L);
+    assertThat(month(result, 11).forecastAmount()).isZero(); // 최근 7일 적립이 없다
     assertThat(month(result, 12).forecastAmount()).isEqualTo(291_648L);
   }
 
-  // 목적: 이번 달은 달 예상에서 이미 집행·확보한 금액을 빼고, 더 많이 나갔으면 0 인지 확인한다.
+  // 목적: 이번 달은 직전 달 기록과 관계없이 소진 예측의 내일~월말 합계이고, 이미 나간 금액이 늘어도 줄지 않으며 부족은 그 값으로 판단하는지 확인한다.
   @Test
-  @DisplayName("이번 달은 남은 예상만 보여 준다")
-  void thisMonthRemainder() {
+  @DisplayName("이번 달은 소진 예측과 같은 남은 예상이다")
+  void thisMonthFollowsDailyForecast() {
+    recentDemand();
+
+    assertThat(month(overviewService.overview(2026), 11).forecastAmount())
+        .isEqualTo(120_000L); // 19~30일 12일 × 10,000
+
+    setBudget(11, "reserved_amount = 800000");
+
+    AnnualOverviewMonth november = month(overviewService.overview(2026), 11);
+    assertThat(november.forecastAmount()).isEqualTo(120_000L);
+    assertThat(november.shortageAmount()).isEqualTo(20_000L); // 920,000 - 900,000
+  }
+
+  // 목적: 다음 달부터는 달 중·예약 인하를 날짜 비중으로 반영한 평균 요율의 비율로 보정하는지 확인한다.
+  @Test
+  @DisplayName("달 중 인하를 평균 요율에 반영한다")
+  void scalesByAverageRateWithReduction() {
     october();
-    setBudget(11, "reserved_amount = 80000, paid_amount = 380");
+    // 12-17 부터 15일은 1.5%, 앞 16일은 3%
+    reduction("0.0150", LocalDateTime.of(2026, 12, 17, 0, 0), LocalDateTime.of(2027, 1, 1, 0, 0));
 
-    assertThat(month(overviewService.overview(2026), 11).forecastAmount()).isEqualTo(200_000L);
-
-    setBudget(11, "reserved_amount = 500000");
-
-    assertThat(month(overviewService.overview(2026), 11).forecastAmount()).isZero();
+    assertThat(month(overviewService.overview(2026), 12).forecastAmount())
+        .isEqualTo(221_088L); // 291,648 × (0.705 / 31) / 0.03
   }
 
   // 목적: 기준 달과 요율이 다른 달은 그 비율만큼 보정하고, 요율을 모르는 미배정 달은 보정하지 않는지 확인한다.
@@ -152,7 +202,9 @@ class CashbackAnnualOverviewServiceTest {
     assertThat(result.forecastStatus()).isEqualTo(ForecastStatus.NO_BASE_SPEND);
     assertThat(result.baseAmount()).isZero();
     assertThat(result.months())
+        .filteredOn(m -> m.month() != 11) // 이번 달은 소진 예측으로 계산한다
         .allMatch(m -> m.forecastAmount() == null && m.shortageAmount() == 0);
+    assertThat(month(result, 11).forecastAmount()).isZero();
   }
 
   // 목적: 지난 해는 예상이 없는지 확인한다.
