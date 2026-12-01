@@ -61,6 +61,16 @@ public interface SignupEmailCodeRepository extends JpaRepository<SignupEmailCode
       @Param("tokenExpiresAt") LocalDateTime tokenExpiresAt,
       @Param("now") LocalDateTime now);
 
+  /** 가입에 쓴 인증을 지운다. 토큰이 맞고 만료 전일 때만 1. 가입이 실패해 롤백되면 토큰은 남는다. */
+  @Modifying(flushAutomatically = true)
+  @Query(
+      "delete from SignupEmailCode c where c.email = :email "
+          + "and c.tokenHash = :tokenHash and c.tokenExpiresAt > :now")
+  int deleteVerified(
+      @Param("email") String email,
+      @Param("tokenHash") String tokenHash,
+      @Param("now") LocalDateTime now);
+
   /** 보내지 못한 인증번호를 지운다. 이미 준 토큰이 있는 행은 남긴다. */
   @Transactional
   @Modifying(clearAutomatically = true, flushAutomatically = true)

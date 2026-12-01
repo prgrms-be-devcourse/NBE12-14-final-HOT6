@@ -7,7 +7,9 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.back.nbe1214finalhot6.domain.auth.repository.SignupEmailCodeRepository;
 import com.back.nbe1214finalhot6.domain.auth.repository.UserRepository;
+import com.back.nbe1214finalhot6.domain.auth.service.SignupTokens;
 import com.back.nbe1214finalhot6.domain.cashback.entity.CashbackEarning;
 import com.back.nbe1214finalhot6.domain.cashback.repository.CashbackEarningRepository;
 import com.back.nbe1214finalhot6.domain.wallet.repository.AccountRepository;
@@ -16,6 +18,7 @@ import com.back.nbe1214finalhot6.domain.wallet.repository.WalletRepository;
 import com.back.nbe1214finalhot6.support.IntegrationTest;
 import com.jayway.jsonpath.JsonPath;
 import java.math.BigDecimal;
+import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -53,6 +56,8 @@ class WithdrawalFlowTest {
   private static final String WRONG_PIN = "000000";
 
   @Autowired MockMvc mockMvc;
+  @Autowired SignupEmailCodeRepository signupEmailCodes;
+  @Autowired Clock clock;
   @Autowired JdbcTemplate jdbcTemplate;
   @Autowired UserRepository userRepository;
   @Autowired WalletRepository walletRepository;
@@ -97,9 +102,13 @@ class WithdrawalFlowTest {
                 .content(
                     """
                     {"name": "홍길동", "email": "%s", "password": "%s",
-                     "phone": "01055556666", "pin": "%s"}
+                     "phone": "01055556666", "pin": "%s", "emailToken": "%s"}
                     """
-                        .formatted(EMAIL, PASSWORD, PIN)))
+                        .formatted(
+                            EMAIL,
+                            PASSWORD,
+                            PIN,
+                            SignupTokens.issue(signupEmailCodes, clock, EMAIL))))
         .andExpect(status().isCreated());
     return JsonPath.read(
         login().andReturn().getResponse().getContentAsString(), "$.data.accessToken");

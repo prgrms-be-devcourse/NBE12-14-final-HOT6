@@ -45,7 +45,7 @@ public class SignupEmailController {
   @Operation(
       summary = "가입 인증번호 확인",
       description =
-          "맞으면 가입에서 쓸 emailToken 을 준다(가입 API 연결은 다음 작업). 틀리거나 만료·사용한 번호면 400(AUTH-011). "
+          "맞으면 가입 요청에 넣는 emailToken 을 준다. 틀리거나 만료·사용한 번호면 400(AUTH-011). "
               + "인증번호는 5분 동안 5번까지 확인할 수 있고, emailToken 은 30분 동안 쓸 수 있다")
   @PostMapping("/signup/code/verify")
   public ApiResponse<SignupCodeVerifyResponse> verify(

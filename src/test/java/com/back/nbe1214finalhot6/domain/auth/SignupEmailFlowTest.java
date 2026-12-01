@@ -12,10 +12,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.back.nbe1214finalhot6.common.exception.BusinessException;
-import com.back.nbe1214finalhot6.domain.auth.entity.User;
-import com.back.nbe1214finalhot6.domain.auth.entity.UserRole;
 import com.back.nbe1214finalhot6.domain.auth.exception.AuthErrorCode;
-import com.back.nbe1214finalhot6.domain.auth.repository.UserRepository;
 import com.back.nbe1214finalhot6.domain.auth.service.SignupEmailCodeService;
 import com.back.nbe1214finalhot6.support.IntegrationTest;
 import com.back.nbe1214finalhot6.support.MutableClock;
@@ -53,7 +50,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
-/** 가입 이메일 인증번호의 발송과 확인, 제한, 인증 토큰 발급, 만료 기록 삭제를 확인한다. */
+/** 이메일 인증번호를 받아 확인해야 가입할 수 있는지, 인증번호와 인증 토큰의 제한이 지켜지는지 확인한다. */
 @IntegrationTest
 @AutoConfigureMockMvc
 @TestPropertySource(
@@ -61,13 +58,13 @@ import org.springframework.test.web.servlet.ResultActions;
 class SignupEmailFlowTest {
 
   private static final String EMAIL = "join@devpay.com";
+  private static final String PHONE = "01088883001";
   private static final Pattern CODE = Pattern.compile("인증번호: (\\d{6})");
 
   @Autowired MockMvc mockMvc;
   @Autowired JdbcTemplate jdbcTemplate;
   @Autowired MutableClock clock;
   @Autowired SignupEmailCodeService emailCodes;
-  @Autowired UserRepository userRepository;
   @MockitoBean JavaMailSender mailSender;
 
   @BeforeEach
@@ -79,14 +76,14 @@ class SignupEmailFlowTest {
   @AfterEach
   void cleanUp() {
     for (String table :
-        new String[] {"signup_email_code", "users"}) {
+        new String[] {"signup_email_code", "account_transaction", "wallet", "account", "users"}) {
       jdbcTemplate.update("delete from " + table);
     }
   }
 
   @Test
-  @DisplayName("메일로 받은 인증번호를 확인하면 인증 토큰을 주고, 번호와 토큰은 해시로만 저장한다")
-  void verifyIssuesToken() throws Exception {
+  @DisplayName("메일로 받은 인증번호를 확인하면 가입할 수 있고, 쓴 인증 기록은 지워진다")
+  void signupWithVerifiedEmail() throws Exception {
     sendCode("users", "  " + EMAIL.toUpperCase() + " ").andExpect(status().isOk());
 
     MimeMessage mail = lastMail();
@@ -94,24 +91,54 @@ class SignupEmailFlowTest {
     assertThat(mail.getSubject()).isEqualTo("[DevPay] 회원가입 인증번호");
     String code = lastCode();
     String token = verifiedToken(EMAIL, code);
-
-    assertThat(token).hasSize(43);
     assertThat(column("code_hash")).startsWith("$2").doesNotContain(code);
     assertThat(column("token_hash")).hasSize(64).isNotEqualTo(token);
+
+    signup("users", EMAIL, PHONE, token).andExpect(status().isCreated());
+
+    assertThat(count("users")).isOne();
+    assertThat(count("signup_email_code")).isZero();
   }
 
   @Test
-  @DisplayName("그 종류의 가입에 이미 쓰는 이메일에는 인증번호를 보내지 않는다")
-  void duplicateEmail() throws Exception {
-    userRepository.saveAndFlush(
-        User.create("홍길동", EMAIL, "01088883001", "pw", "pin", UserRole.USER));
+  @DisplayName("인증 토큰이 없거나 틀리거나 다른 이메일의 것이면 AUTH-014 이고 아무것도 저장하지 않는다")
+  void signupRequiresOwnToken() throws Exception {
+    String token = verified("users", EMAIL);
+
+    assertError(signup("users", EMAIL, PHONE, null), 400, "AUTH-014");
+    assertError(signup("users", EMAIL, PHONE, "wrong-token"), 400, "AUTH-014");
+    assertError(signup("users", "other@devpay.com", PHONE, token), 400, "AUTH-014");
+
+    assertThat(count("users")).isZero();
+    assertThat(count("wallet")).isZero();
+  }
+
+  @Test
+  @DisplayName("가입이 실패하면 인증은 남아 고친 값으로 다시 가입하고, 성공한 토큰은 다시 쓸 수 없다")
+  void tokenSurvivesFailureAndIsUsedOnce() throws Exception {
+    signup("users", "first@devpay.com", PHONE, verified("users", "first@devpay.com"))
+        .andExpect(status().isCreated());
+    String token = verified("users", EMAIL);
+
+    assertError(signup("users", EMAIL, PHONE, token), 409, "AUTH-002");
+    signup("users", EMAIL, "01088883002", token).andExpect(status().isCreated());
+
+    assertError(signup("owners", EMAIL, "01088883002", token), 400, "AUTH-014");
+  }
+
+  @Test
+  @DisplayName("점주 가입도 인증이 필요하고, 이미 쓰는 이메일에는 그 종류의 인증번호를 보내지 않는다")
+  void ownerSignupAndDuplicateEmail() throws Exception {
+    assertError(signup("owners", EMAIL, PHONE, null), 400, "AUTH-014");
+    signup("users", EMAIL, PHONE, verified("users", EMAIL)).andExpect(status().isCreated());
+    int sent = sentMails().size();
 
     assertError(sendCode("users", EMAIL), 409, "AUTH-001");
-    assertThat(sentMails()).isEmpty();
+    assertThat(sentMails()).hasSize(sent);
 
     // 이용자와 점주는 같은 이메일을 쓸 수 있다
-    sendCode("owners", EMAIL).andExpect(status().isOk());
-    assertThat(sentMails()).hasSize(1);
+    signup("owners", EMAIL, PHONE, verified("owners", EMAIL)).andExpect(status().isCreated());
+    assertThat(count("users")).isEqualTo(2);
   }
 
   @Test
@@ -144,16 +171,24 @@ class SignupEmailFlowTest {
   }
 
   @Test
-  @DisplayName("1분 안에는 다시 보내지 않고, 다시 보내도 이미 준 인증 토큰은 남는다")
+  @DisplayName("1분 안에는 다시 보내지 않고, 다시 보내도 이미 받은 인증 토큰은 쓸 수 있다")
   void resendLimitKeepsIssuedToken() throws Exception {
-    verified("users", EMAIL);
-    String tokenHash = column("token_hash");
+    String token = verified("users", EMAIL);
 
     assertError(sendCode("users", EMAIL), 409, "AUTH-012");
     clock.advance(Duration.ofMinutes(1));
     sendCode("users", EMAIL).andExpect(status().isOk());
 
-    assertThat(column("token_hash")).isEqualTo(tokenHash);
+    signup("users", EMAIL, PHONE, token).andExpect(status().isCreated());
+  }
+
+  @Test
+  @DisplayName("인증 토큰은 30분이 지나면 쓸 수 없다")
+  void tokenExpires() throws Exception {
+    String token = verified("users", EMAIL);
+    clock.advance(Duration.ofMinutes(30));
+
+    assertError(signup("users", EMAIL, PHONE, token), 400, "AUTH-014");
   }
 
   @Test
@@ -232,6 +267,17 @@ class SignupEmailFlowTest {
     return postJson(
         "/api/signup/code/verify",
         "{\"email\": \"%s\", \"code\": \"%s\"}".formatted(email, code));
+  }
+
+  private ResultActions signup(String path, String email, String phone, String token)
+      throws Exception {
+    String tokenField = token == null ? "" : ", \"emailToken\": \"%s\"".formatted(token);
+    return postJson(
+        "/api/" + path + "/signup",
+        """
+        {"name": "홍길동", "email": "%s", "password": "Password1!", "phone": "%s", "pin": "123456"%s}
+        """
+            .formatted(email, phone, tokenField));
   }
 
   private ResultActions postJson(String path, String body) throws Exception {

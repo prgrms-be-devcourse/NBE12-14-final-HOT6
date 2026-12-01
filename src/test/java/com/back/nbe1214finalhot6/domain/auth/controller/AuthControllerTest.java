@@ -19,6 +19,7 @@ import com.back.nbe1214finalhot6.domain.auth.exception.AuthErrorCode;
 import com.back.nbe1214finalhot6.domain.auth.jwt.JwtProvider;
 import com.back.nbe1214finalhot6.domain.auth.service.AuthService;
 import com.back.nbe1214finalhot6.domain.auth.service.TokenSessionService;
+import com.back.nbe1214finalhot6.domain.auth.service.VerifiedSignupService;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -45,6 +46,7 @@ class AuthControllerTest {
   @Autowired private MockMvc mockMvc;
   @MockitoBean private JwtProvider jwtProvider; // 보안 설정이 토큰 검사에 쓴다
   @MockitoBean private AuthService authService;
+  @MockitoBean private VerifiedSignupService signupService;
   @MockitoBean private TokenSessionService tokenSessionService;
   @MockitoBean private RefreshTokenCookie refreshTokenCookie;
 
@@ -52,7 +54,7 @@ class AuthControllerTest {
   @Test
   @DisplayName("정상 요청이면 인증 없이도 201 과 가입 결과를 반환한다")
   void signup_created() throws Exception {
-    given(authService.signup(any()))
+    given(signupService.signup(any()))
         .willReturn(new SignupResponse(1L, "홍길동", "user@example.com", UserRole.USER));
 
     mockMvc
@@ -72,7 +74,7 @@ class AuthControllerTest {
   @Test
   @DisplayName("이메일이 중복이면 409 와 AUTH-001 을 반환한다")
   void duplicated_email() throws Exception {
-    given(authService.signup(any()))
+    given(signupService.signup(any()))
         .willThrow(new BusinessException(AuthErrorCode.DUPLICATE_EMAIL));
 
     mockMvc
@@ -88,7 +90,7 @@ class AuthControllerTest {
   @Test
   @DisplayName("전화번호가 중복이면 409 와 AUTH-002 을 반환한다")
   void duplicated_phone() throws Exception {
-    given(authService.signup(any()))
+    given(signupService.signup(any()))
         .willThrow(new BusinessException(AuthErrorCode.DUPLICATE_PHONE));
 
     mockMvc
@@ -104,7 +106,7 @@ class AuthControllerTest {
   @Test
   @DisplayName("이메일에 공백과 대문자가 있어도 정규화되어 서비스에 전달된다")
   void signup_normalizesEmail() throws Exception {
-    given(authService.signup(any()))
+    given(signupService.signup(any()))
         .willReturn(new SignupResponse(1L, "홍길동", "user@example.com", UserRole.USER));
 
     mockMvc
@@ -119,7 +121,7 @@ class AuthControllerTest {
         .andExpect(status().isCreated());
 
     ArgumentCaptor<SignupRequest> captor = ArgumentCaptor.forClass(SignupRequest.class);
-    verify(authService).signup(captor.capture());
+    verify(signupService).signup(captor.capture());
     assertThat(captor.getValue().email()).isEqualTo("user@example.com");
   }
 
@@ -221,7 +223,7 @@ class AuthControllerTest {
                 .content(body(name, "user@example.com", "Password1!", "01012345678", "123456")))
         .andExpect(status().is2xxSuccessful());
 
-    verify(authService).signup(any());
+    verify(signupService).signup(any());
   }
 
   private void expectInvalidName(String name) throws Exception {
@@ -264,7 +266,7 @@ class AuthControllerTest {
         .andExpect(jsonPath("$.success").value(false))
         .andExpect(jsonPath("$.code").value("COM-001"));
 
-    verify(authService, never()).signup(any());
+    verify(signupService, never()).signup(any());
   }
 
   private String body(String name, String email, String password, String phone, String pin) {
@@ -283,6 +285,6 @@ class AuthControllerTest {
         .andExpect(jsonPath("$.code").value("COM-001"))
         .andExpect(jsonPath("$.message").value(containsString(field + ":")));
 
-    verify(authService, never()).signup(any());
+    verify(signupService, never()).signup(any());
   }
 }

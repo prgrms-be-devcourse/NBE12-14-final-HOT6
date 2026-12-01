@@ -8,7 +8,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.back.nbe1214finalhot6.domain.auth.dto.LoginRequest;
 import com.back.nbe1214finalhot6.domain.auth.dto.SignupRequest;
+import com.back.nbe1214finalhot6.domain.auth.repository.SignupEmailCodeRepository;
 import com.back.nbe1214finalhot6.domain.auth.service.AuthService;
+import com.back.nbe1214finalhot6.domain.auth.service.SignupTokens;
 import com.back.nbe1214finalhot6.support.IntegrationTest;
 import com.back.nbe1214finalhot6.support.MutableClock;
 import java.time.Duration;
@@ -41,6 +43,7 @@ class PinLockBlockTest {
   private static final String PASSWORD = "Password1!";
 
   @Autowired MockMvc mockMvc;
+  @Autowired SignupEmailCodeRepository signupEmailCodes;
   @Autowired AuthService authService;
   @Autowired JdbcTemplate jdbcTemplate;
   @Autowired MutableClock clock;
@@ -110,9 +113,11 @@ class PinLockBlockTest {
                 .content(
                     """
                     {"name": "새회원", "email": "new-lock@devpay.com", "password": "%s",
-                     "phone": "01088881003", "pin": "123456"}
+                     "phone": "01088881003", "pin": "123456", "emailToken": "%s"}
                     """
-                        .formatted(PASSWORD)))
+                        .formatted(
+                            PASSWORD,
+                            SignupTokens.issue(signupEmailCodes, clock, "new-lock@devpay.com"))))
         .andExpect(status().isCreated());
     as(otherToken, get("/api/wallet")).andExpect(status().isOk());
   }

@@ -16,8 +16,10 @@ import com.back.nbe1214finalhot6.domain.auth.dto.SignupResponse;
 import com.back.nbe1214finalhot6.domain.auth.entity.User;
 import com.back.nbe1214finalhot6.domain.auth.entity.UserRole;
 import com.back.nbe1214finalhot6.domain.auth.exception.AuthErrorCode;
+import com.back.nbe1214finalhot6.domain.auth.repository.SignupEmailCodeRepository;
 import com.back.nbe1214finalhot6.domain.auth.repository.UserRepository;
 import com.back.nbe1214finalhot6.domain.auth.service.AuthService;
+import com.back.nbe1214finalhot6.domain.auth.service.SignupTokens;
 import com.back.nbe1214finalhot6.domain.wallet.entity.Account;
 import com.back.nbe1214finalhot6.domain.wallet.entity.Wallet;
 import com.back.nbe1214finalhot6.domain.wallet.entity.WalletStatus;
@@ -26,6 +28,7 @@ import com.back.nbe1214finalhot6.domain.wallet.repository.AccountTransactionRepo
 import com.back.nbe1214finalhot6.domain.wallet.repository.WalletRepository;
 import com.back.nbe1214finalhot6.support.IntegrationTest;
 import com.jayway.jsonpath.JsonPath;
+import java.time.Clock;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CountDownLatch;
@@ -56,6 +59,8 @@ class OwnerSignupFlowTest {
   private static final String PASSWORD = "Password1!";
 
   @Autowired MockMvc mockMvc;
+  @Autowired SignupEmailCodeRepository signupEmailCodes;
+  @Autowired Clock clock;
   @Autowired AuthService authService;
   @Autowired PasswordEncoder passwordEncoder;
   @Autowired UserRepository userRepository;
@@ -244,9 +249,15 @@ class OwnerSignupFlowTest {
             .contentType(MediaType.APPLICATION_JSON)
             .content(
                 """
-                {"name": "홍길동", "email": "%s", "password": "%s", "phone": "%s", "pin": "%s"}
+                {"name": "홍길동", "email": "%s", "password": "%s", "phone": "%s", "pin": "%s",
+                 "emailToken": "%s"}
                 """
-                    .formatted(email, PASSWORD, phone, pin)));
+                    .formatted(
+                        email,
+                        PASSWORD,
+                        phone,
+                        pin,
+                        SignupTokens.issue(signupEmailCodes, clock, email))));
   }
 
   private SignupRequest request(String email, String phone) {

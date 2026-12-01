@@ -10,7 +10,9 @@ import com.back.nbe1214finalhot6.common.response.CommonErrorCode;
 import com.back.nbe1214finalhot6.domain.auth.entity.UserRole;
 import com.back.nbe1214finalhot6.domain.auth.jwt.JwtProvider;
 import com.back.nbe1214finalhot6.domain.auth.jwt.TokenClaims;
+import com.back.nbe1214finalhot6.domain.auth.repository.SignupEmailCodeRepository;
 import com.back.nbe1214finalhot6.domain.auth.repository.UserRepository;
+import com.back.nbe1214finalhot6.domain.auth.service.SignupTokens;
 import com.back.nbe1214finalhot6.domain.wallet.repository.AccountRepository;
 import com.back.nbe1214finalhot6.domain.wallet.repository.AccountTransactionRepository;
 import com.back.nbe1214finalhot6.domain.wallet.repository.WalletRepository;
@@ -39,6 +41,7 @@ class AuthLoginIntegrationTest {
   private static final String PASSWORD = "Password1!";
 
   @Autowired MockMvc mockMvc;
+  @Autowired SignupEmailCodeRepository signupEmailCodes;
   @Autowired JwtProvider jwtProvider;
   @Autowired MutableClock clock;
   @Autowired JdbcTemplate jdbcTemplate;
@@ -56,9 +59,10 @@ class AuthLoginIntegrationTest {
                 .content(
                     """
                     {"name": "홍길동", "email": "%s", "password": "%s",
-                     "phone": "01077778888", "pin": "123456"}
+                     "phone": "01077778888", "pin": "123456", "emailToken": "%s"}
                     """
-                        .formatted(EMAIL, PASSWORD)))
+                        .formatted(
+                            EMAIL, PASSWORD, SignupTokens.issue(signupEmailCodes, clock, EMAIL))))
         .andExpect(status().isCreated());
   }
 

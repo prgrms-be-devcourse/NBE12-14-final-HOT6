@@ -33,11 +33,17 @@ public record SignupRequest(
     @Schema(description = "로그인/결제에 사용되는 핀 비밀번호 6자리", example = "123456")
         @NotBlank
         @Pattern(regexp = "\\d{6}") // 6자리 숫자
-        String pin) {
+        String pin,
+    @Schema(description = "가입 인증번호 확인에서 받은 값") @Size(max = 100) String emailToken) {
 
   // 이름 앞뒤 공백 제거, 이메일 앞뒤 공백 제거와 소문자변환
   public SignupRequest {
     name = name == null ? null : name.strip();
     email = email == null ? null : email.strip().toLowerCase(Locale.ROOT);
+  }
+
+  /** 이메일 인증을 거치지 않는 서버 안의 가입. 가입 API 는 {@code emailToken} 이 있어야 한다. */
+  public SignupRequest(String name, String email, String password, String phone, String pin) {
+    this(name, email, password, phone, pin, null);
   }
 }

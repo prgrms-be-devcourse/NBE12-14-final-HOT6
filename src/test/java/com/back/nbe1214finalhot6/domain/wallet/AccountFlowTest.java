@@ -7,8 +7,11 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.back.nbe1214finalhot6.domain.auth.entity.UserRole;
 import com.back.nbe1214finalhot6.domain.auth.jwt.JwtProvider;
+import com.back.nbe1214finalhot6.domain.auth.repository.SignupEmailCodeRepository;
+import com.back.nbe1214finalhot6.domain.auth.service.SignupTokens;
 import com.back.nbe1214finalhot6.support.IntegrationTest;
 import com.jayway.jsonpath.JsonPath;
+import java.time.Clock;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -31,6 +34,8 @@ import org.springframework.transaction.annotation.Transactional;
 class AccountFlowTest {
 
   @Autowired MockMvc mockMvc;
+  @Autowired SignupEmailCodeRepository signupEmailCodes;
+  @Autowired Clock clock;
   @Autowired JwtProvider jwtProvider;
 
   // 목적: 가입 직후 잔액·가입 보너스 내역이 보이고, 충전하면 계좌가 줄고 환불하면 늘며 내역에 맞게 쌓이는지 확인한다.
@@ -155,9 +160,10 @@ class AccountFlowTest {
                 .content(
                     """
                     {"name": "홍길동", "email": "%s", "password": "Password1!",
-                     "phone": "%s", "pin": "123456"}
+                     "phone": "%s", "pin": "123456", "emailToken": "%s"}
                     """
-                        .formatted(email, phone)))
+                        .formatted(
+                            email, phone, SignupTokens.issue(signupEmailCodes, clock, email))))
         .andExpect(status().isCreated());
     MvcResult login =
         mockMvc

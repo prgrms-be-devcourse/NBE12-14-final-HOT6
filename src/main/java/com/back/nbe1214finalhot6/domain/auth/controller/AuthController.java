@@ -7,6 +7,7 @@ import com.back.nbe1214finalhot6.domain.auth.dto.SignupRequest;
 import com.back.nbe1214finalhot6.domain.auth.dto.SignupResponse;
 import com.back.nbe1214finalhot6.domain.auth.service.AuthService;
 import com.back.nbe1214finalhot6.domain.auth.service.TokenSessionService;
+import com.back.nbe1214finalhot6.domain.auth.service.VerifiedSignupService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -27,27 +28,30 @@ import org.springframework.web.bind.annotation.RestController;
 public class AuthController {
 
   private final AuthService authService;
+  private final VerifiedSignupService signupService;
   private final TokenSessionService tokenSessionService;
   private final RefreshTokenCookie refreshTokenCookie;
 
-  @Operation(summary = "회원가입", description = "이메일, 전화번호 중복을 확인하고 회원을 등록")
+  @Operation(
+      summary = "회원가입",
+      description = "이메일 인증(emailToken)을 확인한 뒤 이메일, 전화번호 중복을 확인하고 회원을 등록. 인증이 없으면 400(AUTH-014)")
   @PostMapping("/users/signup")
   public ResponseEntity<ApiResponse<SignupResponse>> signup(
       @Valid @RequestBody SignupRequest request) {
     return ResponseEntity.status(HttpStatus.CREATED)
-        .body(ApiResponse.ok(authService.signup(request)));
+        .body(ApiResponse.ok(signupService.signup(request)));
   }
 
   @Operation(
       summary = "점주 가입",
       description =
           "점주(OWNER) 계정과 잔액 0원인 개인 모의계좌·지갑을 만든다. 점주는 지갑 기능을 쓸 수 없다. "
-              + "입력 규칙은 회원가입과 같고, 이메일·전화번호는 점주·운영자 계정과만 겹칠 수 없다")
+              + "입력 규칙과 이메일 인증은 회원가입과 같고, 이메일·전화번호는 점주·운영자 계정과만 겹칠 수 없다")
   @PostMapping("/owners/signup")
   public ResponseEntity<ApiResponse<SignupResponse>> signupOwner(
       @Valid @RequestBody SignupRequest request) {
     return ResponseEntity.status(HttpStatus.CREATED)
-        .body(ApiResponse.ok(authService.signupOwner(request)));
+        .body(ApiResponse.ok(signupService.signupOwner(request)));
   }
 
   @Operation(

@@ -21,9 +21,10 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * 가입 이메일 인증번호의 발송과 확인.
+ * 가입 이메일 인증번호의 발송, 확인, 사용.
  *
- * <p>인증번호는 6자리이고 5분 동안 5번까지 확인할 수 있으며, 1분 뒤부터 다시 받을 수 있다. 맞으면 30분 동안 쓸 수 있는 인증 토큰을 준다.
+ * <p>인증번호는 6자리이고 5분 동안 5번까지 확인할 수 있으며, 1분 뒤부터 다시 받을 수 있다. 맞으면 30분 동안 쓸 수 있는 인증 토큰을 주고, 가입이 그
+ * 토큰을 한 번 쓴다.
  */
 @Service
 @RequiredArgsConstructor
@@ -86,6 +87,15 @@ public class SignupEmailCodeService {
       throw invalidCode();
     }
     return token;
+  }
+
+  /** 가입하는 트랜잭션 안에서 인증 토큰을 한 번 쓴다. 없거나 이 이메일의 것이 아니거나 만료됐으면 AUTH-014. */
+  @Transactional(propagation = Propagation.MANDATORY)
+  public void consume(String email, String token) {
+    if (token == null
+        || repository.deleteVerified(email, hash(token), LocalDateTime.now(clock)) != 1) {
+      throw new BusinessException(AuthErrorCode.EMAIL_NOT_VERIFIED);
+    }
   }
 
   /** 만료된 인증 기록을 지우고 지운 수를 돌려준다. */

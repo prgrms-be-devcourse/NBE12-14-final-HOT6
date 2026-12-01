@@ -42,7 +42,9 @@ public enum AuthErrorCode implements ErrorCode {
       "AUTH-012", HttpStatus.CONFLICT, "인증번호를 방금 보냈습니다. 1분 뒤에 다시 요청해 주세요"),
   // 메일 계정 설정이 없거나 발송에 실패한 경우. 서버 쪽 문제라 503 이다
   PIN_RESET_MAIL_FAILED(
-      "AUTH-013", HttpStatus.SERVICE_UNAVAILABLE, "인증 메일을 보내지 못했습니다. 잠시 후 다시 시도해 주세요");
+      "AUTH-013", HttpStatus.SERVICE_UNAVAILABLE, "인증 메일을 보내지 못했습니다. 잠시 후 다시 시도해 주세요"),
+  // 가입 요청의 인증 토큰이 없거나, 그 이메일의 것이 아니거나, 만료·사용한 경우
+  EMAIL_NOT_VERIFIED("AUTH-014", HttpStatus.BAD_REQUEST, "이메일 인증이 필요합니다. 인증번호를 다시 받아 주세요");
 
   private final String code;
   private final HttpStatus status;

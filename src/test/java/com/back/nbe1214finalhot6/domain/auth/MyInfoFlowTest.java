@@ -9,7 +9,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.back.nbe1214finalhot6.domain.auth.entity.User;
 import com.back.nbe1214finalhot6.domain.auth.entity.UserRole;
 import com.back.nbe1214finalhot6.domain.auth.jwt.JwtProvider;
+import com.back.nbe1214finalhot6.domain.auth.repository.SignupEmailCodeRepository;
 import com.back.nbe1214finalhot6.domain.auth.repository.UserRepository;
+import com.back.nbe1214finalhot6.domain.auth.service.SignupTokens;
 import com.back.nbe1214finalhot6.support.IntegrationTest;
 import com.back.nbe1214finalhot6.support.MutableClock;
 import com.jayway.jsonpath.JsonPath;
@@ -38,6 +40,7 @@ import org.springframework.transaction.annotation.Transactional;
 class MyInfoFlowTest {
 
   @Autowired MockMvc mockMvc;
+  @Autowired SignupEmailCodeRepository signupEmailCodes;
   @Autowired JwtProvider jwtProvider;
   @Autowired UserRepository userRepository;
   @Autowired JdbcTemplate jdbcTemplate;
@@ -148,9 +151,10 @@ class MyInfoFlowTest {
                 .content(
                     """
                     {"name": "홍길동", "email": "%s", "password": "Password1!",
-                     "phone": "%s", "pin": "123456"}
+                     "phone": "%s", "pin": "123456", "emailToken": "%s"}
                     """
-                        .formatted(email, phone)))
+                        .formatted(
+                            email, phone, SignupTokens.issue(signupEmailCodes, clock, email))))
         .andExpect(status().isCreated());
   }
 

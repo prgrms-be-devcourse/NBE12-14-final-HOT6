@@ -17,6 +17,7 @@ import com.back.nbe1214finalhot6.domain.auth.exception.AuthErrorCode;
 import com.back.nbe1214finalhot6.domain.auth.jwt.JwtProvider;
 import com.back.nbe1214finalhot6.domain.auth.service.AuthService;
 import com.back.nbe1214finalhot6.domain.auth.service.TokenSessionService;
+import com.back.nbe1214finalhot6.domain.auth.service.VerifiedSignupService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -43,6 +44,7 @@ class AuthLoginControllerTest {
   @Autowired private MockMvc mockMvc;
   @MockitoBean private JwtProvider jwtProvider; // 보안 설정이 토큰 검사에 쓴다
   @MockitoBean private AuthService authService;
+  @MockitoBean private VerifiedSignupService signupService; // 컨트롤러의 가입 경로가 쓴다
   @MockitoBean private TokenSessionService tokenSessionService;
   @MockitoBean private RefreshTokenCookie refreshTokenCookie;
 
