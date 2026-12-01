@@ -5,8 +5,8 @@ import { won } from "@/lib/format";
 export type BasisValues = Omit<PolicyBasis, "previousRate" | "year" | "month" | "modelVersion">;
 
 const money = (v: number | null) => (v == null ? "-" : won(v));
-// 날짜가 없으면 이번 달 안에는 닿지 않는다는 뜻이다
-const date = (v: string | null) => (v ? `${Number(v.slice(5, 7))}월 ${Number(v.slice(8, 10))}일` : "이번 달 안 닿음");
+// 날짜가 없으면 이번 달 안에는 도달하지 않는다는 뜻이다
+const date = (v: string | null) => (v ? `${Number(v.slice(5, 7))}월 ${Number(v.slice(8, 10))}일` : "월말까지 여유");
 
 // 근거의 예산·예측 값. 저장 전 미리보기와 저장한 이력이 같은 모양으로 보여 준다
 export function BasisGrid({ basis: b }: { basis: BasisValues }) {
@@ -15,7 +15,7 @@ export function BasisGrid({ basis: b }: { basis: BasisValues }) {
       <Group title="이번 달 예산" rows={[
         ["남은 예산", money(b.remainingAmount), true],
         ["집행 완료", money(b.paidAmount)],
-        ["예약 · 확보", money(b.reservedAmount)],
+        ["지급 예정", money(b.reservedAmount)],
         ["월 배정", money(b.allocatedAmount)],
         ["대비금", money(b.contingencyAmount)],
       ]} />
