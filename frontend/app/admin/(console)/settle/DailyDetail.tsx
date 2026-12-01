@@ -5,7 +5,7 @@ import Pager from "@/components/Pager";
 import { getAdminDailySettlements } from "@/lib/endpoints";
 import { won } from "@/lib/format";
 import { useLoad } from "@/lib/useLoad";
-import { BTN_OUTLINE, BTN_PRIMARY, INPUT, openPicker } from "./common";
+import { BTN_OUTLINE, BTN_PRIMARY, INPUT, STEP_BTN, openPicker, shiftDay, todayKst } from "./common";
 
 const PAGE_SIZE = 20;
 
@@ -24,6 +24,15 @@ export default function DailyDetail({ refresh }: { refresh: number }) {
     load.reload();
   };
 
+  // 하루씩 앞뒤로 옮긴다. 기준은 입력한 날짜, 없으면 지금 보는 날짜다. 일 정산은 어제까지만 있다
+  const today = todayKst();
+  const base = draft || date || data?.date || "";
+  const move = (days: number) => {
+    const next = shiftDay(base, days);
+    setDraft(next);
+    apply(next);
+  };
+
   return (
     <div className="space-y-5">
       <form
@@ -34,10 +43,14 @@ export default function DailyDetail({ refresh }: { refresh: number }) {
           apply(draft);
         }}
       >
-        <label className="block">
+        <div>
           <span className="label">정산일</span>
-          <input type="date" className={INPUT} value={draft} onChange={(e) => setDraft(e.target.value)} onClick={openPicker} />
-        </label>
+          <div className="flex items-center gap-2">
+            <button type="button" aria-label="전날" disabled={!base} onClick={() => move(-1)} className={STEP_BTN}>‹</button>
+            <input type="date" className={INPUT} value={draft} max={shiftDay(today, -1)} onChange={(e) => setDraft(e.target.value)} onClick={openPicker} aria-label="정산일" />
+            <button type="button" aria-label="다음날" disabled={!base || shiftDay(base, 1) >= today} onClick={() => move(1)} className={STEP_BTN}>›</button>
+          </div>
+        </div>
         <button type="submit" className={BTN_PRIMARY}>조회</button>
         <button type="button" onClick={() => { setDraft(""); apply(""); }} className={BTN_OUTLINE}>초기화</button>
       </form>

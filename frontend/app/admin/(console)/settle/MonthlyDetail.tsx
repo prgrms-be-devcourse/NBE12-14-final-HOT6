@@ -5,7 +5,7 @@ import Pager from "@/components/Pager";
 import { getAdminMonthlySettlements } from "@/lib/endpoints";
 import { won } from "@/lib/format";
 import { useLoad } from "@/lib/useLoad";
-import { BTN_OUTLINE, BTN_PRIMARY, INPUT, fmtTime, openPicker } from "./common";
+import { BTN_OUTLINE, BTN_PRIMARY, INPUT, STEP_BTN, fmtTime, openPicker, shiftMonth, thisMonthKst } from "./common";
 
 const PAGE_SIZE = 20;
 
@@ -24,6 +24,15 @@ export default function MonthlyDetail({ refresh }: { refresh: number }) {
     load.reload();
   };
 
+  // 한 달씩 앞뒤로 옮긴다. 기준은 입력한 달, 없으면 지금 보는 달이다. 월 정산은 지난달까지만 있다
+  const thisMonth = thisMonthKst();
+  const base = draft || month || data?.month || "";
+  const move = (months: number) => {
+    const next = shiftMonth(base, months);
+    setDraft(next);
+    apply(next);
+  };
+
   return (
     <div className="space-y-5">
       <form
@@ -34,10 +43,14 @@ export default function MonthlyDetail({ refresh }: { refresh: number }) {
           apply(draft);
         }}
       >
-        <label className="block">
+        <div>
           <span className="label">정산월</span>
-          <input type="month" className={INPUT} value={draft} onChange={(e) => setDraft(e.target.value)} onClick={openPicker} />
-        </label>
+          <div className="flex items-center gap-2">
+            <button type="button" aria-label="전월" disabled={!base} onClick={() => move(-1)} className={STEP_BTN}>‹</button>
+            <input type="month" className={INPUT} value={draft} max={shiftMonth(thisMonth, -1)} onChange={(e) => setDraft(e.target.value)} onClick={openPicker} aria-label="정산월" />
+            <button type="button" aria-label="다음월" disabled={!base || shiftMonth(base, 1) >= thisMonth} onClick={() => move(1)} className={STEP_BTN}>›</button>
+          </div>
+        </div>
         <button type="submit" className={BTN_PRIMARY}>조회</button>
         <button type="button" onClick={() => { setDraft(""); apply(""); }} className={BTN_OUTLINE}>초기화</button>
       </form>

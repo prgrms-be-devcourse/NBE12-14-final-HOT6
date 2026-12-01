@@ -1,7 +1,24 @@
 import type { MouseEvent } from "react";
 import { ApiError } from "@/lib/api";
+import { addDays, ymd } from "@/lib/dates";
 
 export type Msg = { ok: boolean; text: string } | null;
+
+// 한국 날짜 기준으로 하루 앞뒤로 옮긴다. 정오로 잡아 시간대 차이로 날짜가 어긋나지 않게 한다
+export const shiftDay = (day: string, days: number) => ymd(addDays(new Date(`${day}T12:00:00+09:00`), days));
+
+// "yyyy-MM" 을 n 개월 앞뒤로 옮긴다
+export const shiftMonth = (month: string, months: number) => {
+  const index = Number(month.slice(0, 4)) * 12 + (Number(month.slice(5, 7)) - 1) + months;
+  return `${Math.floor(index / 12)}-${String((index % 12) + 1).padStart(2, "0")}`;
+};
+
+// 오늘과 이번 달(한국 날짜). 정산 조회는 오늘 이후와 이번 달 이후를 받지 않는다
+export const todayKst = () => ymd(new Date());
+export const thisMonthKst = () => todayKst().slice(0, 7);
+
+// 날짜 이동 버튼(‹ ›)
+export const STEP_BTN = "btn btn-outline btn-sm !w-auto shrink-0 px-3 disabled:opacity-40";
 
 export const fmtTime = (iso: string) => iso.slice(0, 16).replace("T", " ");
 export const fmtMonthDay = (date: string) => date.slice(5).replace("-", "/");

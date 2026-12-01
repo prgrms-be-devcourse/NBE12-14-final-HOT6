@@ -7,6 +7,7 @@ import ClosureDetail from "./ClosureDetail";
 import DailyDetail from "./DailyDetail";
 import MonthlyDetail from "./MonthlyDetail";
 import RunResult, { type RunOutcome } from "./RunResult";
+import { CLOSURE_DAILY_INCOMPLETE, CLOSURE_FAILED, CLOSURE_HELD, DAILY_FAILED, MONTHLY_FAILED, type SettleGuide } from "./settleGuides";
 
 export type SettleKind = "daily" | "monthly" | "closure";
 
@@ -49,10 +50,11 @@ export default function SettlePanel({ kind }: { kind: SettleKind }) {
           ok: r.failed === 0,
           title: `${r.date} 일 정산`,
           items: [
-            { label: "새로 만든 건", value: r.created },
-            { label: "이미 있어 건너뜀", value: r.skipped },
-            { label: "실패", value: r.failed, bad: r.failed > 0 },
+            { label: "이번에 정산한 건", value: r.created },
+            { label: "이미 정산돼 있던 건", value: r.skipped },
+            { label: "정산하지 못한 건", value: r.failed, bad: r.failed > 0 },
           ],
+          guides: r.failed > 0 ? [DAILY_FAILED] : undefined,
         });
       } else if (kind === "monthly") {
         const r = await runMonthlySettlement(month || undefined);
@@ -60,16 +62,20 @@ export default function SettlePanel({ kind }: { kind: SettleKind }) {
           ok: r.failed === 0,
           title: `${r.month} 월 정산`,
           items: [
-            { label: "새로 만든 건", value: r.created },
+            { label: "이번에 정산한 건", value: r.created },
             { label: "지급 완료", value: r.paid },
-            { label: "실패", value: r.failed, bad: r.failed > 0 },
+            { label: "처리하지 못한 건", value: r.failed, bad: r.failed > 0 },
           ],
+          guides: r.failed > 0 ? [MONTHLY_FAILED] : undefined,
         });
       } else {
         const r = await runClosureSettlement();
         const notes: string[] = [];
         if (r.held > 0) notes.push(`보류된 가맹점: #${r.heldMerchantIds.join(", #")}`);
-        if (r.dailyIncomplete > 0) notes.push("일 정산이 덜 끝난 가맹점이 있어요. 일 정산을 먼저 실행해 주세요");
+        const guides: SettleGuide[] = [];
+        if (r.failed > 0) guides.push(CLOSURE_FAILED);
+        if (r.held > 0) guides.push(CLOSURE_HELD);
+        if (r.dailyIncomplete > 0) guides.push(CLOSURE_DAILY_INCOMPLETE);
         setOutcome({
           ok: r.failed === 0 && r.held === 0 && r.dailyIncomplete === 0,
           title: "해지 정산",
@@ -78,9 +84,10 @@ export default function SettlePanel({ kind }: { kind: SettleKind }) {
             { label: "보류", value: r.held, bad: r.held > 0 },
             { label: "신청일 전이라 대기", value: r.waiting },
             { label: "일 정산 미완료", value: r.dailyIncomplete, bad: r.dailyIncomplete > 0 },
-            { label: "실패", value: r.failed, bad: r.failed > 0 },
+            { label: "처리하지 못한 건", value: r.failed, bad: r.failed > 0 },
           ],
           notes,
+          guides: guides.length > 0 ? guides : undefined,
         });
       }
     } catch (e) {
