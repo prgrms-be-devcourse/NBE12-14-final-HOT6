@@ -39,7 +39,7 @@ class AdminClosureQueryServiceTest {
   @Autowired private MutableClock clock;
 
   @Test
-  @DisplayName("해지 목록은 최근에 신청한 순으로 보여 주고 가맹점마다 차감액과 지급액의 합을 붙인다")
+  @DisplayName("해지 목록은 최근에 신청한 순으로 보여 주고 가맹점마다 차감액과 지급 완료·대기 금액의 합을 붙인다")
   void 최근_신청순_목록과_합계() {
     LocalDateTime now = LocalDateTime.now(clock);
     Long older = saveClosingMerchant("가 가맹점", now.minusDays(5));
@@ -48,10 +48,8 @@ class AdminClosureQueryServiceTest {
         MerchantClosureDeduction.create(older, LocalDate.of(2025, 1, 1), 10_000, now));
     deductionRepository.save(
         MerchantClosureDeduction.create(older, LocalDate.of(2025, 2, 1), 5_000, now));
-    monthlySettlementRepository.save(
-        MonthlySettlement.create(older, LocalDate.of(2025, 1, 1), 100_000, now));
-    monthlySettlementRepository.save(
-        MonthlySettlement.create(older, LocalDate.of(2025, 2, 1), 50_000, now));
+    saveMonthly(older, LocalDate.of(2025, 1, 1), 100_000, true);
+    saveMonthly(older, LocalDate.of(2025, 2, 1), 50_000, false);
 
     PageResponse<AdminClosureItem> result = queryService.getClosures(0, 50);
 
@@ -63,9 +61,24 @@ class AdminClosureQueryServiceTest {
     assertThat(olderItem.status()).isEqualTo(MerchantStatus.CLOSING);
     assertThat(olderItem.closedAt()).isNull();
     assertThat(olderItem.deductionTotal()).isEqualTo(15_000);
-    assertThat(olderItem.payoutTotal()).isEqualTo(150_000);
+    assertThat(olderItem.paidPayoutTotal()).isEqualTo(100_000);
+    assertThat(olderItem.pendingPayoutTotal()).isEqualTo(50_000);
     assertThat(newerItem.deductionTotal()).isZero();
-    assertThat(newerItem.payoutTotal()).isZero();
+    assertThat(newerItem.paidPayoutTotal()).isZero();
+    assertThat(newerItem.pendingPayoutTotal()).isZero();
+  }
+
+  @Test
+  @DisplayName("지급 대기 금액은 지급 완료 금액에 섞이지 않고 따로 보인다")
+  void 지급_대기는_지급_완료와_분리() {
+    LocalDateTime now = LocalDateTime.now(clock);
+    Long merchantId = saveClosingMerchant("가 가맹점", now.minusDays(1));
+    saveMonthly(merchantId, LocalDate.of(2025, 3, 1), 70_000, false);
+
+    AdminClosureItem item = itemOf(queryService.getClosures(0, 50).content(), merchantId);
+
+    assertThat(item.paidPayoutTotal()).isZero();
+    assertThat(item.pendingPayoutTotal()).isEqualTo(70_000);
   }
 
   @Test
@@ -84,12 +97,28 @@ class AdminClosureQueryServiceTest {
   }
 
   @Test
-  @DisplayName("한 페이지 크기는 최대 50으로 줄이고, 음수 페이지는 첫 페이지로 본다")
+  @DisplayName("한 페이지에는 최대 50건까지만 담고, 음수 페이지는 첫 페이지로 본다")
   void 크기_상한과_음수_페이지() {
+    LocalDateTime now = LocalDateTime.now(clock);
+    for (int i = 0; i < 51; i++) {
+      saveClosingMerchant("가맹점 " + i, now.minusMinutes(i));
+    }
+
     PageResponse<AdminClosureItem> result = queryService.getClosures(-3, 1_000);
 
+    assertThat(result.content()).hasSize(50);
     assertThat(result.size()).isEqualTo(50);
     assertThat(result.page()).isZero();
+    assertThat(result.totalElements()).isGreaterThanOrEqualTo(51);
+  }
+
+  @Test
+  @DisplayName("해지 기록이 없는 페이지를 조회하면 오류 없이 빈 목록을 돌려준다")
+  void 기록이_없는_페이지는_빈_목록() {
+    PageResponse<AdminClosureItem> result = queryService.getClosures(100_000, 50);
+
+    assertThat(result.content()).isEmpty();
+    assertThat(result.page()).isEqualTo(100_000);
   }
 
   private Long saveClosingMerchant(String name, LocalDateTime requestedAt) {
@@ -101,6 +130,15 @@ class AdminClosureQueryServiceTest {
         merchantId, MerchantStatus.ACTIVE, MerchantStatus.CLOSING);
     closureRepository.save(MerchantClosure.create(merchantId, requestedAt));
     return merchantId;
+  }
+
+  private void saveMonthly(Long merchantId, LocalDate month, long payout, boolean paid) {
+    LocalDateTime now = LocalDateTime.now(clock);
+    MonthlySettlement settlement =
+        monthlySettlementRepository.save(MonthlySettlement.create(merchantId, month, payout, now));
+    if (paid) {
+      settlement.markPaid(now);
+    }
   }
 
   private static AdminClosureItem itemOf(List<AdminClosureItem> items, Long merchantId) {

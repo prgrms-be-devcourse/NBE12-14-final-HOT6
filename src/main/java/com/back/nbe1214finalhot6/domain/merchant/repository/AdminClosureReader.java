@@ -3,6 +3,7 @@ package com.back.nbe1214finalhot6.domain.merchant.repository;
 import com.back.nbe1214finalhot6.domain.merchant.dto.AdminClosureRow;
 import com.back.nbe1214finalhot6.domain.merchant.entity.MerchantClosure;
 import com.back.nbe1214finalhot6.domain.settlement.dto.MerchantSales;
+import com.back.nbe1214finalhot6.domain.settlement.entity.MonthlySettlementStatus;
 import java.util.Collection;
 import java.util.List;
 import org.springframework.data.domain.Page;
@@ -33,11 +34,14 @@ public interface AdminClosureReader extends Repository<MerchantClosure, Long> {
           + "group by d.merchantId")
   List<MerchantSales> sumDeductions(@Param("merchantIds") Collection<Long> merchantIds);
 
-  // 가맹점별 월 정산 지급액의 합
+  // 가맹점별 월 정산 지급액의 합. 지급 완료와 지급 대기를 따로 구한다
   @Query(
       "select new com.back.nbe1214finalhot6.domain.settlement.dto.MerchantSales("
           + "s.merchantId, sum(s.payoutAmount)) "
-          + "from MonthlySettlement s where s.merchantId in :merchantIds "
+          + "from MonthlySettlement s "
+          + "where s.merchantId in :merchantIds and s.status = :status "
           + "group by s.merchantId")
-  List<MerchantSales> sumPayouts(@Param("merchantIds") Collection<Long> merchantIds);
+  List<MerchantSales> sumPayoutsByStatus(
+      @Param("merchantIds") Collection<Long> merchantIds,
+      @Param("status") MonthlySettlementStatus status);
 }

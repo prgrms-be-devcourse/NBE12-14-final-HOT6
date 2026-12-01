@@ -28,7 +28,7 @@ public class MerchantClosureAdminController {
       summary = "해지 정산 결과 조회",
       description =
           "해지를 신청한 가맹점을 최근 신청 순으로 조회한다. 가맹점마다 상태, 신청·완료 시각, "
-              + "해지 차감액의 합과 월 정산 지급액의 합을 돌려준다. size 는 최대 50이다")
+              + "해지 차감액의 합과 월 정산 지급 완료·지급 대기 금액의 합을 나눠서 돌려준다. size 는 최대 50이다")
   @GetMapping
   public ApiResponse<PageResponse<AdminClosureItem>> getClosures(
       @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "20") int size) {

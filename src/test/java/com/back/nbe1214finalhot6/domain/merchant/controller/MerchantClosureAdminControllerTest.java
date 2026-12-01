@@ -51,7 +51,8 @@ class MerchantClosureAdminControllerTest {
             LocalDateTime.of(2026, 11, 20, 10, 0),
             LocalDateTime.of(2026, 11, 22, 0, 41),
             15_000,
-            85_000);
+            85_000,
+            0);
     given(queryService.getClosures(0, 20)).willReturn(new PageResponse<>(List.of(item), 0, 20, 1, 1));
 
     mockMvc
@@ -61,7 +62,8 @@ class MerchantClosureAdminControllerTest {
         .andExpect(jsonPath("$.data.content[0].merchantName").value("가 가맹점"))
         .andExpect(jsonPath("$.data.content[0].status").value("CLOSED"))
         .andExpect(jsonPath("$.data.content[0].deductionTotal").value(15_000))
-        .andExpect(jsonPath("$.data.content[0].payoutTotal").value(85_000))
+        .andExpect(jsonPath("$.data.content[0].paidPayoutTotal").value(85_000))
+        .andExpect(jsonPath("$.data.content[0].pendingPayoutTotal").value(0))
         .andExpect(jsonPath("$.data.totalElements").value(1));
   }
 
@@ -82,6 +84,16 @@ class MerchantClosureAdminControllerTest {
   @DisplayName("점주가 조회하면 403 이다")
   void 조회_점주_403() throws Exception {
     mockMvc.perform(get("/api/admin/merchants/closures")).andExpect(status().isForbidden());
+  }
+
+  @Test
+  @WithAnonymousUser
+  @DisplayName("토큰이 없이 조회하면 401 (COM-005)")
+  void 조회_토큰없음_401() throws Exception {
+    mockMvc
+        .perform(get("/api/admin/merchants/closures"))
+        .andExpect(status().isUnauthorized())
+        .andExpect(jsonPath("$.code").value("COM-005"));
   }
 
   @Test
