@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>DevPay 이용자 사용 설명서</title>
+<!--
+  이용자 사용 설명서 원본. PDF 는 이 파일을 Chrome 으로 인쇄해 만든다(frontend/public/guide/user-guide.pdf).
+  다시 만들 때: Chrome --headless=new --allow-file-access-from-files --no-pdf-header-footer --print-to-pdf=<출력> file://<이 파일>
+  화면이 바뀌면 img/ 의 스크린샷도 새로 찍는다(375×812 휴대폰 화면, 2배 해상도, 이용자 로그인 상태).
+-->
+<link rel="stylesheet" href="guide.css">
+</head>
+<body>
+
+<!-- 표지 -->
+<section class="cover">
+  <div>
+    <div class="brand"><i>D</i>DevPay</div>
+    <div style="margin-top:38mm">
+      <h1>이용자<br>사용 설명서</h1>
+      <p class="sub">데브머니를 충전하고, 가맹점에서 QR로 결제하고, 캐시백을 받는 방법을 정리했습니다.</p>
+    </div>
+    <ol class="toc">
+      <li>시작하기 <span>가입·로그인, 하단 메뉴, 먼저 알아 둘 말</span></li>
+      <li>홈(내 지갑) <span>잔액과 이번 달 적립 한도</span></li>
+      <li>충전과 환불</li>
+      <li>QR 결제 <span>캐시백 사용과 미리보기</span></li>
+      <li>이용내역과 영수증 <span>결제 취소 확인</span></li>
+      <li>캐시백 <span>적립 예정과 지급</span></li>
+      <li>가맹점 찾기와 마이페이지</li>
+      <li>자주 묻는 질문</li>
+    </ol>
+  </div>
+  <div class="meta">2026년 12월 1일 화면 기준 · 화면의 이름과 금액은 테스트용 예시입니다 · 설명서는 <b>마이페이지 오른쪽 위 "사용 방법"</b>에서 다시 열 수 있습니다</div>
+</section>
+
+<!-- 1. 시작하기 -->
+<section class="page">
+  <h2>1. 시작하기</h2>
+  <h3>가입과 로그인</h3>
+  <ol class="steps">
+    <li>첫 화면에서 <b>회원 → 회원가입</b>을 누르고 이메일, 비밀번호, 이름, 전화번호를 입력합니다.</li>
+    <li>결제와 탈퇴 때 쓸 <b>간편비밀번호 6자리</b>를 정합니다.</li>
+    <li>다음부터는 이메일과 비밀번호로 로그인한 뒤 간편비밀번호를 입력하면 <b>홈(내 지갑)</b>이 열립니다.</li>
+  </ol>
+  <div class="box amber"><span class="t">간편비밀번호를 여러 번 틀리면</span>잠금 안내 화면이 나옵니다. 안내에 따라 간편비밀번호를 다시 정한 뒤 로그인하세요.</div>
+
+  <h3>하단 메뉴</h3>
+  <table>
+    <tr><th style="width:22%">메뉴</th><th>하는 일</th></tr>
+    <tr><td><b>홈</b></td><td>데브머니와 캐시백 잔액, 이번 달 적립 한도를 봅니다. 충전·환불과 이용내역으로 들어갑니다.</td></tr>
+    <tr><td><b>QR 결제</b></td><td>가맹점 QR을 스캔하거나 결제 코드를 입력해 결제합니다.</td></tr>
+    <tr><td><b>가맹점</b></td><td>매장 이름으로 가맹점을 찾고, 캐시백 적립이 되는 곳인지 봅니다.</td></tr>
+    <tr><td><b>캐시백</b></td><td>이번 달 적립액과 적립·지급·사용 내역을 봅니다.</td></tr>
+    <tr><td><b>마이페이지</b></td><td>내 정보, 이용내역, 공지사항, 로그아웃과 회원 탈퇴, 이 설명서가 있습니다.</td></tr>
+  </table>
+
+  <h3>먼저 알아 둘 말</h3>
+  <table>
+    <tr><th style="width:22%">말</th><th>뜻</th></tr>
+    <tr><td><b>데브머니</b></td><td>모의계좌에서 충전해 결제에 쓰는 돈. 남은 데브머니는 언제든 모의계좌로 환불할 수 있습니다.</td></tr>
+    <tr><td><b>캐시백</b></td><td>적립 가능 가맹점에서 데브머니로 결제한 금액의 일부를 돌려받는 돈. 다음 결제 때 1원 단위로 쓸 수 있습니다.</td></tr>
+    <tr><td><b>적립 예정</b></td><td>결제로 적립이 정해졌지만 아직 지급되기 전인 캐시백. 지급되기 전에는 쓸 수 없습니다.</td></tr>
+    <tr><td><b>월 적립 한도</b></td><td>한 달에 적립받을 수 있는 캐시백의 최대 금액(적립 예정 포함). 한도가 모자라면 남은 한도만큼만 적립됩니다.</td></tr>
+    <tr><td><b>결제 가능 캐시백</b></td><td>지금 결제에 바로 쓸 수 있는 캐시백. 캐시백 잔액이 음수이면 0원입니다.</td></tr>
+  </table>
+</section>
+
+<!-- 2. 홈 -->
+<section class="page">
+  <h2>2. 홈(내 지갑)</h2>
+  <p class="lead">로그인하면 처음 보이는 화면입니다. 위는 데브머니, 아래는 캐시백입니다.</p>
+  <div class="row">
+    <figure class="ph">
+      <div class="scr"><img src="img/01-home.jpg" alt="홈 화면"></div>
+      <i class="mk" data-n="1" style="--x:262;--y:206;--bw:84;--bh:40"></i>
+      <i class="mk" data-n="2" style="--x:34;--y:390;--bw:308;--bh:57"></i>
+      <i class="mk" data-n="3" style="--x:30;--y:494;--bw:316;--bh:118"></i>
+      <i class="mk" data-n="4" style="--x:30;--y:624;--bw:316;--bh:118"></i>
+      <i class="mk right" data-n="5" style="--x:3;--y:750;--bw:369;--bh:60"></i>
+    </figure>
+    <div class="txt">
+      <ol class="steps red">
+        <li><b>이용내역</b>: 결제, 결제 취소, 충전, 환불을 시간순으로 봅니다(5장).</li>
+        <li><b>충전 · 환불</b>: 모의계좌와 데브머니 사이에서 돈을 옮깁니다(3장). 위에는 이번 달 충전액과 남은 충전 한도가 나옵니다.</li>
+        <li><b>캐시백 잔액과 적립 예정</b>: 잔액은 지금 쓸 수 있는 캐시백, 적립 예정은 곧 지급될 캐시백입니다. <b>?</b>를 누르면 설명이 나옵니다.</li>
+        <li><b>이번 달 캐시백 적립</b>: 월 적립 한도 중 얼마를 썼는지 막대로 보여 줍니다. 막대와 남은 한도의 색은 결제 화면과 같은 기준으로 바뀝니다.
+          <div style="margin-top:1.5mm"><span class="bar" style="background:#10b981"></span>70% 미만 <span class="bar" style="background:#fbbf24;margin-left:3mm"></span>70% 이상 <span class="bar" style="background:#ef4444;margin-left:3mm"></span>90% 이상</div></li>
+        <li><b>하단 메뉴</b>: 어느 화면에서든 아래에 항상 보입니다.</li>
+      </ol>
+      <div class="box green"><span class="t">충전·환불을 마치면</span>홈으로 돌아와 맨 위에 "○○원 충전이 완료되었습니다" 안내가 나옵니다.</div>
+    </div>
+  </div>
+
+  <h2 style="margin-top:6mm">3. 충전과 환불</h2>
+  <div class="row">
+    <figure class="ph" style="--ch:620">
+      <div class="scr"><img src="img/02-charge.jpg" alt="충전 화면"></div>
+      <i class="mk" data-n="1" style="--x:16;--y:152;--bw:345;--bh:118"></i>
+      <i class="mk" data-n="2" style="--x:16;--y:272;--bw:345;--bh:64"></i>
+      <i class="mk" data-n="3" style="--x:16;--y:350;--bw:345;--bh:96"></i>
+      <i class="mk" data-n="4" style="--x:16;--y:466;--bw:345;--bh:141"></i>
+    </figure>
+    <div class="txt">
+      <ol class="steps red">
+        <li><b>충전 금액</b>을 입력하거나 +10,000 같은 버튼으로 더합니다.</li>
+        <li><b>한도 안내</b>: 이번 달 남은 충전 한도, 지갑 보유 한도, 모의계좌 잔액 중 가장 작은 값까지만 입력됩니다. 그보다 큰 금액은 입력되지 않고 이유가 함께 나옵니다.</li>
+        <li><b>충전 수단</b>: 내 모의계좌에서 빠져나갑니다.</li>
+        <li>충전 후 잔액을 확인하고 <b>충전하기</b>를 누릅니다.</li>
+      </ol>
+      <div class="box"><span class="t">환불</span>홈의 <b>환불</b>을 누르고 금액을 입력하면 데브머니가 모의계좌로 돌아갑니다. 지갑에 있는 데브머니까지만 환불할 수 있습니다.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 4. QR 결제 -->
+<section class="page">
+  <h2>4. QR 결제</h2>
+  <p class="lead">가맹점이 만든 QR(결제 코드)로 결제합니다. QR은 만든 뒤 <b>3분</b> 동안만 쓸 수 있습니다.</p>
+  <div class="shots">
+    <figure class="ph" style="--ch:712">
+      <div class="scr"><img src="img/03-pay-top.jpg" alt="QR 결제 화면 위쪽"></div>
+      <i class="mk" data-n="1" style="--x:16;--y:72;--bw:343;--bh:206"></i>
+      <i class="mk" data-n="2" style="--x:16;--y:282;--bw:343;--bh:163"></i>
+      <i class="mk" data-n="3" style="--x:16;--y:450;--bw:343;--bh:118"></i>
+      <i class="mk" data-n="4" style="--x:16;--y:573;--bw:343;--bh:133"></i>
+      <figcaption>화면 위쪽</figcaption>
+    </figure>
+    <figure class="ph" style="--y0:215;--ch:530">
+      <div class="scr"><img src="img/04-pay-bottom.jpg" alt="QR 결제 화면 아래쪽"></div>
+      <i class="mk" data-n="5" style="--x:16;--y:227;--bw:343;--bh:185"></i>
+      <i class="mk" data-n="6" style="--x:16;--y:416;--bw:343;--bh:252"></i>
+      <i class="mk" data-n="7" style="--x:16;--y:672;--bw:343;--bh:57"></i>
+      <figcaption>아래로 내린 화면</figcaption>
+    </figure>
+  </div>
+  <ol class="steps red">
+    <li>가맹점의 QR을 사각형 안에 맞추거나, 가맹점이 알려 준 <b>결제 코드</b>를 입력하고 <b>확인</b>을 누릅니다.</li>
+    <li><b>가맹점 이름, 결제금액, QR 유효시간</b>을 확인합니다. <span class="tag">적립 가능 가맹점</span>이면 캐시백이 적립되고, <span class="tag warn">적립 제외 가맹점</span>이면 적립되지 않습니다(캐시백 사용은 됩니다).</li>
+    <li><b>내 지갑</b>: 쓸 수 있는 데브머니와 캐시백이 나옵니다.</li>
+    <li><b>캐시백 사용</b>: 쓸 금액을 입력하거나 <b>전액</b>을 누릅니다. 비워 두면 데브머니로만 냅니다. 나머지는 데브머니로 결제됩니다.</li>
+    <li><b>결제 미리보기</b>: 데브머니·캐시백이 얼마씩 쓰이고 캐시백이 얼마 적립될지 보여 줍니다.</li>
+    <li><b>캐시백 미리보기</b>: 적립 여부, 적용 요율, 이번 결제 뒤 남는 월 적립 한도를 보여 줍니다. 적립되지 않는 결제는 이유가 나옵니다.</li>
+    <li><b>결제하기</b>를 누르고 간편비밀번호를 입력하면 결제가 끝나고 영수증이 열립니다.</li>
+  </ol>
+  <div class="box amber"><span class="t">알아 둘 점</span>
+    · 캐시백은 <b>데브머니로 낸 금액</b>에만 적립됩니다. 캐시백으로만 결제하면 적립되지 않습니다.<br>
+    · 미리보기는 예상값입니다. 적립액은 결제를 접수한 시각의 요율로 확정되고, 소수점 이하는 버립니다.<br>
+    · QR 유효시간이 지나면 결제할 수 없습니다. 가맹점에 새 QR을 요청하세요.</div>
+</section>
+
+<!-- 5. 이용내역 -->
+<section class="page">
+  <h2>5. 이용내역과 영수증</h2>
+  <p class="lead">홈의 <b>이용내역</b> 또는 마이페이지의 <b>이용내역</b>에서 봅니다. 결제 내역도 여기서 함께 봅니다.</p>
+  <div class="shots three">
+    <figure class="ph" style="--ch:500">
+      <div class="scr"><img src="img/05-history.jpg" alt="이용내역"></div>
+      <i class="mk" data-n="1" style="--x:2;--y:62;--bw:371;--bh:46"></i>
+      <i class="mk" data-n="2" style="--x:16;--y:113;--bw:196;--bh:42"></i>
+      <i class="mk" data-n="3" style="--x:16;--y:163;--bw:343;--bh:84"></i>
+      <figcaption>이용내역</figcaption>
+    </figure>
+    <figure class="ph" style="--ch:500">
+      <div class="scr"><img src="img/06-history-cancel.jpg" alt="결제 취소 항목"></div>
+      <i class="mk" data-n="4" style="--x:16;--y:126;--bw:343;--bh:84"></i>
+      <i class="mk" data-n="5" style="--x:16;--y:213;--bw:343;--bh:84"></i>
+      <figcaption>취소한 결제</figcaption>
+    </figure>
+    <figure class="ph" style="--y0:160;--ch:490">
+      <div class="scr"><img src="img/07-receipt.jpg" alt="영수증"></div>
+      <i class="mk" data-n="6" style="--x:36;--y:236;--bw:303;--bh:108"></i>
+      <i class="mk" data-n="7" style="--x:36;--y:433;--bw:303;--bh:130"></i>
+      <figcaption>항목을 누르면 영수증</figcaption>
+    </figure>
+  </div>
+  <ol class="steps red">
+    <li><b>전체 내역</b>은 결제와 충전·환불을 모두, <b>데브머니 내역</b>은 충전과 환불만 보여 줍니다.</li>
+    <li>전체 내역에서 <b>결제</b> 또는 <b>결제 취소</b>만 골라 볼 수 있습니다.</li>
+    <li><b>결제 항목</b>: 가맹점, 결제 시각, 금액이 나옵니다. 20건씩 나뉘어 아래 <b>이전 · 다음</b>으로 넘깁니다.</li>
+    <li><b>결제 취소 항목</b>: 가맹점이 결제를 취소하면 <b>취소한 시각</b>에 <span class="tag bad">결제 취소</span> 항목이 새로 생기고, 돌려받은 금액이 <span style="color:#2563eb;font-weight:700">+파란색</span>으로 나옵니다. "11.24 결제분"은 원래 결제한 날입니다.</li>
+    <li><b>원래 결제</b>는 결제한 시각 자리에 그대로 남고, 금액에 줄이 그어지며 취소한 날이 함께 나옵니다.</li>
+    <li><b>영수증</b>: 결제번호(PAY-0024 같은 번호), 금액, 결제 상태가 나옵니다. 가맹점에 문의할 때 결제번호를 알려 주세요.</li>
+    <li>데브머니·캐시백 사용액, 적립 캐시백, <b>결제 시각과 취소 시각</b>을 확인합니다. 지급된 캐시백이 결제 취소로 회수되면 "회수"로 표시됩니다.</li>
+  </ol>
+  <div class="box green"><span class="t">결제를 취소하고 싶을 때</span>결제 취소는 가맹점이 합니다. 가맹점에 영수증의 결제번호를 알려 주세요. 취소되면 쓴 데브머니와 캐시백이 지갑으로 돌아옵니다.</div>
+</section>
+
+<!-- 6. 캐시백 -->
+<section class="page">
+  <h2>6. 캐시백</h2>
+  <div class="row">
+    <figure class="ph" style="--ch:560">
+      <div class="scr"><img src="img/08-cashback.jpg" alt="캐시백 화면"></div>
+      <i class="mk" data-n="1" style="--x:16;--y:72;--bw:343;--bh:181"></i>
+      <i class="mk" data-n="2" style="--x:16;--y:257;--bw:343;--bh:80"></i>
+      <i class="mk" data-n="3" style="--x:16;--y:344;--bw:304;--bh:42"></i>
+      <i class="mk" data-n="4" style="--x:16;--y:394;--bw:343;--bh:85"></i>
+    </figure>
+    <div class="txt">
+      <ol class="steps red">
+        <li><b>이번 달 캐시백</b>과 <b>월 적립 한도 잔여</b>: 막대 색은 홈·결제 화면과 같습니다(70% 이상 노랑, 90% 이상 빨강).</li>
+        <li>이번 달 <b>적립 예정</b>, <b>지급 완료</b> 금액과 <b>제외</b>된 건수입니다.</li>
+        <li><b>예정 · 지급완료 · 사용 · 제외</b>로 골라 봅니다.</li>
+        <li>각 항목에는 결제한 시각과 지급일(또는 제외 이유)이 나옵니다. 누르면 그 결제의 영수증이 열립니다.</li>
+      </ol>
+      <h3>언제 지급되나요</h3>
+      <p>적립 예정 캐시백은 <b>결제한 다음 날 0시부터 3일 뒤</b>에 자동으로 지급됩니다. 예를 들어 11월 24일에 결제하면 11월 28일에 지급됩니다.</p>
+      <h3>적립되지 않는 경우</h3>
+      <table>
+        <tr><th style="width:36%">표시</th><th>이유</th></tr>
+        <tr><td>적립 대상 가맹점 아님</td><td>적립 제외 가맹점에서 결제했습니다.</td></tr>
+        <tr><td>데브머니 사용분 없음</td><td>캐시백으로만 결제했습니다.</td></tr>
+        <tr><td>월 적립 한도 초과</td><td>이번 달 적립 한도를 다 썼습니다.</td></tr>
+        <tr><td>본인 가맹점 결제</td><td>내가 운영하는 가맹점에서 결제했습니다.</td></tr>
+        <tr><td>적립액 1원 미만</td><td>결제 금액이 작아 적립액이 1원이 되지 않습니다.</td></tr>
+        <tr><td>이번 달 예산 소진</td><td>서비스의 이번 달 캐시백 예산이 떨어졌거나 적립이 잠시 중단됐습니다. 공지사항을 확인하세요.</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- 7. 가맹점 찾기와 마이페이지 -->
+<section class="page">
+  <h2>7. 가맹점 찾기와 마이페이지</h2>
+  <div class="shots">
+    <figure class="ph" style="--ch:380">
+      <div class="scr"><img src="img/09-stores.jpg" alt="가맹점 찾기"></div>
+      <i class="mk" data-n="1" style="--x:16;--y:72;--bw:343;--bh:52"></i>
+      <i class="mk" data-n="2" style="--x:16;--y:165;--bw:343;--bh:190"></i>
+      <figcaption>가맹점 찾기</figcaption>
+    </figure>
+    <figure class="ph" style="--ch:490">
+      <div class="scr"><img src="img/10-my.jpg" alt="마이페이지"></div>
+      <i class="mk right" data-n="3" style="--x:244;--y:12;--bw:88;--bh:36"></i>
+      <i class="mk" data-n="4" style="--x:249;--y:92;--bw:93;--bh:46"></i>
+      <i class="mk" data-n="5" style="--x:16;--y:245;--bw:343;--bh:164"></i>
+      <i class="mk" data-n="6" style="--x:16;--y:417;--bw:343;--bh:57"></i>
+      <figcaption>마이페이지</figcaption>
+    </figure>
+  </div>
+  <ol class="steps red">
+    <li>매장 이름의 일부를 입력하고 <b>검색</b>을 누릅니다. 영업 중인 가맹점만 나옵니다.</li>
+    <li><span class="tag">적립 가능</span>이면 캐시백이 적립됩니다. 항목을 누르면 지도로 위치를 펼쳐 봅니다. 결과가 많으면 아래 <b>더 보기</b>로 이어서 봅니다.</li>
+    <li><b>사용 방법</b>: 이 설명서를 새 탭으로 엽니다.</li>
+    <li><b>내정보 수정</b>: 이름과 비밀번호를 바꿉니다. 이메일은 바꿀 수 없습니다.</li>
+    <li><b>이용내역</b>(결제·결제 취소·충전·환불), <b>캐시백 내역</b>, <b>공지사항</b>으로 갑니다. 공지사항은 10건씩 나뉘어 이전·다음으로 넘깁니다.</li>
+    <li><b>로그아웃</b>과 <b>회원 탈퇴</b>.</li>
+  </ol>
+  <div class="box amber"><span class="t">회원 탈퇴 전에 확인하세요</span>
+    · 지갑에 남은 데브머니는 모의계좌로 돌려받습니다.<br>
+    · <b>적립 예정 캐시백은 사라지고</b>, 캐시백 잔액도 더 이상 쓸 수 없습니다.<br>
+    · 탈퇴 화면에서 위 금액을 보여 주고, 간편비밀번호를 입력해야 탈퇴됩니다.</div>
+</section>
+
+<!-- 8. 자주 묻는 질문 -->
+<section class="page">
+  <h2>8. 자주 묻는 질문</h2>
+  <table>
+    <tr><th style="width:36%">질문</th><th>답</th></tr>
+    <tr><td><b>결제 버튼이 눌리지 않아요</b></td><td>데브머니가 모자라거나, 캐시백 사용 금액이 쓸 수 있는 캐시백보다 크거나, QR 유효시간이 지났을 때입니다. 화면의 빨간 안내를 확인하세요.</td></tr>
+    <tr><td><b>캐시백이 있는데 쓸 수 없어요</b></td><td>적립 예정 캐시백은 지급된 뒤에 쓸 수 있습니다. 캐시백 잔액이 음수이면(지급된 캐시백이 결제 취소로 회수된 경우) 다음 적립분으로 먼저 채워지고 그동안은 쓸 수 없습니다.</td></tr>
+    <tr><td><b>예상보다 캐시백이 적게 적립됐어요</b></td><td>월 적립 한도가 모자라면 남은 한도만큼만 적립됩니다. 영수증과 결제 미리보기에 "이번 달 적립 한도까지만" 안내가 나옵니다.</td></tr>
+    <tr><td><b>결제했는데 결과 화면이 안 나와요</b></td><td>"결제 내역을 확인해 주세요" 화면에서 <b>다시 조회</b>를 누르거나 <b>이용내역</b>에서 결제됐는지 확인하세요. 같은 결제가 두 번 되지는 않습니다.</td></tr>
+    <tr><td><b>결제를 취소하고 싶어요</b></td><td>가맹점에 영수증의 결제번호를 알려 주세요. 취소는 가맹점이 합니다.</td></tr>
+    <tr><td><b>충전 금액이 입력되지 않아요</b></td><td>이번 달 남은 충전 한도, 지갑 보유 한도, 모의계좌 잔액 중 가장 작은 값까지만 입력됩니다. 입력란 아래에 이유가 나옵니다.</td></tr>
+    <tr><td><b>막대가 노랗게(빨갛게) 바뀌었어요</b></td><td>이번 달 적립 한도를 70%(90%) 넘게 썼다는 뜻입니다. 한도가 다 차면 그달에는 더 적립되지 않습니다.</td></tr>
+  </table>
+</section>
+
+</body>
+</html>

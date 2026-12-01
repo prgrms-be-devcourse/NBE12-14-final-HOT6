@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import GuideLink from "@/components/GuideLink";
 import LogoutLink from "@/components/LogoutLink";
 import Header from "@/components/Header";
 import { getCashbackSummary } from "@/lib/cashbackApi";
@@ -22,7 +23,7 @@ export default function MyPage() {
   const summary = useLoad(getCashbackSummary, []);
   return (
     <>
-      <Header title="마이페이지" />
+      <Header title="마이페이지" right={<GuideLink href="/guide/user-guide.pdf" />} />
       <div className="space-y-3 px-5 pb-4">
         {me.error && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-[13px] font-medium text-red-600">{me.error}</p>}
         <section className="card flex items-center justify-between">
