@@ -70,6 +70,10 @@ public class SecurityConfig {
                         "/api/auth/logout",
                         "/api/users/signup",
                         "/api/owners/signup",
+                        // 가입 이메일 인증. 아직 계정이 없어 토큰 없이 부른다
+                        "/api/users/signup/code",
+                        "/api/owners/signup/code",
+                        "/api/signup/code/verify",
                         // 간편비밀번호 재설정. 잠긴 계정은 로그아웃돼 있어 토큰 없이 부른다. 본인 확인은 비밀번호와 인증번호로 한다
                         "/api/users/pin/unlock/code",
                         "/api/owners/pin/unlock/code",
