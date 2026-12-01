@@ -91,6 +91,13 @@ naver:
 
 # 서버가 시작할 때 최초 운영자 계정을 한 번 만든다. 값은 환경 변수(.env)로만 받고 기본값은 비워 둔다.
 # 다섯 값이 모두 있을 때만 만들고, 같은 이메일·전화번호가 이미 있으면 건드리지 않는다.
+# 로컬 확인용 데모 데이터. 켜면 빈 DB 에서 서버가 시작할 때 한 번 만든다. prod 프로필에서는 동작하지 않는다.
+demo:
+  init:
+    enabled: ${DEMO_DATA_ENABLED:false}
+    password: ${DEMO_PASSWORD:}
+    pin: ${DEMO_PIN:}
+
 auth:
   init:
     admin-email: ${ADMIN_EMAIL:}
