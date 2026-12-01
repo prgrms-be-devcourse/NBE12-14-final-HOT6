@@ -33,6 +33,11 @@ export const LOGIN_API: Record<Audience, string> = { user: "/auth/login", mercha
 export type PinResetAudience = Exclude<Audience, "admin">;
 export const PIN_RESET_API: Record<PinResetAudience, string> = { user: "/users/pin/unlock", merchant: "/owners/pin/unlock" };
 
+// 가입 전에 이메일을 확인하는 API. 인증번호 요청은 가입 종류마다 다르고 확인은 하나다
+export type SignupAudience = Exclude<Audience, "admin">;
+export const SIGNUP_CODE_API: Record<SignupAudience, string> = { user: "/users/signup/code", merchant: "/owners/signup/code" };
+export const SIGNUP_VERIFY_API = "/signup/code/verify";
+
 export const canEnter = (role: Role, audience: Audience) => ALLOWED[audience].includes(role);
 
 // 로그인 직후 처음 보여 줄 화면

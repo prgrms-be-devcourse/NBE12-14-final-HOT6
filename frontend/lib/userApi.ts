@@ -1,8 +1,8 @@
 import { api, ApiError } from "@/lib/api";
-import { PIN_RESET_API, type PinResetAudience } from "@/lib/auth";
+import { PIN_RESET_API, SIGNUP_CODE_API, SIGNUP_VERIFY_API, type PinResetAudience, type SignupAudience } from "@/lib/auth";
 
 // 회원가입·내 정보·PIN·탈퇴. 모두 로그인한 회원(토큰) 기준이다 (가입·로그인 제외)
-export type SignupRequest = { name: string; email: string; password: string; phone: string; pin: string };
+export type SignupRequest = { name: string; email: string; password: string; phone: string; pin: string; emailToken: string };
 export type SignupResponse = { id: number; name: string; email: string; role: "USER" | "OWNER" | "ADMIN" };
 export type MyInfo = { name: string; email: string; role: "USER" | "OWNER" | "ADMIN"; pinLocked: boolean; needsRelogin: boolean };
 
@@ -12,6 +12,12 @@ export type WithdrawalResult = { refundedAmount: number; canceledEarningCount: n
 
 export const signup = (body: SignupRequest) => api<SignupResponse>("/users/signup", { method: "POST", body });
 export const signupOwner = (body: SignupRequest) => api<SignupResponse>("/owners/signup", { method: "POST", body });
+// 가입 이메일 인증(로그인 없이 호출). 요청: 이미 쓰는 이메일 409(AUTH-001), 1분 안 재요청 409(AUTH-012), 발송 실패 503(AUTH-013).
+// 확인: 틀리거나 만료면 400(AUTH-011). 받은 emailToken 을 가입 요청에 넣는다(없거나 만료면 400 AUTH-014)
+export const sendSignupCode = (audience: SignupAudience, email: string) =>
+  api<null>(SIGNUP_CODE_API[audience], { method: "POST", body: { email } });
+export const verifySignupCode = (email: string, code: string) =>
+  api<{ emailToken: string }>(SIGNUP_VERIFY_API, { method: "POST", body: { email, code } });
 export const getMyInfo = () => api<MyInfo>("/users/me");
 
 // 맞으면 200. 틀리면 400(AUTH-005, 메시지에 남은 횟수), 5번째로 틀리면 409(AUTH-006, 10분 뒤 자동 해제)

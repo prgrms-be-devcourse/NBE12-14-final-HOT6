@@ -1,4 +1,4 @@
-import { audienceOfPath, clearSession, getSession, isExpired, LOCKED_PATH, LOGIN_API, LOGIN_PATH, logout, PIN_RESET_API, type Session } from "@/lib/auth";
+import { audienceOfPath, clearSession, getSession, isExpired, LOCKED_PATH, LOGIN_API, LOGIN_PATH, logout, PIN_RESET_API, SIGNUP_CODE_API, SIGNUP_VERIFY_API, type Session } from "@/lib/auth";
 import { refreshSession } from "@/lib/refresh";
 
 // 백엔드 공통 응답: { success, code, message, data }
@@ -23,6 +23,8 @@ const PUBLIC_API = [
   ...Object.values(LOGIN_API),
   "/users/signup",
   "/owners/signup",
+  ...Object.values(SIGNUP_CODE_API),
+  SIGNUP_VERIFY_API,
   ...Object.values(PIN_RESET_API).flatMap((path) => [path, `${path}/code`]),
 ];
 const OFFLINE = "백엔드에 연결할 수 없습니다. 서버가 켜져 있는지 확인해 주세요.";

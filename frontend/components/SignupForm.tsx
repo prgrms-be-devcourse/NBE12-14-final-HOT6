@@ -5,8 +5,11 @@ import {useRouter} from "next/navigation";
 import {useLayoutEffect, useState, useSyncExternalStore, type FormEvent} from "react";
 import Header from "@/components/Header";
 import Field from "@/components/Field";
+import SignupEmailField from "@/components/SignupEmailField";
+import type { SignupAudience } from "@/lib/auth";
 import {
   cleanName,
+  getRejectedEmailToken,
   getSignupFlow,
   isMixedName,
   loadSignupDraft,
@@ -29,26 +32,31 @@ const NAME_HELP = (
 );
 
 type Props = {
+  audience: SignupAudience;
   title: string;
   pinHref: string; // 2단계(간편비밀번호 설정) 화면
   loginHref: string;
   retentionNote?: string; // 개인정보 보관 안내 뒤에 덧붙이는 문장. 점주 가입은 가맹점 정보 보관을 더한다
 };
 
-// 회원가입 1단계. 이용자와 점주가 같은 입력 규칙을 쓰고, 이어지는 화면과 보관 안내만 다르다
+// 회원가입 1단계. 이용자와 점주가 같은 입력 규칙을 쓰고, 인증번호 API, 이어지는 화면, 보관 안내만 다르다
 export default function SignupForm(props: Props) {
   // 가입 흐름을 벗어나면 번호가 바뀌어, 다시 들어올 때 빈 화면으로 새로 만든다
   const flow = useSyncExternalStore(subscribeSignupFlow, getSignupFlow, () => 0);
   return <SignupFields key={flow} {...props} />;
 }
 
-function SignupFields({ title, pinHref, loginHref, retentionNote }: Props) {
+function SignupFields({ audience, title, pinHref, loginHref, retentionNote }: Props) {
   const router = useRouter();
   // 2단계에서 돌아오면 비밀번호를 뺀 입력값을 채워 둔다
   const [init] = useState(() => loadSignupDraft());
   const [name, setName] = useState(init?.name ?? "");
   const [email, setEmail] = useState(init?.email ?? "");
   const [phone, setPhone] = useState(init?.phone ?? "");
+  // 인증을 마친 이메일과 토큰. 이메일을 고치거나 서버가 토큰을 거절하면 다시 인증해야 한다
+  const [verified, setVerified] = useState(init?.emailToken ? {email: init.email.toLowerCase(), token: init.emailToken} : null);
+  const rejected = useSyncExternalStore(subscribeSignupFlow, getRejectedEmailToken, () => "");
+  const emailVerified = verified?.email === email.trim().toLowerCase() && verified.token !== rejected;
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [agree, setAgree] = useState(!!init);
@@ -65,7 +73,7 @@ function SignupFields({ title, pinHref, loginHref, retentionNote }: Props) {
 
   const errors = {
     name: !name.trim() ? "이름을 입력해 주세요" : NAME_RULE.test(name.trim()) ? "" : "이름은 한글 또는 영문 중 하나로만 입력해 주세요",
-    email: /^\S+@\S+\.\S+$/.test(email.trim()) ? "" : "이메일 형식을 확인해 주세요",
+    email: !/^\S+@\S+\.\S+$/.test(email.trim()) ? "이메일 형식을 확인해 주세요" : emailVerified ? "" : "이메일 인증을 해 주세요",
     phone: PHONE_RULE.test(phone) ? "" : "하이픈 없이 숫자만 입력해 주세요 (예: 01012345678)",
     password: PASSWORD_RULE.test(password) ? "" : "8~15자, 영문·숫자·특수문자(!@#%^&*)를 모두 포함해 주세요",
     confirm: confirm === password ? "" : "비밀번호가 일치하지 않아요",
@@ -84,8 +92,8 @@ function SignupFields({ title, pinHref, loginHref, retentionNote }: Props) {
   const next = (e: FormEvent) => {
     e.preventDefault();
     setTried(true);
-    if (Object.values(errors).some(Boolean)) return;
-    saveSignupDraft({name: name.trim(), email: email.trim(), phone, password});
+    if (Object.values(errors).some(Boolean) || !verified) return;
+    saveSignupDraft({name: name.trim(), email: email.trim(), phone, password, emailToken: verified.token});
     router.push(pinHref);
   };
 
@@ -95,8 +103,8 @@ function SignupFields({ title, pinHref, loginHref, retentionNote }: Props) {
         <form className="space-y-3 px-5" onSubmit={next} noValidate>
           <Field label="이름" value={name} onChange={changeName} autoComplete="name" maxLength={100}
                  hint="한글 또는 영문 (띄어쓰기는 영문 이름만)" error={nameError} help={NAME_HELP}/>
-          <Field label="이메일" type="email" value={email} onChange={setEmail} autoComplete="email"
-                 inputMode="email" error={show("email")}/>
+          <SignupEmailField audience={audience} email={email} onChange={setEmail} verified={emailVerified}
+                            onVerified={(address, token) => setVerified({email: address, token})} error={show("email")}/>
           <Field label="전화번호" value={phone}
                  onChange={(v) => setPhone(v.replace(/\D/g, "").slice(0, 11))} inputMode="numeric"
                  autoComplete="tel" placeholder="01012345678" hint="하이픈 없이 숫자만 입력"
