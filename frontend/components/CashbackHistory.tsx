@@ -107,7 +107,8 @@ export default function CashbackHistory() {
         )}
         {load.data && rows.length === 0 && <p className="note py-6 text-center">내역이 없어요</p>}
 
-        <ul className="space-y-2.5">
+        {/* 내역은 상자 안에서 스크롤한다. 필터나 쪽을 바꾸면 key 가 달라져 맨 위부터 보인다 */}
+        <ul key={`${filter}-${current}`} className="scrollbar-show max-h-[55vh] space-y-2.5 overflow-y-auto p-0.5 pr-2">
           {rows.slice(current * PAGE_SIZE, (current + 1) * PAGE_SIZE).map((item) => <CashbackCard key={item.key} item={item} onOpen={setSel} />)}
         </ul>
         <Pager page={current} totalPages={totalPages} onChange={setPage} />
