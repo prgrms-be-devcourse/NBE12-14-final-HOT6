@@ -92,6 +92,12 @@ body {
 input, textarea { caret-color: var(--color-brand-600); }
 :focus-visible { outline: 2px solid var(--color-brand-600); outline-offset: 2px; }
 * { scrollbar-width: thin; scrollbar-color: var(--color-slate-300) transparent; }
+/* 목록 상자의 스크롤바. macOS 는 위 표준 속성만 쓰면 스크롤할 때만 보여 주므로, 지원하는 브라우저에서는 직접 그려 늘 보이게 한다 */
+@supports selector(::-webkit-scrollbar) {
+  .scrollbar-show { scrollbar-width: auto; scrollbar-color: auto; }
+  .scrollbar-show::-webkit-scrollbar { width: 6px; }
+  .scrollbar-show::-webkit-scrollbar-thumb { background: var(--color-slate-300); border-radius: 9999px; }
+}
 
 @layer components {
   .web-zoom { zoom: var(--web-zoom); }
