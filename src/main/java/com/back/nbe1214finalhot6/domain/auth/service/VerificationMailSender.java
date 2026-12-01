@@ -2,6 +2,7 @@ package com.back.nbe1214finalhot6.domain.auth.service;
 
 import com.back.nbe1214finalhot6.common.exception.BusinessException;
 import com.back.nbe1214finalhot6.domain.auth.entity.PinResetCode;
+import com.back.nbe1214finalhot6.domain.auth.entity.SignupEmailCode;
 import com.back.nbe1214finalhot6.domain.auth.exception.AuthErrorCode;
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
@@ -9,6 +10,8 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.io.UnsupportedEncodingException;
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.ClassPathResource;
@@ -26,18 +29,37 @@ import org.springframework.stereotype.Component;
  */
 @Slf4j
 @Component
-class PinResetMailSender {
+class VerificationMailSender {
+
+  /** 인증번호를 보내는 이유. 제목, 안내 문장, 안내하는 유효 시간이 다르다. */
+  @RequiredArgsConstructor
+  enum Purpose {
+    PIN_RESET(
+        "[DevPay] 간편비밀번호 재설정 인증번호",
+        "간편비밀번호를 다시 정하려면 아래 인증번호를 입력해 주세요.",
+        "간편비밀번호를 다시 정하기 위한 인증번호입니다.",
+        PinResetCode.VALIDITY),
+    SIGNUP(
+        "[DevPay] 회원가입 인증번호",
+        "회원가입을 계속하려면 아래 인증번호를 입력해 주세요.",
+        "회원가입을 위한 인증번호입니다.",
+        SignupEmailCode.VALIDITY);
+
+    private final String subject;
+    private final String guide; // HTML 메일의 안내 문장
+    private final String intro; // 글자 버전의 첫 문장
+    private final Duration validity;
+  }
 
   private static final String SENDER_NAME = "DevPay"; // 받은편지함에 보이는 보낸 사람 이름
-  private static final String SUBJECT = "[DevPay] 간편비밀번호 재설정 인증번호";
 
-  // HTML 메일 양식. 값이 들어갈 자리는 {{code}}, {{minutes}} 다
-  private static final String HTML_TEMPLATE_PATH = "mail/pin-reset-code.html";
+  // HTML 메일 양식. 값이 들어갈 자리는 {{guide}}, {{code}}, {{minutes}} 다
+  private static final String HTML_TEMPLATE_PATH = "mail/verification-code.html";
 
   // 글자 버전. HTML 양식의 문구를 바꾸면 여기도 맞춘다
   private static final String PLAIN_TEXT =
       """
-      간편비밀번호를 다시 정하기 위한 인증번호입니다.
+      %s
 
       인증번호: %s
 
@@ -51,7 +73,7 @@ class PinResetMailSender {
   private final String htmlTemplate;
 
   // 설정이 없으면 빈 문자열이 들어온다(`:` 뒤가 기본값)
-  PinResetMailSender(
+  VerificationMailSender(
       JavaMailSender mailSender,
       @Value("${spring.mail.username:}") String username,
       @Value("${spring.mail.password:}") String password) {
@@ -71,19 +93,23 @@ class PinResetMailSender {
   }
 
   /** 받는 사람에게 인증번호를 보낸다. 실패하면 AUTH-013. */
-  void send(String to, String code) {
-    // 안내하는 유효 시간은 PinResetCode.VALIDITY 값을 그대로 써서 어긋나지 않게 한다
-    String minutes = String.valueOf(PinResetCode.VALIDITY.toMinutes());
-    String text = PLAIN_TEXT.formatted(code, minutes);
-    // 넣는 값은 서버가 만든 숫자뿐이라 HTML 로 바꿔 쓰는 처리(escape)가 필요 없다
-    String html = htmlTemplate.replace("{{code}}", code).replace("{{minutes}}", minutes);
+  void send(String to, String code, Purpose purpose) {
+    // 안내하는 유효 시간은 저장 규칙의 값을 그대로 써서 어긋나지 않게 한다
+    String minutes = String.valueOf(purpose.validity.toMinutes());
+    String text = PLAIN_TEXT.formatted(purpose.intro, code, minutes);
+    // 넣는 값은 서버가 정한 문장과 숫자뿐이라 HTML 로 바꿔 쓰는 처리(escape)가 필요 없다
+    String html =
+        htmlTemplate
+            .replace("{{guide}}", purpose.guide)
+            .replace("{{code}}", code)
+            .replace("{{minutes}}", minutes);
     try {
       MimeMessage message = mailSender.createMimeMessage();
       // true: 본문을 여러 개 담는 메일(multipart). 한글이 깨지지 않게 UTF-8 로 쓴다
       MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
       helper.setFrom(username, SENDER_NAME); // 주소는 로그인한 계정이어야 한다
       helper.setTo(to);
-      helper.setSubject(SUBJECT);
+      helper.setSubject(purpose.subject);
       helper.setText(text, html); // 첫째가 글자 버전, 둘째가 HTML 버전
       mailSender.send(message); // 제한 시간(5초)을 넘기면 MailException 이 난다
     } catch (MailException | MessagingException | UnsupportedEncodingException e) {

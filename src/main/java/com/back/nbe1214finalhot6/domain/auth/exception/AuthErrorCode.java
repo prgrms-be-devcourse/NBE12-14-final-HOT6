@@ -34,7 +34,7 @@ public enum AuthErrorCode implements ErrorCode {
   // 점주 탈퇴. 영업 중이면 해지 신청부터 하라는 안내를 메시지에 직접 넣는다
   OWNER_MERCHANT_NOT_CLOSED("AUTH-010", HttpStatus.CONFLICT, "해지 정산이 끝난 뒤 탈퇴할 수 있습니다"),
 
-  // 간편비밀번호 재설정 인증번호. 틀림·만료·사용·폐기는 구분하지 않고 같은 응답을 준다
+  // 이메일 인증번호(간편비밀번호 재설정과 가입이 함께 쓴다). 틀림·만료·사용·폐기는 구분하지 않고 같은 응답을 준다
   INVALID_PIN_RESET_CODE(
       "AUTH-011", HttpStatus.BAD_REQUEST, "인증번호가 올바르지 않거나 만료됐습니다. 다시 확인해 주세요"),
   // 마지막으로 보낸 지 1분이 지나지 않은 요청
