@@ -4,11 +4,11 @@ type Props = {
   remaining: number; // 이번 달 남은 예산
   contingency: number; // 대비금
   emergencyRatio: number; // 긴급 중단선 = 대비금 × 비율(서버 설정)
-  dailyDemand?: number; // 있으면 긴급 중단선까지 남은 날도 어림한다
+  daysToStop?: number | null; // 소진 예측(중앙)으로 긴급 중단선까지 남은 날 수. null 이면 월말까지 도달하지 않는다. 안 주면 보이지 않는다
 };
 
 // 남은 예산이 대비금 구간에 들어갔을 때, 자동으로 중단하는 긴급 중단선까지 얼마 남았는지 보여 준다
-export default function EmergencyMargin({ remaining, contingency, emergencyRatio, dailyDemand = 0 }: Props) {
+export default function EmergencyMargin({ remaining, contingency, emergencyRatio, daysToStop }: Props) {
   if (contingency <= 0 || remaining > contingency) return null;
   const stop = contingency * emergencyRatio;
   const left = Math.max(0, remaining - stop);
@@ -32,7 +32,7 @@ export default function EmergencyMargin({ remaining, contingency, emergencyRatio
         <span>긴급 중단선 {won(Math.round(stop))}</span>
         <span>대비금 {won(contingency)}</span>
       </div>
-      {left > 0 && dailyDemand > 0 && <p className="text-xs tabular-nums">하루 예상 수요로 약 {Math.ceil(left / dailyDemand)}일</p>}
+      {left > 0 && daysToStop !== undefined && <p className="text-xs tabular-nums">{daysToStop == null ? "예측으로는 월말까지 긴급 중단선에 도달하지 않아요" : `예측으로 약 ${daysToStop}일 뒤 긴급 중단선에 도달해요`}</p>}
     </div>
   );
 }

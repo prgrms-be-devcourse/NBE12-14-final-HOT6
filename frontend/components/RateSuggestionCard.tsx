@@ -13,7 +13,7 @@ export default function RateSuggestionCard({ onPick }: { onPick: (rate: string) 
   if (!data) return null;
 
   const basis = [
-    `하루 예상 수요: 최근 7일 평균 ${won(Math.round(data.dailyDemand))}`,
+    `하루 예상 수요: 최근 7일 평균(현재 요율 환산) ${won(Math.round(data.dailyDemand))}`,
     "수요는 그대로, 지급액은 요율에 비례한다고 가정",
     "아래 시뮬레이션과 같은 기준",
   ];

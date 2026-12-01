@@ -21,7 +21,7 @@ export function BasisGrid({ basis: b }: { basis: BasisValues }) {
       ]} />
       <Group title="소진 예측" rows={[
         ["대비금 도달일", date(b.noticeLineDate), true],
-        ["최근 7일 하루 평균", b.dailyDemand == null ? "-" : won(Math.round(b.dailyDemand))],
+        ["하루 예상 수요(최근 7일)", b.dailyDemand == null ? "-" : won(Math.round(b.dailyDemand))],
         ["소진일 · 수요가 빠를 때", date(b.fastExhaustionDate)],
         ["소진일 · 중간", date(b.midExhaustionDate)],
         ["소진일 · 느릴 때", date(b.slowExhaustionDate)],
