@@ -4,6 +4,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -14,7 +17,23 @@ class ForecastCalculatorTest {
   private static final LocalDate END = LocalDate.of(2026, 11, 30);
 
   private ForecastCalculator.Result calc(long remaining, long contingency, String daily) {
-    return ForecastCalculator.calculate(remaining, contingency, new BigDecimal(daily), AS_OF, END);
+    return ForecastCalculator.calculate(
+        remaining, contingency, Collections.nCopies(12, new BigDecimal(daily)), AS_OF);
+  }
+
+  // 목적: 날마다 지급액이 다르면 누적한 금액으로 도달일과 남은 예산을 구하는지 확인한다.
+  @Test
+  @DisplayName("날짜별 지급액이 다르면 누적해 계산한다")
+  void varyingDemand() {
+    List<BigDecimal> demands = new ArrayList<>(Collections.nCopies(5, new BigDecimal("100000")));
+    demands.addAll(Collections.nCopies(7, new BigDecimal("50000")));
+
+    ForecastCalculator.Result result = ForecastCalculator.calculate(700_000L, 100_000L, demands, AS_OF);
+
+    assertThat(result.noticeLineDate()).isEqualTo(LocalDate.of(2026, 11, 25)); // 500,000 + 2일
+    assertThat(result.exhaustionDate()).isEqualTo(LocalDate.of(2026, 11, 27)); // 500,000 + 4일
+    assertThat(result.remainingByDay().get(4)).isEqualTo(200_000L);
+    assertThat(result.remainingByDay().get(5)).isEqualTo(150_000L);
   }
 
   // 목적: 소진일(올림 일수)·공지선 도달일·일별 남은 예산이 맞고, 소진된 뒤에는 0 으로 이어지며 점이 기준일 다음 날부터 월말까지 12개인지 확인한다.
@@ -79,7 +98,7 @@ class ForecastCalculatorTest {
   @DisplayName("월말이 기준일이면 예상 선이 비고 소수 수요도 소진 직전까지 양수다")
   void lastDayAndFractionalDemand() {
     ForecastCalculator.Result lastDay =
-        ForecastCalculator.calculate(500L, 0L, new BigDecimal("100.00"), END, END);
+        ForecastCalculator.calculate(500L, 0L, List.of(), END);
     assertThat(lastDay.remainingByDay()).isEmpty();
     assertThat(lastDay.exhaustionDate()).isNull();
 

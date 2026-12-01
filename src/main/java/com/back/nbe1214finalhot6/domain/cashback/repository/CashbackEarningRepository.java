@@ -174,13 +174,14 @@ public interface CashbackEarningRepository
       @Param("from") LocalDateTime from,
       @Param("to") LocalDateTime to);
 
-  /** 접수 시각이 {@code from} 이상 {@code to} 미만이고 상태가 {@code statuses} 중 하나인 적립 건의 금액 합계. 없으면 0 이다. 읽기만 한다. */
+  /** 접수 시각이 {@code from} 이상 {@code to} 미만이고 상태가 {@code statuses} 중 하나인 적립액을 적용 요율별로 더한다. 없으면 빈 목록이다. 읽기만 한다. */
   @Query(
       """
-      select coalesce(sum(e.amount), 0L) from CashbackEarning e
+      select e.appliedRate as rate, sum(e.amount) as amount from CashbackEarning e
       where e.requestedAt >= :from and e.requestedAt < :to and e.status in :statuses
+      group by e.appliedRate
       """)
-  long sumAmountRequestedBetween(
+  List<RateAmount> sumAmountByAppliedRate(
       @Param("from") LocalDateTime from,
       @Param("to") LocalDateTime to,
       @Param("statuses") Collection<EarningStatus> statuses);
@@ -198,7 +199,7 @@ public interface CashbackEarningRepository
 
   boolean existsByRequestedAtBefore(LocalDateTime time);
 
-  /** {@link #sumAmountRequestedBetween} 를 접수일별로 나눈 합계. 적립 건이 없는 날은 결과에 없다. */
+  /** {@link #sumAmountByAppliedRate} 와 같은 조건의 적립액을 접수일별로 더한다. 적립 건이 없는 날은 결과에 없다. */
   @Query(
       """
       select cast(e.requestedAt as LocalDate) as day, sum(e.amount) as amount
