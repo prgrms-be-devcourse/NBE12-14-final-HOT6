@@ -50,7 +50,6 @@ export default function MerchantMonthlyPage() {
           {account.kind === "ok" && <div className="amt-in text-2xl font-bold">{won(account.data.balance)}</div>}
           {account.kind === "loading" && <p role="status" className="note mt-1">불러오는 중이에요…</p>}
           {account.kind === "error" && <p role="alert" className="mt-1 text-[13px] font-medium text-red-700">{account.message}</p>}
-          <p className="note mt-2">월 정산 지급액이 내 계좌로 바로 들어와요.</p>
         </section>
 
         <h2 className="px-1.5 pt-2 text-base font-medium">월 정산 내역</h2>
@@ -58,7 +57,7 @@ export default function MerchantMonthlyPage() {
         {settlements.kind === "error" && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-[13px] font-medium text-red-700">{settlements.message}</p>}
         {settlements.kind === "ok" && settlements.data.length === 0 && (
           <p className="rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-6 text-center text-sm text-slate-500">
-            아직 지급받은 월 정산이 없어요. 월 정산은 매달 1일 00:30에 전월 확정액으로 만들어져요.
+            아직 지급받은 월 정산이 없어요.
           </p>
         )}
         {settlements.kind === "ok" && settlements.data.length > 0 && (
@@ -77,7 +76,6 @@ export default function MerchantMonthlyPage() {
             ))}
           </ul>
         )}
-        <p className="note">지급이 실패한 건은 다음 날 다시 시도해요.</p>
       </div>
     </>
   );
