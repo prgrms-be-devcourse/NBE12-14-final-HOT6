@@ -115,11 +115,6 @@ public class CashbackForecastService {
         points);
   }
 
-  /** 중앙 시나리오의 하루 예상 수요(최근 7일 일평균 × 수요 배율). 월 예산이 없어도 구할 수 있다. */
-  BigDecimal midDailyDemand(LocalDate asOf) {
-    return applyMultiplier(baseDailyDemand(asOf));
-  }
-
   private BigDecimal applyMultiplier(BigDecimal baseDaily) {
     return scale(baseDaily.multiply(properties.forecast().demandMultiplier()));
   }

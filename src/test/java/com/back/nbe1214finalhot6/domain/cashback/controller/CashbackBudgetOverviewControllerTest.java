@@ -45,7 +45,9 @@ class CashbackBudgetOverviewControllerTest {
         .willReturn(
             new AnnualOverviewResponse(
                 2026,
-                new BigDecimal("30000.00"),
+                AnnualOverviewResponse.ForecastStatus.AVAILABLE,
+                "2026-10",
+                430_000L,
                 new BigDecimal("0.1000"),
                 List.of(
                     new AnnualOverviewMonth(
@@ -55,7 +57,10 @@ class CashbackBudgetOverviewControllerTest {
         .perform(get(URL).param("year", "2026"))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.data.year").value(2026))
-        .andExpect(jsonPath("$.data.referenceRate").value(0.1))
+        .andExpect(jsonPath("$.data.forecastStatus").value("AVAILABLE"))
+        .andExpect(jsonPath("$.data.baseMonth").value("2026-10"))
+        .andExpect(jsonPath("$.data.baseAmount").value(430_000))
+        .andExpect(jsonPath("$.data.baseRate").value(0.1))
         .andExpect(jsonPath("$.data.months[0].month").value(11))
         .andExpect(jsonPath("$.data.months[0].baseRate").value(0.1))
         .andExpect(jsonPath("$.data.months[0].forecastAmount").value(360_000))
