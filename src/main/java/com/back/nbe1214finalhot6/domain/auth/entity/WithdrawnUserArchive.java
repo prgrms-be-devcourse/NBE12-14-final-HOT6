@@ -17,7 +17,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class WithdrawnUserArchive {
 
-  /** 보관 기간. 지난 정보를 지우는 작업은 아직 없다 */
+  /** 보관 기간. 지난 정보는 {@code WithdrawnArchivePurgeScheduler}가 지운다 */
   public static final Period RETENTION = Period.ofYears(5);
 
   @Id
