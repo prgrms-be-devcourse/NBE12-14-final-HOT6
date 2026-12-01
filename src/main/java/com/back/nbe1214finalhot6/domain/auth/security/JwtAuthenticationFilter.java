@@ -11,7 +11,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.util.List;
-import java.util.function.LongFunction;
+import java.util.function.Function;
 import org.springframework.http.HttpHeaders;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -37,15 +37,16 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
   private static final String BEARER_PREFIX = "Bearer ";
 
   private final JwtProvider jwtProvider;
-  private final LongFunction<ErrorCode> blockReason;
+  private final Function<TokenClaims, ErrorCode> blockReason;
 
   /** 계정 상태를 확인하지 않는다. */
   public JwtAuthenticationFilter(JwtProvider jwtProvider) {
-    this(jwtProvider, userId -> null);
+    this(jwtProvider, claims -> null);
   }
 
-  /** @param blockReason 회원 번호를 받아 요청을 막아야 하면 이유를, 아니면 null 을 돌려주는 확인 도구 */
-  public JwtAuthenticationFilter(JwtProvider jwtProvider, LongFunction<ErrorCode> blockReason) {
+  /** @param blockReason 토큰에서 꺼낸 값을 받아 요청을 막아야 하면 이유를, 아니면 null 을 돌려주는 확인 도구 */
+  public JwtAuthenticationFilter(
+      JwtProvider jwtProvider, Function<TokenClaims, ErrorCode> blockReason) {
     this.jwtProvider = jwtProvider;
     this.blockReason = blockReason;
   }
@@ -68,7 +69,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     }
     try {
       TokenClaims claims = jwtProvider.parse(header.substring(BEARER_PREFIX.length()).trim());
-      ErrorCode blocked = blockReason.apply(claims.userId());
+      ErrorCode blocked = blockReason.apply(claims);
       if (blocked != null) {
         request.setAttribute(AUTH_ERROR_ATTRIBUTE, blocked);
         return;

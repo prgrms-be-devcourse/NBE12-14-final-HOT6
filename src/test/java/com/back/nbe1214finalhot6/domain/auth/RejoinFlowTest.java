@@ -12,11 +12,16 @@ import com.back.nbe1214finalhot6.domain.auth.exception.AuthErrorCode;
 import com.back.nbe1214finalhot6.domain.auth.service.AuthService;
 import com.back.nbe1214finalhot6.domain.auth.service.PersonalDataCipher;
 import com.back.nbe1214finalhot6.domain.auth.service.RejoinRestriction;
+import com.back.nbe1214finalhot6.domain.auth.service.WithdrawnArchivePurgeScheduler;
+import com.back.nbe1214finalhot6.domain.auth.service.WithdrawnArchiveRetention;
 import com.back.nbe1214finalhot6.domain.auth.service.WithdrawalService;
 import com.back.nbe1214finalhot6.support.IntegrationTest;
 import com.back.nbe1214finalhot6.support.MutableClock;
+import java.time.Clock;
+import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
@@ -27,6 +32,10 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.scheduling.config.CronTask;
+import org.springframework.scheduling.config.ScheduledTask;
+import org.springframework.scheduling.config.ScheduledTaskHolder;
+import org.springframework.scheduling.support.SimpleTriggerContext;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 
 /**
@@ -46,6 +55,9 @@ class RejoinFlowTest {
   @Autowired AuthService authService;
   @Autowired WithdrawalService withdrawalService;
   @Autowired RejoinRestriction rejoinRestriction;
+  @Autowired WithdrawnArchiveRetention archiveRetention;
+  @Autowired WithdrawnArchivePurgeScheduler archivePurgeScheduler;
+  @Autowired ScheduledTaskHolder scheduledTasks;
   @Autowired JdbcTemplate jdbcTemplate;
   @Autowired MutableClock clock;
   @MockitoSpyBean PersonalDataCipher cipher;
@@ -175,6 +187,63 @@ class RejoinFlowTest {
         .isZero();
     assertThat(signup(EMAIL, PHONE)).isNotEqualTo(userId);
     assertThat(count("withdrawn_user_archive")).isEqualTo(1);
+  }
+
+  // 목적: 5년이 되기 전에는 남기고, 5년이 된 것만 지우며, 회원 행과 돈의 기록은 건드리지 않는지 확인한다.
+  @Test
+  @DisplayName("보관한 지 5년이 지난 정보만 지우고, 회원 행과 계좌·지갑 기록은 남는다")
+  void purgeExpiredArchives() {
+    clock.set(LocalDateTime.of(2027, 1, 31, 10, 0).atZone(KST).toInstant());
+    Long oldUser = signup(EMAIL, PHONE);
+    withdraw(oldUser);
+    clock.set(LocalDateTime.of(2027, 3, 2, 10, 0).atZone(KST).toInstant());
+    Long recentUser = signup(OTHER_EMAIL, OTHER_PHONE);
+    withdraw(recentUser);
+    int users = count("users");
+    int accounts = count("account");
+    int accountTransactions = count("account_transaction");
+    int wallets = count("wallet");
+
+    clock.set(withdrawnAt(oldUser).plusYears(5).minusSeconds(1).atZone(KST).toInstant());
+    assertThat(archiveRetention.purgeExpired()).isZero();
+    assertThat(count("withdrawn_user_archive")).isEqualTo(2);
+
+    clock.set(withdrawnAt(oldUser).plusYears(5).atZone(KST).toInstant());
+    assertThat(archiveRetention.purgeExpired()).isEqualTo(1);
+    assertThat(archivedUserIds()).containsExactly(recentUser);
+    assertThat(archiveRetention.purgeExpired()).isZero();
+    assertThat(count("users")).isEqualTo(users);
+    assertThat(count("account")).isEqualTo(accounts);
+    assertThat(count("account_transaction")).isEqualTo(accountTransactions);
+    assertThat(count("wallet")).isEqualTo(wallets);
+
+    // 서버가 꺼져 있어 기한이 지난 뒤에 돌아도 지운다
+    clock.set(withdrawnAt(recentUser).plusYears(5).plusDays(3).atZone(KST).toInstant());
+    archivePurgeScheduler.purge();
+    assertThat(archivedUserIds()).isEmpty();
+  }
+
+  @Test
+  @DisplayName("보관 정보 삭제는 매일 한국 시간 낮 12시로 등록된다")
+  void archivePurgeScheduledAtNoon() {
+    Instant morning = LocalDateTime.of(2027, 1, 1, 9, 0).atZone(KST).toInstant();
+
+    assertThat(scheduledTasks.getScheduledTasks())
+        .map(ScheduledTask::getTask)
+        .filteredOn(task -> task.toString().endsWith("WithdrawnArchivePurgeScheduler.purge"))
+        .singleElement()
+        .isInstanceOfSatisfying(
+            CronTask.class,
+            task ->
+                assertThat(
+                        task.getTrigger()
+                            .nextExecution(new SimpleTriggerContext(Clock.fixed(morning, KST))))
+                    .isEqualTo(LocalDateTime.of(2027, 1, 1, 12, 0).atZone(KST).toInstant()));
+  }
+
+  private List<Long> archivedUserIds() {
+    return jdbcTemplate.queryForList(
+        "select user_id from withdrawn_user_archive order by user_id", Long.class);
   }
 
   // 목적: 탈퇴가 끝나는 순간에 같은 값으로 가입해도, 중복 확인이나 재가입 제한 중 하나에는 반드시 걸리는지 확인한다.

@@ -26,7 +26,7 @@ public class PinUnlockController {
           + "보낸 지 1분이 안 됐으면 409(AUTH-012), 메일을 보내지 못하면 503(AUTH-013)";
   private static final String UNLOCK_DESCRIPTION =
       " 인증번호가 맞으면 간편비밀번호를 새 값으로 바꾸고 실패 횟수와 잠금을 초기화한다. "
-          + "그 계정의 기존 로그인(리프레시 토큰)은 모두 끝나므로 다시 로그인한다. "
+          + "그 계정의 기존 로그인은 모두 끝나고 이미 받은 액세스 토큰도 거절되므로 다시 로그인한다. "
           + "틀리거나 만료·사용한 번호, 없는 계정이면 400(AUTH-011). 인증번호는 5분 동안 5번까지 확인할 수 있다";
 
   private final PinResetService pinResetService;

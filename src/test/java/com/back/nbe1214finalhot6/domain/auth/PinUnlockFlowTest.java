@@ -20,6 +20,7 @@ import com.back.nbe1214finalhot6.domain.auth.dto.PinUnlockRequest;
 import com.back.nbe1214finalhot6.domain.auth.dto.SignupRequest;
 import com.back.nbe1214finalhot6.domain.auth.entity.User;
 import com.back.nbe1214finalhot6.domain.auth.entity.UserRole;
+import com.back.nbe1214finalhot6.domain.auth.jwt.JwtProvider;
 import com.back.nbe1214finalhot6.domain.auth.repository.PinResetCodeRepository;
 import com.back.nbe1214finalhot6.domain.auth.repository.UserRepository;
 import com.back.nbe1214finalhot6.domain.auth.service.AuthService;
@@ -36,6 +37,7 @@ import jakarta.mail.internet.MimeMessage;
 import jakarta.servlet.http.Cookie;
 import java.io.IOException;
 import java.time.Duration;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CountDownLatch;
@@ -44,6 +46,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.junit.jupiter.api.AfterEach;
@@ -94,6 +97,7 @@ class PinUnlockFlowTest {
   @Autowired AuthService authService;
   @Autowired PinResetService pinResetService;
   @Autowired RefreshTokenService refreshTokenService;
+  @MockitoSpyBean JwtProvider jwtProvider;
   @Autowired UserRepository userRepository;
   @Autowired JdbcTemplate jdbcTemplate;
   @Autowired MutableClock clock;
@@ -134,8 +138,9 @@ class PinUnlockFlowTest {
 
     assertThat(failCount(UserRole.USER)).isZero();
     assertThat(lockedAt(UserRole.USER)).isNull();
-    verifyPin(token, NEW_PIN).andExpect(status().isOk());
-    verifyPin(token, OLD_PIN).andExpect(jsonPath("$.code").value("AUTH-005"));
+    String fresh = loginAgain();
+    verifyPin(fresh, NEW_PIN).andExpect(status().isOk());
+    verifyPin(fresh, OLD_PIN).andExpect(jsonPath("$.code").value("AUTH-005"));
     assertThat(pinHash(UserRole.USER)).startsWith("$2").doesNotContain(NEW_PIN);
   }
 
@@ -162,12 +167,12 @@ class PinUnlockFlowTest {
   @Test
   @DisplayName("잠기지 않은 계정도 같은 방법으로 간편비밀번호를 다시 정한다")
   void unlockedAccountCanReset() throws Exception {
-    String token = signUpUser(EMAIL, PHONE);
+    signUpUser(EMAIL, PHONE);
 
     requestCode("users", "  " + EMAIL.toUpperCase() + " ", PASSWORD).andExpect(status().isOk());
     unlock("users", EMAIL, lastCode(), NEW_PIN).andExpect(status().isOk());
 
-    verifyPin(token, NEW_PIN).andExpect(status().isOk());
+    verifyPin(loginAgain(), NEW_PIN).andExpect(status().isOk());
   }
 
   @Test
@@ -180,7 +185,7 @@ class PinUnlockFlowTest {
         .andExpect(status().isOk());
     perform(token, post("/api/users/pin/unlock").content(reset(EMAIL, lastCode(), NEW_PIN)))
         .andExpect(status().isOk());
-    perform(token, get("/api/users/me")).andExpect(status().isOk());
+    assertRevoked(perform(token, get("/api/users/me"))); // 열린 경로는 통과하지만 예전 토큰은 이제 쓸 수 없다
   }
 
   @ParameterizedTest(name = "{0}")
@@ -320,6 +325,60 @@ class PinUnlockFlowTest {
     refresh(session).andExpect(status().isOk());
   }
 
+  // 목적: 다른 기기가 이미 받아 둔 액세스 토큰이 만료를 기다리지 않고 바로 막히며, 다른 계정과 새 로그인은 영향이 없는지 확인한다.
+  @Test
+  @DisplayName("다시 정하면 그 전에 받은 액세스 토큰은 바로 COM-007 이고, 새 로그인과 다른 계정은 그대로다")
+  void resetRejectsAccessTokensIssuedBefore() throws Exception {
+    String laptop = signUpUser(EMAIL, PHONE);
+    authService.signupOwner(new SignupRequest("점주", EMAIL, PASSWORD, PHONE, OLD_PIN));
+    String owner = authService.loginOwner(new LoginRequest(EMAIL, PASSWORD)).accessToken();
+    clock.advance(Duration.ofMinutes(3));
+    String phone = authService.login(new LoginRequest(EMAIL, PASSWORD)).accessToken();
+    requestCode("users", EMAIL, PASSWORD);
+
+    unlock("users", EMAIL, lastCode(), NEW_PIN).andExpect(status().isOk());
+
+    assertRevoked(perform(laptop, get("/api/users/me")));
+    assertRevoked(perform(phone, get("/api/users/me"))); // 기준 시각과 같은 초에 받은 토큰
+    assertRevoked(perform(phone, get("/api/wallet")));
+    assertRevoked(verifyPin(phone, NEW_PIN));
+    perform(owner, get("/api/users/me")).andExpect(status().isOk());
+    perform(loginAgain(), get("/api/users/me")).andExpect(status().isOk());
+  }
+
+  @Test
+  @DisplayName("재설정이 거절되면 이미 받은 액세스 토큰은 그대로 쓸 수 있다")
+  void rejectedResetKeepsAccessToken() throws Exception {
+    String token = signUpUser(EMAIL, PHONE);
+    requestCode("users", EMAIL, PASSWORD);
+
+    assertInvalid(unlock("users", EMAIL, wrongOf(lastCode()), NEW_PIN));
+
+    perform(token, get("/api/users/me")).andExpect(status().isOk());
+  }
+
+  // 목적: 재발급이 리프레시 토큰을 바꾼 뒤 액세스 토큰을 만들기 전에 재설정이 끝나도, 그 액세스 토큰이 살아남지 않는지 확인한다.
+  @Test
+  @DisplayName("재발급 도중에 다시 정하면 그 재발급으로 받은 액세스 토큰도 거절된다")
+  void tokenFromOverlappingRefreshIsRejected() throws Exception {
+    signUpUser(EMAIL, PHONE);
+    String session = refreshTokenService.issue(idOf(UserRole.USER)).token();
+    requestCode("users", EMAIL, PASSWORD);
+    String code = lastCode();
+    resetBeforeAccessTokenIsCreated(code);
+
+    String body =
+        refresh(session)
+            .andExpect(status().isOk())
+            .andReturn()
+            .getResponse()
+            .getContentAsString();
+
+    Matcher token = Pattern.compile("\"accessToken\":\"([^\"]+)\"").matcher(body);
+    assertThat(token.find()).isTrue();
+    assertRevoked(perform(token.group(1), get("/api/users/me")));
+  }
+
   @Test
   @DisplayName("확인한 뒤 탈퇴가 끝나면 바꾸지 않고, 인증번호 사용 처리도 취소된다")
   void withdrawalAfterCheckChangesNothing() throws Exception {
@@ -442,6 +501,35 @@ class PinUnlockFlowTest {
             })
         .when(pinResetCodeRepository)
         .markUsed(anyLong(), anyString(), any());
+  }
+
+  // 재발급의 리프레시 토큰 교체가 끝나고 액세스 토큰을 만들기 직전에 재설정을 마치게 한다. 앞뒤로 시간을 흘려, 만들 때의 시각을 발급 시각으로
+  // 쓰면 기준보다 뒤가 되도록 한다
+  private void resetBeforeAccessTokenIsCreated(String code) {
+    AtomicBoolean done = new AtomicBoolean();
+    Answer<Object> resetFirst =
+        call -> {
+          if (done.compareAndSet(false, true)) {
+            clock.advance(Duration.ofSeconds(2));
+            pinResetService.reset(new PinUnlockRequest(EMAIL, code, NEW_PIN), UserRole.USER);
+            clock.advance(Duration.ofSeconds(2));
+          }
+          return call.callRealMethod();
+        };
+    doAnswer(resetFirst).when(jwtProvider).createAccessToken(anyLong(), any(UserRole.class));
+    doAnswer(resetFirst)
+        .when(jwtProvider)
+        .createAccessToken(anyLong(), any(UserRole.class), any(Instant.class));
+  }
+
+  // 기준 시각과 다른 초가 되게 한 뒤 다시 로그인한다
+  private String loginAgain() {
+    clock.advance(Duration.ofSeconds(1));
+    return authService.login(new LoginRequest(EMAIL, PASSWORD)).accessToken();
+  }
+
+  private static void assertRevoked(ResultActions result) throws Exception {
+    result.andExpect(status().isUnauthorized()).andExpect(jsonPath("$.code").value("COM-007"));
   }
 
   private String signUpUser(String email, String phone) {

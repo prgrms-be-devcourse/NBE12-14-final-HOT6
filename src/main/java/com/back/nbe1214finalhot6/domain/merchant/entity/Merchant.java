@@ -27,6 +27,9 @@ public class Merchant {
   // 점주 한 명당 가맹점 하나. 동시에 두 번 등록해도 DB 가 막는다(owner_id 가 null 인 가맹점은 여러 개 가능)
   public static final String OWNER_UNIQUE = "uk_merchant_owner";
 
+  // 보존 기간이 지난 해지 가맹점의 이름은 이 말에 가맹점 번호를 붙인 값이 된다
+  public static final String ANONYMOUS_NAME_PREFIX = "해지가맹점";
+
   @Id
   @GeneratedValue(strategy = GenerationType.IDENTITY)
   private Long id;

@@ -64,6 +64,35 @@ class JwtProviderTest {
   }
 
   @Test
+  @DisplayName("해석하면 발급 시각이 초 단위로 나오고, 발급 시각을 정해 만들 수도 있다")
+  void issuedAt() {
+    clock.advance(Duration.ofMillis(700));
+    Instant earlier = NOW.minus(Duration.ofMinutes(1));
+
+    assertThat(jwtProvider.parse(jwtProvider.createAccessToken(1L, UserRole.USER)).issuedAt())
+        .isEqualTo(NOW);
+    assertThat(
+            jwtProvider
+                .parse(jwtProvider.createAccessToken(1L, UserRole.USER, earlier))
+                .issuedAt())
+        .isEqualTo(earlier);
+  }
+
+  @Test
+  @DisplayName("서명이 맞아도 발급 시각이 없는 토큰은 COM-006 이다")
+  void missingIssuedAt() {
+    String token =
+        Jwts.builder()
+            .subject("1")
+            .claim("role", "USER")
+            .expiration(Date.from(NOW.plus(Duration.ofMinutes(30))))
+            .signWith(key(SECRET))
+            .compact();
+
+    assertErrorCode(() -> jwtProvider.parse(token), CommonErrorCode.INVALID_TOKEN);
+  }
+
+  @Test
   @DisplayName("유효 시간(초)은 설정한 분 × 60 이다")
   void expiresInSeconds() {
     assertThat(jwtProvider.accessTokenExpiresInSeconds()).isEqualTo(1800L);

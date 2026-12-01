@@ -11,7 +11,7 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
-/** 가맹점 해지 신청 기록. 가맹점당 한 건이며, 신청을 철회할 수 없으므로 지우거나 고치지 않는다. */
+/** 가맹점 해지 기록. 가맹점당 한 건이다. 신청을 철회할 수 없으므로 지우지 않고, 해지가 끝난 시각만 한 번 채운다. */
 @Entity
 @Table(name = "merchant_closure")
 @Getter
@@ -27,6 +27,10 @@ public class MerchantClosure {
 
   @Column(name = "requested_at", nullable = false, updatable = false)
   private LocalDateTime requestedAt;
+
+  // 해지 정산이 끝나 CLOSED 가 된 시각. 해지 진행 중이거나, 이 값을 남기기 전에 해지한 가맹점은 null
+  @Column(name = "closed_at")
+  private LocalDateTime closedAt;
 
   private MerchantClosure(Long merchantId, LocalDateTime requestedAt) {
     this.merchantId = merchantId;

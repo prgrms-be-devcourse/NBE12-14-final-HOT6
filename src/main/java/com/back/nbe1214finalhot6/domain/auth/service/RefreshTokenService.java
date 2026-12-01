@@ -16,6 +16,7 @@ import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
 import java.time.Clock;
 import java.time.Duration;
+import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.Base64;
 import java.util.HexFormat;
@@ -51,8 +52,9 @@ public class RefreshTokenService {
     return create(userId, UUID.randomUUID().toString());
   }
 
-  /** 재발급 결과. 새 액세스 토큰을 만들 회원 정보와 새 리프레시 토큰이다. */
-  public record Rotated(Long userId, UserRole role, IssuedRefreshToken refreshToken) {}
+  /** 재발급 결과. 새 액세스 토큰을 만들 회원 정보와 발급 시각, 새 리프레시 토큰이다. */
+  public record Rotated(
+      Long userId, UserRole role, Instant issuedAt, IssuedRefreshToken refreshToken) {}
 
   /**
    * 리프레시 토큰으로 재발급한다. 쓴 토큰은 폐기하고 같은 로그인(family)의 새 토큰을 준다.
@@ -71,6 +73,8 @@ public class RefreshTokenService {
             .orElseThrow(() -> new BusinessException(CommonErrorCode.INVALID_TOKEN));
     // 잠금을 얻은 뒤에 토큰을 읽어야 앞서 끝난 재발급·로그아웃·폐기의 결과가 보인다
     LockedUser user = userRepository.lockById(userId).orElse(null);
+    // 새 액세스 토큰의 발급 시각도 잠금 안에서 정한다. 이 뒤에 간편비밀번호를 다시 정하면 그 토큰은 거절된다
+    Instant issuedAt = clock.instant();
     LocalDateTime now = LocalDateTime.now(clock);
     RefreshToken token =
         refreshTokenRepository
@@ -94,7 +98,7 @@ public class RefreshTokenService {
 
     refreshTokenRepository.revokeIfActive(token.getId(), now);
     IssuedRefreshToken next = create(userId, token.getFamilyId());
-    return new Rotated(userId, UserRole.valueOf(user.getRole()), next);
+    return new Rotated(userId, UserRole.valueOf(user.getRole()), issuedAt, next);
   }
 
   /** 로그아웃: 이 토큰이 속한 로그인(family)을 폐기한다. 모르는 토큰이어도 조용히 넘어간다. */
