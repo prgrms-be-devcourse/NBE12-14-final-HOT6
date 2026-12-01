@@ -32,6 +32,11 @@ naver:
     client-id: ""
     client-secret: ""
 
+# 개발 PC 의 .env 에 데모 데이터를 켜 두었어도 테스트에서는 만들지 않는다.
+demo:
+  init:
+    enabled: false
+
 # 테스트에서는 스케줄러를 끄고 배치 메서드를 직접 호출한다.
 cashback:
   scheduler:
