@@ -36,7 +36,7 @@ public class CashbackBudgetOverviewController {
       summary = "월 배정 참고 비율",
       description =
           "year 의 월 배정을 채울 때 참고할 1~12월의 비율을 준다. 그 해보다 앞서고 12달 자료가 모두 있는 최근 3개 해의 결제 흐름이며,"
-              + " 서비스 기록과 넣어 둔 인천e음 자료를 비율로 합친다. 참고용이고 읽기만 한다")
+              + " 넣어 둔 인천e음 자료가 있는 해는 그 자료만, 없는 해는 이 서비스의 기록을 쓴다. 참고용이고 읽기만 한다")
   @GetMapping("/month-ratios")
   public ApiResponse<MonthRatioResponse> monthRatios(@RequestParam int year) {
     return ApiResponse.ok(monthRatioService.ratios(year));

@@ -81,18 +81,17 @@ class CashbackMonthRatioServiceTest {
                 .toList());
   }
 
-  // 목적: 서비스 기록이 한 해 전부 있으면 그 해의 인천e음 비율과 평균 내는지 확인한다.
+  // 목적: 인천e음 자료가 있는 해는 서비스 기록이 한 해 전부 있어도 넣지 않는지 확인한다.
   @Test
-  @DisplayName("같은 해에 서비스 기록이 있으면 비율을 합친다")
-  void combinesServiceYear() {
+  @DisplayName("인천e음 자료가 있는 해는 서비스 기록을 넣지 않는다")
+  void incheonOnlyWhenBothExist() {
     BigDecimal incheonOnly = ratioService.ratios(2027).ratios().get(11);
     earnYear(2025);
 
     MonthRatioResponse result = ratioService.ratios(2027);
 
-    assertThat(result.basis().get(0).sources()).containsExactly(Source.SERVICE, Source.INCHEON);
-    // 서비스의 12월 비율은 2.0 이라 12월이 커진다
-    assertThat(result.ratios().get(11)).isGreaterThan(incheonOnly);
+    assertThat(result.basis().get(0).sources()).containsExactly(Source.INCHEON);
+    assertThat(result.ratios().get(11)).isEqualByComparingTo(incheonOnly);
   }
 
   // 목적: 한 달이라도 빠진 해의 서비스 기록은 넣지 않는지 확인한다.
@@ -100,10 +99,12 @@ class CashbackMonthRatioServiceTest {
   @DisplayName("12달이 다 없는 서비스 기록은 쓰지 않는다")
   void incompleteServiceYear() {
     for (int month = 1; month <= 11; month++) {
-      earnMonth(YearMonth.of(2025, month), 10_000L);
+      earnMonth(YearMonth.of(2027, month), 10_000L);
     }
 
-    assertThat(ratioService.ratios(2027).basis().get(0).sources()).containsExactly(Source.INCHEON);
+    assertThat(ratiosAt("2027-12-31T15:30:00Z", 2028).basis()) // 한국 시간 2028-01-01
+        .extracting(BasisYear::year)
+        .containsExactly(2025, 2024, 2023);
   }
 
   // 목적: 서비스 기록이 3개 해 쌓이면 서비스 비율만 남는지 확인한다.
