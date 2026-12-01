@@ -1,22 +1,44 @@
 "use client";
 
 import { Suspense, useState } from "react";
+import Toast from "@/components/Toast";
 import BudgetPlanner from "@/components/BudgetPlanner";
+import HelpNote, { HelpList } from "@/components/HelpNote";
 import ConfirmButton from "@/components/ConfirmButton";
-import Tabs, { useTab, type TabItem } from "@/components/Tabs";
+import MonthBudget from "@/components/MonthBudget";
+import Tabs, { useTab } from "@/components/Tabs";
+import { BUDGET_TABS } from "@/lib/adminTabs";
 import { ApiError } from "@/lib/api";
-import { emergencyStop, getCashbackRules, getMonthlyBudget, noticeStop, STATUS_TEXT, thisYearMonth } from "@/lib/adminApi";
+import { emergencyStop, getAdminNotices, getCashbackRules, getMonthlyBudget, noticeStop, thisYearMonth } from "@/lib/adminApi";
 import { pctText } from "@/lib/cashbackApi";
-import { won } from "@/lib/format";
 import { useLoad } from "@/lib/useLoad";
 
-type TabId = "month" | "stop";
-const TABS: TabItem<TabId>[] = [
-  { id: "month", label: "예산 현황 · 배정" },
-  { id: "stop", label: "적립 중단" },
-];
+const STOP_TONE = {
+  amber: { row: "border-l-4 border-l-amber-500 bg-amber-50", text: "font-bold text-amber-800" },
+  red: { row: "border-l-4 border-l-red-500 bg-red-50", text: "font-bold text-red-700" },
+};
 
-// 적립 중단: 이번 달 상태를 보고 공지 후 중단하거나 바로 중단한다
+// "2026-12-04T19:20:09" → "12월 4일 19:20". 시각이 없으면 00:00 이다
+const stopTime = (iso: string) => `${Number(iso.slice(5, 7))}월 ${Number(iso.slice(8, 10))}일 ${iso.length > 10 ? iso.slice(11, 16) : "00:00"}`;
+
+// 중단 방법 한 줄. 그 방법의 상태이면(state) 줄에 색을 입히고, 제목 옆에 그 방법을 적용한 일시를 적는다
+function StopRow({ title, state, children, action }: { title: string; state?: { tone: keyof typeof STOP_TONE; label: string | null }; children: React.ReactNode; action: React.ReactNode }) {
+  const tone = state && STOP_TONE[state.tone];
+  return (
+    <li className={`flex flex-wrap items-center justify-between gap-3 px-4 py-3 ${tone?.row ?? ""}`}>
+      <div role={state ? "status" : undefined}>
+        <div className="flex flex-wrap items-baseline gap-1.5">
+          <span className="font-bold">{title}</span>
+          {state?.label && <span className={`text-[13px] font-medium tabular-nums ${tone!.text}`}>- {state.label}</span>}
+        </div>
+        <p className={`text-[13px] tabular-nums ${tone?.text ?? "text-slate-500"}`}>{children}</p>
+      </div>
+      {action}
+    </li>
+  );
+}
+
+// 중단 관리: 이번 달 상태를 보고 공지 후 중단하거나 바로 중단한다. 중단 공지 중·중단 상태는 해당 줄에 색으로 보인다
 function StopControl({ contingencyRate, emergencyRatio, noticeDays, onFlash }: { contingencyRate?: number; emergencyRatio?: number; noticeDays?: number; onFlash: (m: string) => void }) {
   const budget = useLoad(() => {
     const t = thisYearMonth();
@@ -25,54 +47,82 @@ function StopControl({ contingencyRate, emergencyRatio, noticeDays, onFlash }: {
       throw e;
     });
   }, []);
-  const [apiError, setApiError] = useState("");
   const b = budget.data;
+  // 중단 일시는 월 예산 응답에 없어 게시 중인 중단 공지에서 읽는다. 못 읽으면 일시 없이 보여 준다
+  const notices = useLoad(() => getAdminNotices(0, 20), [b?.status ?? ""]);
+  const thisMonth = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Seoul" }).slice(0, 7);
+  const published = notices.data?.content.filter((n) => n.status === "PUBLISHED").map((n) => n.notice) ?? [];
+  // 중단 예정 일시는 소진 예고 공지의 중단일 00:00. 적용 일시는 그 공지를 등록한 시각, 긴급 중단은 긴급 중단 공지를 등록한 시각이다
+  // (긴급 중단 공지 없이 예고한 날에 중단했으면 그 중단일)
+  const budgetNotice = published.find((n) => n.type === "BUDGET_NOTICE" && n.stopAt?.startsWith(thisMonth));
+  const scheduledAt = budgetNotice?.stopAt ?? null;
+  const noticedAt = budgetNotice?.createdAt ?? null;
+  const stoppedAt = published.find((n) => n.type === "EMERGENCY_STOP" && n.createdAt.startsWith(thisMonth))?.createdAt ?? scheduledAt;
+  const noticed = b?.status === "NOTICED";
+  const stopped = b?.status === "STOPPED";
   const noticeAndStop = async () => {
-    setApiError("");
     const t = thisYearMonth();
-    try {
-      await noticeStop(t.year, t.month);
-      onFlash(noticeDays != null ? `공지 후 중단이 예약되었습니다 (${noticeDays}일 뒤 00:00 중단)` : "공지 후 중단이 예약되었습니다");
-      budget.reload();
-    } catch (e) {
-      setApiError(e instanceof Error ? e.message : "처리하지 못했어요");
-    }
+    await noticeStop(t.year, t.month);
+    onFlash(noticeDays != null ? `공지 후 중단이 예약되었습니다 (${noticeDays}일 뒤 00:00 중단)` : "공지 후 중단이 예약되었습니다");
+    budget.reload();
   };
 
   return (
     <section className="card space-y-4 !p-5">
       <div className="flex flex-wrap items-center gap-2">
-        <h2 className="text-lg font-bold">이번 달 적립 상태</h2>
-        {b && <span className={`badge ${b.status === "ACTIVE" ? "badge-ok" : b.status === "NOTICED" ? "badge-warn" : "badge-bad"}`}>{STATUS_TEXT[b.status]}</span>}
-        {b && <span className="note">남은 예산 {won(b.remainingAmount)}</span>}
+        <h2 className="text-lg font-bold">중단 관리</h2>
       </div>
       {budget.error && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-[13px] font-medium text-red-600">{budget.error}</p>}
       {!budget.loading && !budget.error && !b && <p className="note rounded-lg bg-amber-50 px-3 py-3 text-amber-800">이번 달 예산이 없어 중단할 대상이 없어요.</p>}
       {b && (
-        <ul className="divide-y divide-slate-100 rounded-lg border border-slate-200">
-          <li className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
-            <div><div className="font-bold">공지 후 중단</div><p className="note">{noticeDays != null ? `${noticeDays}일 뒤 00:00에 중단하고 이용자에게 바로 알려요.` : "이용자에게 알리고 며칠 뒤 중단해요."}</p></div>
-            <button type="button" disabled={b.status !== "ACTIVE"} onClick={noticeAndStop} className="btn btn-outline btn-sm !w-auto disabled:opacity-40">공지 후 중단</button>
-          </li>
-          <li className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
-            <div><div className="font-bold">긴급 중단</div><p className="note">적립을 바로 멈추고 중단 공지를 올려요. 결제는 계속 할 수 있어요.</p></div>
-            {b.status === "ACTIVE" || b.status === "NOTICED" ? (
-              <ConfirmButton label="긴급 중단" message="적립이 즉시 중단돼요. 진행할까요?" onConfirm={async () => { await emergencyStop(b.budgetYear, b.budgetMonth); onFlash("적립을 긴급 중단했어요"); budget.reload(); }} />
-            ) : (
-              <button type="button" disabled className="btn btn-danger btn-sm !w-auto disabled:opacity-40">긴급 중단</button>
-            )}
-          </li>
+        <ul className="divide-y divide-slate-100 overflow-hidden rounded-lg border border-slate-200">
+          <StopRow
+            title="공지 후 중단"
+            state={noticed ? { tone: "amber", label: noticedAt && `${stopTime(noticedAt)} 적용` } : undefined}
+            action={
+              <ConfirmButton
+                label="공지 후 중단"
+                disabled={b.status !== "ACTIVE"}
+                message={`${noticeDays != null ? `${noticeDays}일 뒤 00:00에` : "며칠 뒤"} 적립을 중단하고 이용자에게 바로 알려요. 되돌릴 수 없어요. 진행할까요?`}
+                onConfirm={noticeAndStop}
+                className="btn btn-outline btn-sm !w-auto"
+              />
+            }
+          >
+            {noticed
+              ? scheduledAt ? `${stopTime(scheduledAt)} 중단 예정` : "중단 예정"
+              : noticeDays != null ? `${noticeDays}일 뒤 00:00에 중단하고 바로 알려요.` : "알리고 며칠 뒤 중단해요."}
+          </StopRow>
+          <StopRow
+            title="긴급 중단"
+            state={stopped ? { tone: "red", label: stoppedAt && `${stopTime(stoppedAt)} 적용` } : undefined}
+            action={
+              <ConfirmButton label="긴급 중단" disabled={b.status !== "ACTIVE" && b.status !== "NOTICED"} message="적립을 바로 긴급 중단해요. 진행할까요?" onConfirm={async () => { await emergencyStop(b.budgetYear, b.budgetMonth); onFlash("적립을 긴급 중단했어요"); budget.reload(); }} />
+            }
+          >
+            {stopped ? "적립이 중단됐어요." : "바로 중단하고 공지해요."}
+          </StopRow>
         </ul>
       )}
-      {apiError && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-[13px] font-medium text-red-600">{apiError}</p>}
-      <p className="note">{contingencyRate != null && emergencyRatio != null ? `자동 중단 기준: 대비금은 월 배정의 ${pctText(contingencyRate)}, 남은 예산이 대비금의 ${pctText(emergencyRatio)}에 닿으면 즉시 중단` : "남은 예산이 긴급선에 닿으면 자동으로 중단해요."}</p>
+      <div className="flex flex-wrap items-center gap-2 text-[13px]">
+        <span className="font-bold">자동 중단 기준</span>
+        <HelpNote label="자동 중단 기준">
+          <HelpList items={[
+            `대비금: 월 배정의 ${contingencyRate != null ? pctText(contingencyRate) : "일부"}`,
+            `남은 예산이 대비금 이하: 공지하고 ${noticeDays != null ? `${noticeDays}일` : "며칠"} 뒤 00:00에 중단`,
+            `대비금의 ${emergencyRatio != null ? pctText(emergencyRatio) : "일부"} 이하: 바로 긴급 중단`,
+          ]} />
+        </HelpNote>
+      </div>
     </section>
   );
 }
 
 function BudgetBody() {
-  const [tab, setTab] = useTab(TABS);
+  const [tab, setTab] = useTab(BUDGET_TABS);
   const [saved, setSaved] = useState("");
+  // 이월할 때마다 늘려, 연간 계획과 적립 상태를 다시 불러온다
+  const [moved, setMoved] = useState(0);
   const { year: thisYear, month } = thisYearMonth();
   // 다음 해 예산은 미리 배정할 수 있어 올해와 다음 해를 고른다
   const [year, setYear] = useState(thisYear);
@@ -83,25 +133,25 @@ function BudgetBody() {
   return (
     <div className="mx-auto max-w-5xl space-y-5">
       <h1 className="text-2xl font-extrabold">예산 관리</h1>
-      <Tabs items={TABS} active={tab} onChange={setTab} label="예산 관리 묶음" />
-      {saved && <p role="status" className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white">{saved}</p>}
-      {/* 입력하던 값이 탭을 오가도 남도록, 예산 화면은 숨기기만 한다 */}
-      <div hidden={tab !== "month"}>
-        <label className="mb-4 flex items-center gap-2 text-sm">
-          <span className="text-slate-600">보는 연도</span>
-          <select className="field !w-auto !py-1.5" value={year} onChange={(e) => setYear(Number(e.target.value))}>
-            {[thisYear, thisYear + 1].map((y) => <option key={y} value={y}>{y}년</option>)}
-          </select>
-        </label>
+      <Tabs items={BUDGET_TABS} active={tab} onChange={setTab} label="예산 관리 묶음" />
+      <Toast message={saved} />
+      {/* 현황은 배정을 저장한 값이 보이도록 열 때마다 새로 읽는다 */}
+      {tab === "month" && (
+        <>
+          <MonthBudget year={thisYear} thisMonth={month} onFlash={flash} onChanged={() => setMoved((n) => n + 1)} />
+          <StopControl key={moved} contingencyRate={rules?.contingencyRate} emergencyRatio={rules?.emergencyRatio} noticeDays={rules?.noticeDays} onFlash={flash} />
+        </>
+      )}
+      {/* 입력하던 값이 탭을 오가도 남도록, 연간 계획은 숨기기만 한다 */}
+      <div hidden={tab !== "plan"}>
         {/* 다음 해는 지난 달이 없어 1월부터 배정할 수 있다. 해를 바꾸면 입력하던 값은 버린다 */}
-        <BudgetPlanner key={year} year={year} thisMonth={year === thisYear ? month : 1} contingencyRate={rules?.contingencyRate} onFlash={flash} />
+        <BudgetPlanner key={`${year}-${moved}`} year={year} years={[thisYear, thisYear + 1]} onYear={setYear} thisMonth={year === thisYear ? month : 1} contingencyRate={rules?.contingencyRate} onFlash={flash} />
       </div>
-      {tab === "stop" && <StopControl contingencyRate={rules?.contingencyRate} emergencyRatio={rules?.emergencyRatio} noticeDays={rules?.noticeDays} onFlash={flash} />}
     </div>
   );
 }
 
-// 예산 관리: 월 예산 현황·이월, 연·월 예산 배정, 적립 중단. 요율과 한도는 정책 관리에서 바꾼다
+// 예산 관리: 이번 달(현황·이월·적립 중단)과 연간 계획(연·월 배정, 기본 요율). 달 중 요율 인하와 한도는 정책 관리에서 바꾼다
 export default function AdminBudgetPage() {
   return (
     <Suspense fallback={null}>
