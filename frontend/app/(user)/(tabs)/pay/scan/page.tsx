@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import CashbackPausedNotice from "@/components/CashbackPausedNotice";
 import Countdown from "@/components/Countdown";
 import Header from "@/components/Header";
+import LimitUsageBar, { limitTone, usedPctOf } from "@/components/LimitUsageBar";
 import SignBoard from "@/components/SignBoard";
 import { ApiError } from "@/lib/api";
 import { getCashbackPreview, getMonthlyLimit, pctText, REASON_TEXT, REASON_TONE, REASON_TONE_CLASS } from "@/lib/cashbackApi";
@@ -117,11 +118,11 @@ export default function ScanPage() {
   const tone = earning ? "ok" : devMoney === 0 || previewLoad.loading ? "muted" : REASON_TONE[reason];
   const rate = p?.appliedRate ?? 0;
   const monthlyRemaining = p?.monthlyLimitRemaining ?? 0;
-  // 이번 결제까지 반영한 월 한도 사용 비율(%). 70% 미만 초록, 90% 미만 노랑, 그 이상 빨강
+  // 이번 결제까지 반영한 월 한도 사용 비율(%). 색 기준은 홈·캐시백 화면과 같다(LimitUsageBar)
   // 월 적립 한도는 운영자가 정한 서버 값이다. 못 불러오면 사용 비율은 0으로 둔다
   const monthlyLimit = useLoad(() => getMonthlyLimit(), []).data?.limit ?? 0;
-  const usedPct = p && monthlyLimit > 0 ? Math.min(100, Math.max(0, ((monthlyLimit - (monthlyRemaining - (earning ? p.expectedAmount : 0))) / monthlyLimit) * 100)) : 0;
-  const usedTone = usedPct >= 90 ? { bar: "bg-red-500", text: "text-red-700" } : usedPct >= 70 ? { bar: "bg-amber-400", text: "text-amber-700" } : { bar: "bg-emerald-500", text: "text-emerald-700" };
+  const usedPct = p ? usedPctOf(monthlyLimit - (monthlyRemaining - (earning ? p.expectedAmount : 0)), monthlyLimit) : 0;
+  const usedTone = limitTone(usedPct);
   // 한도는 서버가 정한다. 아직 못 불러왔으면 검사하지 않고, 넘기면 서버가 거절한다
   const maxAmount = useLoad(() => getQrLimit(), []).data?.maxAmount;
   const overLimit = maxAmount != null && amount > maxAmount;
@@ -258,9 +259,7 @@ export default function ScanPage() {
                     <span className="text-slate-500">월 적립 한도 잔여</span>
                     <span className={`font-semibold tabular-nums ${usedTone.text}`}>{p ? `${won(monthlyRemaining)}${earning ? ` → ${won(monthlyRemaining - p.expectedAmount)}` : ""}` : "-"}</span>
                   </div>
-                  <div className="h-2 overflow-hidden rounded bg-slate-100" role="img" aria-label="이번 달 적립 한도 사용 비율">
-                    <div className={`h-full rounded ${usedTone.bar}`} style={{ width: `${usedPct}%` }} />
-                  </div>
+                  <LimitUsageBar usedPct={usedPct} />
                 </div>
               </div>
               <p className="note mt-2">예상 금액이며 소수점 이하는 버려요. 결제 접수 시각의 요율로 확정돼요.</p>
