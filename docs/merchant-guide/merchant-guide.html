@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>DevPay 가맹점주 사용 설명서</title>
+<!--
+  가맹점주 사용 설명서 원본. PDF 는 이 파일을 Chrome 으로 인쇄해 만든다(frontend/public/guide/merchant-guide.pdf).
+  다시 만들 때: Chrome --headless=new --allow-file-access-from-files --no-pdf-header-footer --print-to-pdf=<출력> file://<이 파일>
+  화면이 바뀌면 img/ 의 스크린샷도 새로 찍는다(375×812 휴대폰 화면, 2배 해상도, 점주 로그인 상태). 스타일은 이용자 설명서와 같이 쓴다.
+-->
+<link rel="stylesheet" href="../user-guide/guide.css">
+</head>
+<body>
+
+<!-- 표지 -->
+<section class="cover">
+  <div>
+    <div class="brand"><i>D</i>DevPay 가맹점</div>
+    <div style="margin-top:38mm">
+      <h1>가맹점주<br>사용 설명서</h1>
+      <p class="sub">QR로 결제를 받고, 결제를 취소하고, 매출과 정산금을 확인하는 방법을 정리했습니다.</p>
+    </div>
+    <ol class="toc">
+      <li>시작하기 <span>가입·가맹점 등록, 하단 메뉴</span></li>
+      <li>QR로 결제 받기</li>
+      <li>결제 내역과 결제 취소</li>
+      <li>매출과 정산 <span>일 정산·월 정산</span></li>
+      <li>마이페이지 <span>가맹점 정보, 해지와 탈퇴</span></li>
+      <li>자주 묻는 질문</li>
+    </ol>
+  </div>
+  <div class="meta">2026년 12월 1일 화면 기준 · 화면의 이름과 금액은 테스트용 예시입니다 · 설명서는 <b>마이페이지 오른쪽 위 "사용 방법"</b>에서 다시 열 수 있습니다</div>
+</section>
+
+<!-- 1. 시작하기 -->
+<section class="page">
+  <h2>1. 시작하기</h2>
+  <h3>가입과 가맹점 등록</h3>
+  <ol class="steps">
+    <li>첫 화면에서 <b>가맹점주 → 점주 회원가입</b>을 누르고 이메일, 비밀번호, 이름, 전화번호를 입력합니다.</li>
+    <li>로그인과 탈퇴 때 쓸 <b>간편비밀번호 6자리</b>를 정합니다.</li>
+    <li><b>가맹점 등록</b>에서 가맹점명, 업종, 주소를 입력합니다. 점주 한 명은 가맹점 하나를 운영합니다.</li>
+    <li>다음부터는 이메일과 비밀번호로 로그인한 뒤 간편비밀번호를 입력하면 <b>QR 생성</b> 화면이 열립니다.</li>
+  </ol>
+
+  <h3>화면 구성</h3>
+  <p>모든 화면 맨 위 띠에 <b>내 가맹점 이름과 가맹점 번호</b>가 나오고, 맨 아래에는 메뉴 4개가 항상 보입니다.</p>
+  <table>
+    <tr><th style="width:22%">메뉴</th><th>하는 일</th></tr>
+    <tr><td><b>QR 생성</b></td><td>결제 금액을 넣어 QR(결제 코드)을 만들고, 손님이 결제했는지 봅니다.</td></tr>
+    <tr><td><b>결제 내역</b></td><td>오늘 받은 결제와 매출을 보고, 결제를 취소합니다. 지난 결제도 결제번호로 찾아 취소합니다.</td></tr>
+    <tr><td><b>정산</b></td><td>하루 매출이 얼마로 확정됐는지(일 정산), 매달 얼마가 내 계좌로 들어왔는지(월 정산) 봅니다.</td></tr>
+    <tr><td><b>마이페이지</b></td><td>가맹점 정보와 위치를 고치고, 가맹점 해지·로그아웃·회원 탈퇴를 합니다. 이 설명서도 있습니다.</td></tr>
+  </table>
+
+  <h3>먼저 알아 둘 말</h3>
+  <table>
+    <tr><th style="width:22%">말</th><th>뜻</th></tr>
+    <tr><td><b>순매출</b></td><td>그날 받은 결제 − 그날 취소한 결제. 결제는 결제를 마친 날, 취소는 취소한 날에 셉니다.</td></tr>
+    <tr><td><b>확정 정산액</b></td><td>순매출에 전일 이월을 더한 금액. 매일 새벽 전날 몫이 확정됩니다.</td></tr>
+    <tr><td><b>이월</b></td><td>취소가 많아 순매출이 마이너스인 날은 확정액이 0원이 되고, 모자란 금액은 다음 날로 넘어가 다음 날 매출에서 빠집니다.</td></tr>
+    <tr><td><b>월 정산</b></td><td>한 달 동안의 확정 정산액을 합쳐 다음 달 1일에 내 계좌로 지급합니다.</td></tr>
+    <tr><td><b>적립 가능 가맹점</b></td><td>손님이 이 가맹점에서 결제하면 캐시백이 적립됩니다. 적립 제외 가맹점이어도 결제는 받을 수 있습니다.</td></tr>
+  </table>
+</section>
+
+<!-- 2. QR -->
+<section class="page">
+  <h2>2. QR로 결제 받기</h2>
+  <div class="shots">
+    <figure class="ph" style="--ch:620">
+      <div class="scr"><img src="img/01-qr-top.jpg" alt="QR 생성 화면"></div>
+      <i class="mk" data-n="1" style="--x:16;--y:111;--bw:345;--bh:140"></i>
+      <i class="mk" data-n="2" style="--x:16;--y:259;--bw:343;--bh:57"></i>
+      <i class="mk" data-n="3" style="--x:33;--y:340;--bw:309;--bh:270"></i>
+      <figcaption>금액을 넣고 QR 생성</figcaption>
+    </figure>
+    <figure class="ph" style="--y0:340;--ch:405">
+      <div class="scr"><img src="img/02-qr-bottom.jpg" alt="QR 유효시간과 결제 코드"></div>
+      <i class="mk" data-n="4" style="--x:33;--y:370;--bw:309;--bh:129"></i>
+      <i class="mk" data-n="5" style="--x:33;--y:504;--bw:309;--bh:138"></i>
+      <i class="mk" data-n="6" style="--x:16;--y:668;--bw:343;--bh:62"></i>
+      <figcaption>아래로 내린 화면</figcaption>
+    </figure>
+  </div>
+  <ol class="steps red">
+    <li><b>결제 금액</b>을 입력하거나 +1,000 같은 버튼으로 더합니다. 한 번에 만들 수 있는 최대 금액이 아래에 나오고, 그보다 큰 금액은 입력되지 않습니다.</li>
+    <li><b>QR 생성</b>을 누릅니다.</li>
+    <li>QR과 금액이 나옵니다. 지금 그림은 예시라 카메라로 스캔되지 않으니, 손님에게 아래 결제 코드를 알려 주세요.</li>
+    <li><b>QR 유효시간</b>: 만든 뒤 <b>3분</b> 동안만 결제할 수 있습니다. 지나면 새 QR을 만듭니다.</li>
+    <li><b>결제 코드</b>: 손님이 앱의 QR 결제 화면에 입력하는 코드입니다. <b>코드 복사</b>로 복사해 전달할 수 있습니다.</li>
+    <li><b>QR 상태</b>: 손님이 결제하면 <span class="tag">대기중</span>에서 <span class="tag">결제완료</span>로 바뀌고, 아래에 초록색 <b>QR 결제 완료</b> 안내와 <b>결제 내역 보기</b>가 나옵니다. 시간이 지나면 <span class="tag bad">만료</span>가 됩니다.</li>
+  </ol>
+  <div class="box green"><span class="t">한 QR은 한 번만 결제됩니다</span>같은 QR로 두 번 결제되지 않습니다. 다음 손님에게는 새 QR을 만들어 주세요.</div>
+</section>
+
+<!-- 3. 결제 내역 -->
+<section class="page">
+  <h2>3. 결제 내역과 결제 취소</h2>
+  <div class="shots">
+    <figure class="ph" style="--ch:600">
+      <div class="scr"><img src="img/03-payments.jpg" alt="결제 내역"></div>
+      <i class="mk" data-n="1" style="--x:16;--y:109;--bw:343;--bh:42"></i>
+      <i class="mk" data-n="2" style="--x:16;--y:146;--bw:343;--bh:199"></i>
+      <i class="mk" data-n="3" style="--x:16;--y:393;--bw:195;--bh:42"></i>
+      <i class="mk" data-n="4" style="--x:18;--y:491;--bw:339;--bh:94"></i>
+      <figcaption>당일결제내역</figcaption>
+    </figure>
+    <figure class="ph" style="--y0:165;--ch:480">
+      <div class="scr"><img src="img/04-receipt.jpg" alt="결제 영수증"></div>
+      <i class="mk right" data-n="5" style="--x:193;--y:197;--bw:142;--bh:40"></i>
+      <i class="mk" data-n="6" style="--x:40;--y:500;--bw:295;--bh:57"></i>
+      <figcaption>결제를 누르면 영수증</figcaption>
+    </figure>
+  </div>
+  <ol class="steps red">
+    <li><b>당일결제내역</b>은 오늘 받은 결제, <b>과거 결제 취소</b>는 지난 결제를 결제번호로 찾아 취소하는 곳입니다.</li>
+    <li><b>당일 순매출</b>: 오늘 결제 − 오늘 취소. 지난 날의 매출은 <b>정산</b> 메뉴에서 봅니다.</li>
+    <li><b>전체 · 완료 · 취소</b>로 골라 봅니다.</li>
+    <li>결제마다 날짜와 시각, 결제번호, 금액이 나옵니다. 5건씩 나뉘어 아래 <b>이전 · 다음</b>으로 넘깁니다. <b>영수증 보기</b>를 누르면 영수증이 열립니다.</li>
+    <li><b>결제번호</b>(PAY-0041 같은 번호): 손님의 영수증에도 같은 번호가 있습니다. 손님이 취소를 요청하면 이 번호로 찾습니다.</li>
+    <li><b>결제 취소</b>를 누르고 "전액 취소할까요?"에서 <b>취소하기</b>를 누르면 취소됩니다. 손님이 쓴 데브머니와 캐시백은 손님 지갑으로 돌아가고, 손님 이용내역에 결제 취소가 나타납니다.</li>
+  </ol>
+  <h3>지난 결제를 취소할 때</h3>
+  <ol class="steps">
+    <li><b>과거 결제 취소</b> 탭에서 손님에게 받은 결제번호(예: PAY-0034)를 입력하고 <b>조회</b>를 누릅니다.</li>
+    <li>영수증을 확인하고 <b>결제 취소</b>를 누릅니다.</li>
+    <li>취소한 금액은 <b>취소한 날</b>의 매출에서 빠집니다. 그날 매출이 모자라면 다음 날로 이월됩니다(4장).</li>
+  </ol>
+  <div class="box amber"><span class="t">취소는 되돌릴 수 없습니다</span>이미 취소한 결제는 다시 완료로 바꿀 수 없습니다. 손님에게 새 QR로 다시 결제를 받아 주세요.</div>
+</section>
+
+<!-- 4. 정산 -->
+<section class="page">
+  <h2>4. 매출과 정산</h2>
+  <div class="shots">
+    <figure class="ph" style="--ch:640">
+      <div class="scr"><img src="img/05-daily.jpg" alt="일 정산"></div>
+      <i class="mk" data-n="1" style="--x:16;--y:109;--bw:343;--bh:42"></i>
+      <i class="mk" data-n="2" style="--x:16;--y:157;--bw:316;--bh:42"></i>
+      <i class="mk" data-n="3" style="--x:37;--y:218;--bw:301;--bh:112"></i>
+      <i class="mk" data-n="4" style="--x:37;--y:356;--bw:301;--bh:192"></i>
+      <figcaption>일 정산</figcaption>
+    </figure>
+    <figure class="ph" style="--ch:580">
+      <div class="scr"><img src="img/06-monthly.jpg" alt="월 정산"></div>
+      <i class="mk" data-n="5" style="--x:16;--y:158;--bw:343;--bh:120"></i>
+      <i class="mk" data-n="6" style="--x:16;--y:327;--bw:343;--bh:205"></i>
+      <figcaption>월 정산</figcaption>
+    </figure>
+  </div>
+  <ol class="steps red">
+    <li><b>일 정산 · 월 정산</b>을 고릅니다.</li>
+    <li>기간을 고릅니다: <b>어제 · 7일 · 1개월 · 3개월 · 직접 설정</b>. 여러 날을 고르면 날짜별 목록이 나오고, 날짜를 누르면 자세히 펼쳐집니다.</li>
+    <li><b>확정 정산액</b>: 그날 내가 받을 금액으로 확정된 돈입니다.</li>
+    <li>계산 내역: <b>결제 − 취소 = 순매출</b>, 순매출 + 전일 이월 = 확정 정산액. 취소가 많아 마이너스가 되면 확정액은 0원이고 모자란 금액은 <b>다음 날 이월</b>에 나옵니다.</li>
+    <li><b>내 계좌 잔액</b>: 월 정산 지급액이 이 계좌로 바로 들어옵니다.</li>
+    <li><b>월 정산 내역</b>: 달마다 지급액과 지급 시각, <span class="tag">지급 완료</span> 여부가 나옵니다.</li>
+  </ol>
+  <div class="box green"><span class="t">언제 계산되고 언제 들어오나요</span>
+    · 전날 매출은 <b>매일 새벽</b> 일 정산으로 확정되어 아침에 <b>어제</b>에서 볼 수 있습니다.<br>
+    · 한 달 확정액의 합계는 <b>다음 달 1일 새벽</b>에 내 계좌로 지급됩니다.<br>
+    · 지급이 실패한 건은 다음 날 다시 지급을 시도합니다.</div>
+</section>
+
+<!-- 5. 마이페이지 -->
+<section class="page">
+  <h2>5. 마이페이지</h2>
+  <div class="row">
+    <figure class="ph" style="--ch:660">
+      <div class="scr"><img src="img/07-edit.jpg" alt="마이페이지"></div>
+      <i class="mk right" data-n="1" style="--x:248;--y:49;--bw:92;--bh:36"></i>
+      <i class="mk" data-n="2" style="--x:16;--y:203;--bw:343;--bh:145"></i>
+      <i class="mk" data-n="3" style="--x:16;--y:355;--bw:343;--bh:70"></i>
+      <i class="mk" data-n="4" style="--x:16;--y:427;--bw:343;--bh:57"></i>
+      <i class="mk" data-n="5" style="--x:16;--y:488;--bw:343;--bh:150"></i>
+    </figure>
+    <div class="txt">
+      <ol class="steps red">
+        <li><b>사용 방법</b>: 이 설명서를 새 탭으로 엽니다.</li>
+        <li><b>가맹점명과 주소</b>: 손님의 가맹점 찾기와 결제 화면에 나오는 정보입니다.</li>
+        <li><b>위치</b>: 주소로 찾은 지도 위치입니다. 주소를 바꿔 저장하면 위치도 새 주소로 바뀝니다.</li>
+        <li><b>수정</b>을 누르면 가맹점명을 고치고 주소를 다시 검색할 수 있습니다. <b>저장</b>을 눌러야 반영됩니다.</li>
+        <li><b>가맹점 해지</b>, <b>로그아웃</b>, <b>회원 탈퇴</b>.</li>
+      </ol>
+      <div class="box amber"><span class="t">가맹점 해지와 회원 탈퇴</span>
+        · 해지를 신청하면 새 결제를 받을 수 없습니다. 신청 뒤 정산이 모두 끝나면 해지가 완료되고, <b>남은 정산금은 내 계좌로</b> 들어옵니다.<br>
+        · 취소로 쌓인 갚을 금액(이월)은 아직 지급되지 않은 정산금에서 뺍니다. 계좌 잔액은 내 돈이라 쓰지 않습니다.<br>
+        · 해지한 뒤에도 정산과 결제 내역은 볼 수 있습니다.<br>
+        · <b>회원 탈퇴는 해지 정산이 끝난 뒤</b>에 할 수 있고, 탈퇴 후 1개월 동안은 같은 이메일·전화번호로 다시 가입할 수 없습니다.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 6. 자주 묻는 질문 -->
+<section class="page">
+  <h2>6. 자주 묻는 질문</h2>
+  <table>
+    <tr><th style="width:36%">질문</th><th>답</th></tr>
+    <tr><td><b>손님이 결제했는데 화면이 그대로예요</b></td><td>QR 상태가 <b>결제완료</b>로 바뀌는지 잠시 기다려 보세요. 그래도 그대로면 <b>결제 내역</b>에서 방금 결제가 있는지 확인합니다.</td></tr>
+    <tr><td><b>QR이 만료됐어요</b></td><td>QR은 3분 동안만 쓸 수 있습니다. 같은 금액으로 새 QR을 만들어 주세요.</td></tr>
+    <tr><td><b>어제 결제를 취소하고 싶어요</b></td><td><b>결제 내역 → 과거 결제 취소</b>에서 손님 영수증의 결제번호로 찾아 취소합니다. 취소 금액은 오늘 매출에서 빠집니다.</td></tr>
+    <tr><td><b>확정 정산액이 0원이에요</b></td><td>그날 취소가 결제보다 많았거나 전날에서 이월된 금액이 있었기 때문입니다. 모자란 금액은 <b>다음 날 이월</b>로 넘어갑니다.</td></tr>
+    <tr><td><b>어제 정산이 안 보여요</b></td><td>일 정산은 매일 새벽에 확정됩니다. 확정 전이면 아직 나오지 않으니 잠시 뒤 다시 확인해 주세요.</td></tr>
+    <tr><td><b>정산금은 어디로 들어오나요</b></td><td>월 정산 화면의 <b>내 계좌</b>로 다음 달 1일에 들어옵니다.</td></tr>
+    <tr><td><b>"적립 제외 가맹점"이라고 나와요</b></td><td>결제는 그대로 받을 수 있지만 손님에게 캐시백이 적립되지 않습니다. 마이페이지 안내에 따라 매출 증빙을 내면 적립 가능 가맹점이 됩니다.</td></tr>
+  </table>
+</section>
+
+</body>
+</html>

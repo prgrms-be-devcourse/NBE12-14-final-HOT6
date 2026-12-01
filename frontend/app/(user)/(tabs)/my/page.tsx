@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import GuideLink from "@/components/GuideLink";
 import LogoutLink from "@/components/LogoutLink";
 import Header from "@/components/Header";
 import { getCashbackSummary } from "@/lib/cashbackApi";
@@ -9,9 +10,9 @@ import { won } from "@/lib/format";
 import { useLoad } from "@/lib/useLoad";
 import { getMyInfo } from "@/lib/userApi";
 
+// 결제 내역은 이용내역의 "결제·결제 취소" 필터로 본다(같은 결제를 두 메뉴에서 보여 주지 않는다)
 const MENUS = [
   { href: "/wallet/history?from=my", label: "이용내역" },
-  { href: "/pay/history", label: "결제 내역" },
   { href: "/cashback", label: "캐시백 내역" },
   { href: "/notices?from=my", label: "공지사항" },
 ];
@@ -22,7 +23,7 @@ export default function MyPage() {
   const summary = useLoad(getCashbackSummary, []);
   return (
     <>
-      <Header title="마이페이지" />
+      <Header title="마이페이지" right={<GuideLink href="/guide/user-guide.pdf" />} />
       <div className="space-y-3 px-5 pb-4">
         {me.error && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-[13px] font-medium text-red-600">{me.error}</p>}
         <section className="card flex items-center justify-between">

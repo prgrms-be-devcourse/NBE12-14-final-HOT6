@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import GuideLink from "@/components/GuideLink";
 import Header from "@/components/Header";
 import LogoutLink from "@/components/LogoutLink";
 import AddressSearch from "@/components/AddressSearch";
@@ -68,7 +69,7 @@ export default function MerchantEditPage() {
 
   return (
     <>
-      <Header title="마이페이지" />
+      <Header title="마이페이지" right={<GuideLink href="/guide/merchant-guide.pdf" />} />
       <div className="space-y-3 px-5 pb-5">
         <div className="card !p-3.5">
           <div className="font-semibold">{f.name}</div>
