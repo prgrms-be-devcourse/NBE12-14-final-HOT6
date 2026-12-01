@@ -3,6 +3,9 @@
 import { useState } from "react";
 import { runClosureSettlement, runDailySettlement, runMonthlySettlement } from "@/lib/endpoints";
 import { BTN_PRIMARY, INPUT, PANEL, errText, openPicker } from "./common";
+import ClosureDetail from "./ClosureDetail";
+import DailyDetail from "./DailyDetail";
+import MonthlyDetail from "./MonthlyDetail";
 import RunResult, { type RunOutcome } from "./RunResult";
 
 export type SettleKind = "daily" | "monthly" | "closure";
@@ -34,6 +37,7 @@ export default function SettlePanel({ kind }: { kind: SettleKind }) {
   const [month, setMonth] = useState("");
   const [running, setRunning] = useState(false);
   const [outcome, setOutcome] = useState<RunOutcome | null>(null);
+  const [ran, setRan] = useState(0); // 정산을 실행한 횟수. 바뀌면 아래 내역을 다시 읽는다
 
   const run = async () => {
     setRunning(true);
@@ -83,29 +87,35 @@ export default function SettlePanel({ kind }: { kind: SettleKind }) {
       setOutcome({ ok: false, title: "정산을 실행하지 못했어요", items: [], notes: [errText(e, "잠시 뒤에 다시 시도해 주세요")] });
     } finally {
       setRunning(false);
+      setRan((n) => n + 1);
     }
   };
 
   return (
-    <section className={PANEL} aria-labelledby={`${kind}-heading`}>
-      <h2 id={`${kind}-heading`} className="px-6 pt-[18px] text-lg font-bold">{TITLE[kind]} 실행</h2>
-      <div className="px-6 pt-4 pb-5">
-        <div className="flex flex-wrap items-end gap-2.5">
-          {kind === "daily" && (
-            <label className="block"><span className="label">정산일</span><input type="date" className={INPUT} value={date} onChange={(e) => setDate(e.target.value)} onClick={openPicker} /></label>
-          )}
-          {kind === "monthly" && (
-            <label className="block"><span className="label">정산월</span><input type="month" className={INPUT} value={month} onChange={(e) => setMonth(e.target.value)} onClick={openPicker} /></label>
-          )}
-          <button type="button" onClick={run} disabled={running} className={BTN_PRIMARY}>{running ? "실행 중…" : "정산 실행"}</button>
+    <div className="space-y-5">
+      <section className={PANEL} aria-labelledby={`${kind}-heading`}>
+        <h2 id={`${kind}-heading`} className="px-6 pt-[18px] text-lg font-bold">{TITLE[kind]} 실행</h2>
+        <div className="px-6 pt-4 pb-5">
+          <div className="flex flex-wrap items-end gap-2.5">
+            {kind === "daily" && (
+              <label className="block"><span className="label">정산일</span><input type="date" className={INPUT} value={date} onChange={(e) => setDate(e.target.value)} onClick={openPicker} /></label>
+            )}
+            {kind === "monthly" && (
+              <label className="block"><span className="label">정산월</span><input type="month" className={INPUT} value={month} onChange={(e) => setMonth(e.target.value)} onClick={openPicker} /></label>
+            )}
+            <button type="button" onClick={run} disabled={running} className={BTN_PRIMARY}>{running ? "실행 중…" : "정산 실행"}</button>
+          </div>
+          {outcome && <RunResult outcome={outcome} />}
+          <ul className="mt-5 flex list-none flex-col gap-2 border-t border-slate-200 pt-4 text-[15px] leading-snug text-slate-600">
+            {NOTES[kind].map((line) => (
+              <li key={line} className="relative pl-4 before:absolute before:top-[7px] before:left-0 before:h-[5px] before:w-[5px] before:rounded-full before:bg-brand-200">{line}</li>
+            ))}
+          </ul>
         </div>
-        {outcome && <RunResult outcome={outcome} />}
-        <ul className="mt-5 flex list-none flex-col gap-2 border-t border-slate-200 pt-4 text-[15px] leading-snug text-slate-600">
-          {NOTES[kind].map((line) => (
-            <li key={line} className="relative pl-4 before:absolute before:top-[7px] before:left-0 before:h-[5px] before:w-[5px] before:rounded-full before:bg-brand-200">{line}</li>
-          ))}
-        </ul>
-      </div>
-    </section>
+      </section>
+      {kind === "daily" && <DailyDetail refresh={ran} />}
+      {kind === "monthly" && <MonthlyDetail refresh={ran} />}
+      {kind === "closure" && <ClosureDetail refresh={ran} />}
+    </div>
   );
 }
