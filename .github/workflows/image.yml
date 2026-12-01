@@ -89,9 +89,10 @@ jobs:
           set -euo pipefail
           TAG="${GITHUB_SHA::12}"
 
+          # 태그 필터는 다른 필터와 함께 쓸 수 없어서(ValidationException), 온라인 여부는 결과에서 거른다
           online="$(aws ssm describe-instance-information \
-            --filters "Key=tag:Name,Values=${SERVER_TAG_NAME}" "Key=PingStatus,Values=Online" \
-            --query 'length(InstanceInformationList)' --output text)"
+            --filters "Key=tag:Name,Values=${SERVER_TAG_NAME}" \
+            --query "length(InstanceInformationList[?PingStatus=='Online'])" --output text)"
           if [ "$online" != "1" ]; then
             echo "::error::서버가 꺼져 있거나 SSM 에 연결되어 있지 않습니다. 서버가 켜진 뒤(평일 09~18시) Re-run failed jobs 로 다시 실행하세요"
             exit 1
