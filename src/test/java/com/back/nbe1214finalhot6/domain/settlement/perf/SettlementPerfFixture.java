@@ -131,8 +131,10 @@ public class SettlementPerfFixture {
   /** 월 정산 지급을 받을 점주 한 명과 그 점주의 월 지급 기대액. */
   public record Payee(Long ownerId, long payout) {}
 
-  /** 준비한 한 달치 데이터와 월 정산 결과의 기대값. 가맹점마다 점주 계좌가 따로 있다. */
-  public record MonthPlan(YearMonth month, Map<Long, Payee> payees) {
+  /**
+   * 준비한 한 달치 데이터와 월 정산 결과의 기대값. 가맹점마다 점주 계좌가 따로 있고, {@code accountless} 는 계좌를 일부러 만들지 않은 점주다.
+   */
+  public record MonthPlan(YearMonth month, Map<Long, Payee> payees, List<Long> accountless) {
 
     /** 월 정산 줄이 가맹점 수만큼이고 지급액이 기대값과 같은지. */
     public boolean matches(List<MonthlyRow> rows) {
@@ -159,14 +161,24 @@ public class SettlementPerfFixture {
    * 계좌 잔액으로 확인한다. 월 정산은 모든 가맹점의 그 달 일 정산을 합치므로, 결제·정산이 없는 새 달을 쓴다.
    */
   public MonthPlan prepareMonth(int merchants) {
+    return prepareMonth(merchants, 0);
+  }
+
+  /** 뒤쪽 {@code withoutAccount} 곳의 점주는 계좌를 만들지 않는다. 지급이 실패하는 가맹점을 흉내 낸다. */
+  public MonthPlan prepareMonth(int merchants, int withoutAccount) {
     YearMonth month = freshMonth();
     LocalDate date = month.atDay(15);
     clock.set(date.atTime(9, 0).atZone(clock.getZone()).toInstant());
 
     Map<Long, Payee> payees = new LinkedHashMap<>();
+    List<Long> accountless = new ArrayList<>();
     for (int m = 1; m <= merchants; m++) {
       Long ownerId = OWNER_SEQ.incrementAndGet();
-      accountRepository.save(Account.createEmpty(ownerId, LocalDateTime.now(clock)));
+      if (m > merchants - withoutAccount) {
+        accountless.add(ownerId);
+      } else {
+        openAccount(ownerId);
+      }
       Long merchantId = newMerchant(ownerId, m);
       Expected expected = sellAndCancel(merchantId, m);
       payees.put(merchantId, new Payee(ownerId, expected.netSales()));
@@ -179,7 +191,12 @@ public class SettlementPerfFixture {
     }
 
     clock.set(month.plusMonths(1).atDay(1).atTime(9, 0).atZone(clock.getZone()).toInstant());
-    return new MonthPlan(month, payees);
+    return new MonthPlan(month, payees, accountless);
+  }
+
+  /** 점주의 빈 모의계좌를 만든다. */
+  public void openAccount(Long ownerId) {
+    accountRepository.save(Account.createEmpty(ownerId, LocalDateTime.now(clock)));
   }
 
   /** 그달 가맹점별 월 정산 줄(DB 현재 값). */
