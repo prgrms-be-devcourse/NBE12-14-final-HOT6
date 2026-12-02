@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# 사용법: k6/run.sh <시나리오 파일> [k6 옵션...]
+#   예) k6/run.sh k6/scenarios/r1-payment.js -e PROFILE=full -e ROUND=1
+# 결과 JSON의 environment 항목(하네스와 같은 항목)을 채워서 k6를 실행한다. 저장소 루트에서 실행한다.
+set -euo pipefail
+
+scenario="$1"
+shift
+
+commit="$(git rev-parse --short HEAD)"
+if [ -n "$(git status --porcelain -- src build.gradle build.gradle.kts 2>/dev/null)" ]; then
+  dirty=true
+else
+  dirty=false
+fi
+
+pg_version="$(docker exec devpay-db psql -U devpay -d devpay -tAc 'show server_version' 2>/dev/null | tr -d '\r' || true)"
+java_version="$(java -version 2>&1 | head -1 | sed -E 's/.*"([^"]+)".*/\1/' || true)"
+# Windows는 NUMBER_OF_PROCESSORS, Linux는 nproc, Mac은 sysctl로 코어 수를 읽는다.
+cpus="${NUMBER_OF_PROCESSORS:-$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo '')}"
+# 백엔드에 커넥션 풀 설정이 없어 HikariCP 기본값(10)이다. 설정을 바꿨다면 POOL_SIZE로 덮어쓴다.
+pool_size="${POOL_SIZE:-10}"
+
+exec k6 run \
+  -e COMMIT="$commit" \
+  -e DIRTY="$dirty" \
+  -e PG_VERSION="$pg_version" \
+  -e JAVA_VERSION="$java_version" \
+  -e CPUS="$cpus" \
+  -e POOL_SIZE="$pool_size" \
+  "$@" "$scenario"
