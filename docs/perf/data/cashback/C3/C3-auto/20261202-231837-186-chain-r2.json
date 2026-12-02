@@ -1,0 +1,68 @@
+{
+  "scenario": "cashback/C3/C3-auto",
+  "label": "chain-r2",
+  "environment": {
+    "commit": "6cd3f4ef",
+    "dirty": true,
+    "postgresVersion": "17.12 (Debian 17.12-1.pgdg13+1)",
+    "poolSize": 10,
+    "executedAt": "2026-12-02T23:18:37.186243900",
+    "javaVersion": "25",
+    "cpus": 12
+  },
+  "conditions": {
+    "threads": 60,
+    "amount": 10000,
+    "variant": "",
+    "run": "20261202-231824",
+    "proxy": false,
+    "lock_log": false,
+    "n": 60,
+    "allocated": 10000,
+    "round": 2,
+    "rounds": 5
+  },
+  "wallMs": 373.57,
+  "counts": {
+    "BUDGET_EXHAUSTED": 28,
+    "RESERVED": 32
+  },
+  "latencyMs": {
+    "n": 60,
+    "min": 16.4,
+    "p50": 200.72,
+    "p95": 356.12,
+    "max": 372.92
+  },
+  "groups": {
+    "reserve": {
+      "counts": {
+        "BUDGET_EXHAUSTED": 28,
+        "RESERVED": 32
+      },
+      "latencyMs": {
+        "n": 60,
+        "min": 16.4,
+        "p50": 200.72,
+        "p95": 356.12,
+        "max": 372.92
+      }
+    }
+  },
+  "checks": {
+    "invariantsOk": true,
+    "reserved": 32,
+    "expectReserved": 32,
+    "exhausted": 28,
+    "finalStatus": "STOPPED",
+    "history": "[ACTIVE>NOTICED:AUTO_NOTICE_LINE, NOTICED>STOPPED:AUTO_EMERGENCY_LINE]",
+    "stopScheduledSet": true,
+    "monthlyReserved": 9600,
+    "annualReservedDelta": 9600,
+    "pendingRows": 32,
+    "excludedRows": 28,
+    "limitUsedSum": 9600,
+    "walletsWithLimit": 32
+  },
+  "exampleMessages": {}
+}
