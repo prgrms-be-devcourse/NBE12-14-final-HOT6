@@ -134,6 +134,23 @@ class CashbackStopTransitionPerfTest {
     run("C3-pay", PAY_CASES, this::payRound);
   }
 
+  @Test
+  @DisplayName("C3-auto reserve 도중 자동 공지선·긴급선 도달: 전이 지점이 정확하고 이력은 한 번씩, 중단 뒤 적립 0")
+  void C3_auto_자동_공지선_전환_중_적립() {
+    String scenario = observer.scenario("C3-auto");
+    List<String> violations = new ArrayList<>();
+    observer.reset();
+    for (AutoCase c : AUTO_CASES) {
+      Map<String, Object> conditions = new LinkedHashMap<>(PerfObserver.conditions(c.n(), "amount", AMOUNT));
+      conditions.put("n", c.n());
+      conditions.put("allocated", c.allocated());
+      violations.addAll(
+          PerfRounds.measure(
+              scenario, c.label(), conditions, PerfRounds.rounds(), true, TIMEOUT, env, () -> autoRound(c)));
+    }
+    assertThat(violations).as("불변 조건 위반").isEmpty();
+  }
+
   private void run(String base, List<Case> cases, java.util.function.Function<Case, Round> prepare) {
     String scenario = observer.scenario(base);
     List<String> violations = new ArrayList<>();
@@ -296,6 +313,113 @@ class CashbackStopTransitionPerfTest {
                   "walletsWithLimit", limits[1],
                   "stopExecP50Ms", execMs(stopNanos, 50),
                   "stopExecMaxMs", execMs(stopNanos, 100)));
+        });
+  }
+
+  // ---------- 라운드: reserve 만으로 자동 전이 (공지선·긴급선) ----------
+
+  /**
+   * 월 배정 allocated 에서 요청이 건당 EARN 씩 확보하면 대비금(배정 10%)과 긴급선(대비금의 50%)을 넘는 지점이 정해진다. 확보는 월 예산 행을 잠근 채 이뤄지고
+   * 전이 판정도 같은 트랜잭션이라, 요청이 몇 개 동시에 오든 전이가 일어나는 건수와 이력이 같아야 한다.
+   */
+  private record AutoCase(String label, long allocated, int n, long expectReserved, String expectHistory, String expectStatus) {}
+
+  private static final List<AutoCase> AUTO_CASES =
+      List.of(
+          // 배정 10,000: 공지선은 남은 1,000(30건째), 긴급선은 남은 500(32건째). 32건만 적립되고 28건은 거절
+          new AutoCase(
+              "chain", 10_000, 60, 32,
+              "[ACTIVE>NOTICED:AUTO_NOTICE_LINE, NOTICED>STOPPED:AUTO_EMERGENCY_LINE]", "STOPPED"),
+          // 배정 19,500: 공지선은 59건째, 긴급선은 62건째라 60건으로는 닿지 않는다. 공지 뒤에도 적립은 계속
+          new AutoCase("notice", 19_500, 60, 60, "[ACTIVE>NOTICED:AUTO_NOTICE_LINE]", "NOTICED"));
+
+  private Round autoRound(AutoCase c) {
+    int seq = MONTH_SEQ.getAndIncrement();
+    YearMonth month = YearMonth.of(FIRST_YEAR + seq / 12, seq % 12 + 1);
+    clock.reset();
+    budgetService.createAnnualIfAbsent(month.getYear(), ANNUAL_TOTAL);
+    budgetService.putMonthly(
+        month.getYear(), month.getMonthValue(), new MonthlyBudgetRequest(c.allocated(), RATE));
+    LocalDateTime requestedAt = month.atDay(15).atTime(12, 0);
+    clock.set(requestedAt.atZone(ZoneId.of("Asia/Seoul")).toInstant());
+    long annualBefore = annualReserved(month);
+    long budgetId = budgetId(month);
+
+    List<Task> tasks = new ArrayList<>();
+    long firstPaymentId = PAYMENT_SEQ.get() + 1;
+    long firstWallet = 0;
+    Semaphore inFlight = new Semaphore(IN_FLIGHT);
+    for (int i = 0; i < c.n(); i++) {
+      Long walletId = fixture.wallet(0);
+      if (i == 0) {
+        firstWallet = walletId;
+      }
+      CashbackReserveRequest request =
+          new CashbackReserveRequest(PAYMENT_SEQ.incrementAndGet(), walletId, true, AMOUNT, requestedAt);
+      tasks.add(
+          Task.of(
+              "reserve",
+              () -> {
+                inFlight.acquire();
+                try {
+                  CashbackReserveResponse r = cashbackService.reserve(request);
+                  return r.exclusionReason() == CashbackExclusionReason.NONE
+                      ? "RESERVED"
+                      : r.exclusionReason().name();
+                } finally {
+                  inFlight.release();
+                }
+              }));
+    }
+    long lastPaymentId = PAYMENT_SEQ.get();
+    long walletFrom = firstWallet;
+    long walletTo = firstWallet + c.n() - 1;
+
+    return Round.of(
+        tasks,
+        result -> {
+          Map<String, Long> labels = result.counts("reserve");
+          long reserved = labels.getOrDefault("RESERVED", 0L);
+          long exhausted = labels.getOrDefault(CashbackExclusionReason.BUDGET_EXHAUSTED.name(), 0L);
+          long monthlyReserved = monthlyReserved(month);
+          long annualDelta = annualReserved(month) - annualBefore;
+          long pending = earnings(firstPaymentId, lastPaymentId, "PENDING", null);
+          long excluded = earnings(firstPaymentId, lastPaymentId, "EXCLUDED", "BUDGET_EXHAUSTED");
+          long[] limits = limitUsage(walletFrom, walletTo, month);
+          String status =
+              jdbc.queryForObject("select status from cashback_monthly_budget where id = ?", String.class, budgetId);
+          List<String> history = history(budgetId);
+          boolean scheduledSet =
+              count("select count(*) from cashback_monthly_budget where id = ? and stop_scheduled_at is not null", budgetId) == 1;
+
+          boolean ok =
+              reserved == c.expectReserved()
+                  && reserved + exhausted == c.n()
+                  && labels.size() == ((reserved > 0 ? 1 : 0) + (exhausted > 0 ? 1 : 0))
+                  && c.expectStatus().equals(status)
+                  && history.toString().equals(c.expectHistory())
+                  && scheduledSet
+                  && monthlyReserved == reserved * EARN
+                  && annualDelta == reserved * EARN
+                  && pending == reserved
+                  && excluded == exhausted
+                  && limits[0] == reserved * EARN
+                  && limits[1] == reserved;
+          return new LinkedHashMap<>(
+              PerfRounds.checks(
+                  ok,
+                  "reserved", reserved,
+                  "expectReserved", c.expectReserved(),
+                  "exhausted", exhausted,
+                  "finalStatus", status,
+                  "history", history.toString(),
+                  "stopScheduledSet", scheduledSet,
+                  "monthlyReserved", monthlyReserved,
+                  "annualReservedDelta", annualDelta,
+                  "pendingRows", pending,
+                  "excludedRows", excluded,
+                  "limitUsedSum", limits[0],
+                  "walletsWithLimit", limits[1]));
         });
   }
 
