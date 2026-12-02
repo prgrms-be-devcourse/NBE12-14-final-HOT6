@@ -141,19 +141,25 @@ where d.merchant_id = <번호>
 order by d.settlement_date;`,
   },
   MONTHLY_PAYOUT: {
-    meaning: "월 지급액이 일 정산 확정액의 합과, 지급 완료 건은 점주 계좌 원장의 정산 입금과 같은지 비교해요. 대상은 기준일까지 끝난 가장 최근 달이에요",
-    causes: ["MISSING: 그 달의 월 정산 건이 없어요. 월 정산을 아직 실행하지 않았거나 지급 대상 금액이 있는데 건이 만들어지지 않았어요", "AMOUNT: 월 지급액이 일 정산 확정액의 합(해지 차감 제외)과 달라요. 월 정산 뒤에 일 정산이 바뀌었을 수 있어요", "LEDGER: 지급 완료인데 점주 계좌 원장에 같은 금액의 정산 입금(SETTLEMENT_PAYOUT)이 없어요. 옛 테스트 데이터가 남은 경우에 자주 보여요"],
-    steps: ["불일치 대상의 가맹점 번호를 아래 쿼리의 <번호>에 넣어 실행해요", "payout_amount와 confirmed_sum이 같고, 지급 완료(PAID)이면 payout_ledger도 같아야 해요", "MISSING이면 월 정산을 그 달로 실행해요(이미 있는 정산은 건너뛰어요). 그 밖의 경우는 원인을 확인한 뒤 담당자와 처리 방법을 정해요"],
-    query: `select m.id, m.settlement_month, m.payout_amount, m.status, m.paid_at,
-       (select coalesce(sum(d.confirmed_amount), 0) from daily_settlement d
-         where d.merchant_id = m.merchant_id
-           and d.settlement_date >= m.settlement_month
-           and d.settlement_date < m.settlement_month + interval '1 month') as confirmed_sum,
-       (select t.amount from account_transaction t
-         where t.type = 'SETTLEMENT_PAYOUT' and t.ref_key = m.id) as payout_ledger
-from monthly_settlement m
-where m.merchant_id = <번호>
-order by m.settlement_month desc;`,
+    meaning: "월 지급액이 일 정산 확정액의 합에서 해지 차감액을 뺀 값과, 지급 완료 건은 점주 계좌 원장의 정산 입금과 같은지 비교해요. 해지 차감이 없는 달은 차감액이 0이에요. 대상은 기준일까지 끝난 가장 최근 달이에요",
+    causes: ["MISSING: 그 달의 월 정산 건이 없어요. 월 정산을 아직 실행하지 않았거나 지급 대상 금액이 있는데 건이 만들어지지 않았어요", "AMOUNT: 월 지급액이 일 정산 확정액의 합에서 해지 차감액을 뺀 값과 달라요. 월 정산 뒤에 일 정산이나 해지 차감이 바뀌었을 수 있어요", "LEDGER: 지급 완료인데 점주 계좌 원장에 같은 금액의 정산 입금(SETTLEMENT_PAYOUT)이 없어요. 옛 테스트 데이터가 남은 경우에 자주 보여요"],
+    steps: ["불일치 대상의 가맹점 번호를 아래 쿼리의 <번호>에 넣어 실행해요", "payout_amount가 expected_payout(confirmed_sum - deduction_sum)과 같고, 지급 완료(PAID)이면 payout_ledger도 같아야 해요. 해지 차감이 있는 달은 payout_amount가 confirmed_sum보다 작은 것이 정상이에요", "MISSING이면 월 정산을 그 달로 실행해요(이미 있는 정산은 건너뛰어요). 그 밖의 경우는 원인을 확인한 뒤 담당자와 처리 방법을 정해요"],
+    query: `select s.*, s.confirmed_sum - s.deduction_sum as expected_payout
+from (
+  select m.id, m.settlement_month, m.payout_amount, m.status, m.paid_at,
+         (select coalesce(sum(d.confirmed_amount), 0) from daily_settlement d
+           where d.merchant_id = m.merchant_id
+             and d.settlement_date >= m.settlement_month
+             and d.settlement_date < m.settlement_month + interval '1 month') as confirmed_sum,
+         (select coalesce(sum(x.amount), 0) from merchant_closure_deduction x
+           where x.merchant_id = m.merchant_id
+             and x.settlement_month = m.settlement_month) as deduction_sum,
+         (select t.amount from account_transaction t
+           where t.type = 'SETTLEMENT_PAYOUT' and t.ref_key = m.id) as payout_ledger
+  from monthly_settlement m
+  where m.merchant_id = <번호>
+) s
+order by s.settlement_month desc;`,
   },
   MERCHANT_CLOSURE: {
     meaning: "해지가 끝난 가맹점마다 돈 관계가 빠짐없이 정리됐는지 비교해요",
