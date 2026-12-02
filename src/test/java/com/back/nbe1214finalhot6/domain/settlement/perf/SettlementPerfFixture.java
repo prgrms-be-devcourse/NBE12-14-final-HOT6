@@ -248,6 +248,21 @@ public class SettlementPerfFixture {
         merchantId);
   }
 
+  /** 시계를 그 시각으로 옮긴다. 시각을 직접 정해야 하는 경계 상황용이다. */
+  public void at(LocalDateTime time) {
+    clock.set(time.atZone(clock.getZone()).toInstant());
+  }
+
+  /**
+   * 해지 기록과 차감 기록을 지우고 가맹점을 영업 중으로 되돌린다. 해지 대사(11번)는 해지 완료 가맹점을 기준일과 상관없이 모두 보므로, 일부러 청산되지 않은 돈을 만든 측정이 이후
+   * 대사를 오염시키지 않게 할 때 쓴다.
+   */
+  public void undoClosure(Long merchantId) {
+    jdbc.update("delete from merchant_closure_deduction where merchant_id = ?", merchantId);
+    jdbc.update("delete from merchant_closure where merchant_id = ?", merchantId);
+    jdbc.update("update merchant set status = 'ACTIVE' where id = ?", merchantId);
+  }
+
   public String merchantStatus(Long merchantId) {
     return jdbc.queryForObject("select status from merchant where id = ?", String.class, merchantId);
   }
