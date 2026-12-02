@@ -15,9 +15,9 @@ import org.junit.jupiter.api.Test;
 class PerfTaskWiringTest {
 
   @Test
-  @DisplayName("perfTest 는 결과 폴더(docs/perf/data)와 커밋 해시를 넘긴다")
+  @DisplayName("perfTest 는 결과 폴더(docs/perf/data/payment)와 커밋 해시를 넘긴다")
   void 작업_설정() {
-    assertThat(System.getProperty("perf.outputDir")).endsWith("docs/perf/data");
+    assertThat(System.getProperty("perf.outputDir")).endsWith("docs/perf/data/payment");
     assertThat(System.getProperty("perf.commit")).isNotBlank().isNotEqualTo("unknown");
     assertThat(System.getProperty("perf.dirty")).isIn("true", "false");
   }
