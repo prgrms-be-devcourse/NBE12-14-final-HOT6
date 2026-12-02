@@ -36,11 +36,10 @@ export const getEarningStatuses = async () => new Map((await getAllEarnings()).m
 
 const newestFirst = (a: { at: string }, b: { at: string }) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0);
 
-// 이용내역: 결제(완료·취소), 결제 취소, 데브머니 충전·환불
-// 취소한 결제는 결제한 시각의 결제 항목(취소선)과 별도로, 취소한 시각에 결제 취소 항목을 하나 더 둔다.
-// 최신순 목록이라 지난 결제를 오늘 취소해도 맨 위에서 보이게 하기 위해서다
+// 이용내역: 결제(완료·취소)와 데브머니 충전·환불
+// 취소한 결제도 항목은 하나다. 최신순 목록이라 지난 결제를 오늘 취소해도 맨 위에서 보이도록 취소한 시각(at)에 둔다
 export type UsageItem =
-  | { kind: "payment" | "cancel"; key: string; at: string; payment: UserPaymentItem; earningStatus?: EarningStatus }
+  | { kind: "payment"; key: string; at: string; payment: UserPaymentItem; earningStatus?: EarningStatus }
   | { kind: "charge" | "refund"; key: string; at: string; amount: number; balanceAfter: number };
 
 export async function getUsageHistory(): Promise<UsageItem[]> {
@@ -50,22 +49,17 @@ export async function getUsageHistory(): Promise<UsageItem[]> {
     getEarningStatuses(),
   ]);
   const paid: UsageItem[] = payments.map((payment) => ({
-    kind: "payment", key: `payment-${payment.paymentId}`, at: payment.completedAt ?? "", payment,
+    kind: "payment", key: `payment-${payment.paymentId}`,
+    at: (payment.status === "CANCELED" ? payment.canceledAt : null) ?? payment.completedAt ?? "", payment,
     earningStatus: statuses.get(payment.paymentId),
   }));
-  const canceled: UsageItem[] = payments
-    .filter((payment) => payment.status === "CANCELED" && payment.canceledAt)
-    .map((payment) => ({
-      kind: "cancel", key: `cancel-${payment.paymentId}`, at: payment.canceledAt ?? "", payment,
-      earningStatus: statuses.get(payment.paymentId),
-    }));
   const moves: UsageItem[] = transactions
     .filter((t) => t.type === "CHARGE" || t.type === "REFUND")
     .map((t) => ({
       kind: t.type === "CHARGE" ? "charge" : "refund", key: `wallet-${t.transactionId}`, at: t.createdAt,
       amount: Math.abs(t.amount), balanceAfter: t.balanceAfter,
     }));
-  return [...paid, ...canceled, ...moves].sort(newestFirst);
+  return [...paid, ...moves].sort(newestFirst);
 }
 
 // 캐시백 내역: 적립(예정·지급 완료·취소·회수·제외)과 결제에 쓴 캐시백. 가맹점 이름과 영수증 내용은 결제 내역에서 가져온다
