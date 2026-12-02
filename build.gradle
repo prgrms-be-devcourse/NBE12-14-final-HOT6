@@ -30,6 +30,8 @@ dependencies {
     developmentOnly 'org.springframework.boot:spring-boot-devtools'
     annotationProcessor 'org.projectlombok:lombok'
     testImplementation 'org.springframework.boot:spring-boot-starter-security-test'
+    // 측정 브랜치 전용(dev 에 머지하지 않음): 문장 계측
+    testImplementation 'net.ttddyy:datasource-proxy:1.11.0'
     testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
     testImplementation 'org.springframework.boot:spring-boot-starter-data-jpa-test'
     testCompileOnly 'org.projectlombok:lombok'
@@ -79,6 +81,8 @@ tasks.register('perfTest', Test) {
     systemProperty 'perf.threads', findProperty('perfThreads') ?: '2,10,50'
     systemProperty 'perf.rounds', findProperty('perfRounds') ?: '5'
     systemProperty 'perf.variant', findProperty('perfVariant') ?: ''
+    // 문장 계측(진단 실행 전용): -PperfProxy=true. 지연·TPS 를 재는 실행에서는 켜지 않는다
+    systemProperty 'perf.proxy', findProperty('perfProxy') ?: 'false'
     systemProperty 'perf.commit', gitOutput(['rev-parse', '--short', 'HEAD']).get()
     // 커밋하지 않은 수정이 있으면 측정한 코드가 커밋과 다를 수 있어 표시해 둔다
     systemProperty 'perf.dirty', String.valueOf(!gitOutput(['status', '--porcelain', '--', 'src']).get().isEmpty())
