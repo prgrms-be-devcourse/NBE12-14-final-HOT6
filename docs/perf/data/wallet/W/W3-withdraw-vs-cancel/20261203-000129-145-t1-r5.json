@@ -1,0 +1,88 @@
+{
+  "scenario": "wallet/W/W3-withdraw-vs-cancel",
+  "label": "t1-r5",
+  "environment": {
+    "commit": "3f79bdac",
+    "dirty": false,
+    "postgresVersion": "17.11 (Debian 17.11-1.pgdg13+2)",
+    "poolSize": 10,
+    "executedAt": "2026-12-03T00:01:29.145713",
+    "javaVersion": "25.0.2",
+    "cpus": 8
+  },
+  "conditions": {
+    "threads": 1,
+    "amount": 10000,
+    "variant": "",
+    "run": "20261202-w09",
+    "proxy": true,
+    "lock_log": false,
+    "round": 5,
+    "rounds": 5
+  },
+  "wallMs": 27.78,
+  "counts": {
+    "OK": 1,
+    "WAL-002": 1
+  },
+  "latencyMs": {
+    "n": 2,
+    "min": 25.08,
+    "p50": 25.08,
+    "p95": 27.76,
+    "max": 27.76
+  },
+  "groups": {
+    "cancel": {
+      "counts": {
+        "WAL-002": 1
+      },
+      "latencyMs": {
+        "n": 1,
+        "min": 27.76,
+        "p50": 27.76,
+        "p95": 27.76,
+        "max": 27.76
+      }
+    },
+    "settle": {
+      "counts": {
+        "OK": 1
+      },
+      "latencyMs": {
+        "n": 1,
+        "min": 25.08,
+        "p50": 25.08,
+        "p95": 25.08,
+        "max": 25.08
+      }
+    }
+  },
+  "checks": {
+    "invariantsOk": true,
+    "winner": "settle",
+    "walletBalance": 0,
+    "walletLedgerSum": 0,
+    "cancelLines": 0,
+    "refundLines": 0,
+    "accountBalance": 5000000,
+    "userStatus": "WITHDRAWN",
+    "earningStatus": "CANCELED",
+    "outcomes": "{OK=1, WAL-002=1}",
+    "throughput_rps": 71.99,
+    "ms_per_req": 13.89,
+    "error_rate_pct": 0.0,
+    "pool_pending_max": 0,
+    "pool_active_max": 0,
+    "pool_size": 10,
+    "pool_samples": 1,
+    "lock_wait_ratio_pct": 50.0,
+    "lock_wait_sample_pct": 100.0,
+    "db_samples": 2,
+    "deadlocks": 0,
+    "top_blockers": ["Blocker[pair=SELECT c.oid, a.attnum, a.attname, c.relname, n.nspname, a.attnotnull OR (t.typtype = 'd' AND t.typn <- select w1_0.id,w1_0.balance,w1_0.cashback_balance,w1_0.pending_cashback,w1_0.status,w1_0.updated_at,, count=1]"]
+  },
+  "exampleMessages": {
+    "WAL-002": "탈퇴한 회원의 지갑입니다"
+  }
+}

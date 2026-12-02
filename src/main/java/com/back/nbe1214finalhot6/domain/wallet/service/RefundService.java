@@ -34,6 +34,7 @@ public class RefundService {
   private final AccountTransactionRepository accountTransactionRepository;
   private final RefundRepository refundRepository;
   private final WalletService walletService;
+  private final WalletLockTimeout lockTimeout;
   private final EntityManager entityManager;
   private final Clock clock;
 
@@ -46,11 +47,15 @@ public class RefundService {
    * @param walletId 환불할 지갑
    * @param amount 환불액(양수)
    * @param idempotencyKey 멱등키. 같은 지갑의 같은 키는 한 번만 처리하고, 같은 금액이면 처음 결과를 돌려줌
+   * <p>시간 제한은 충전과 같다(트랜잭션 3초, 락 대기 2초). 탈퇴 정산 안에서 불리면 정산 트랜잭션에 합류해 정산의 제한이 적용된다.
+   *
    * @throws BusinessException 금액 0 이하(WAL-003), 지갑 없음(WAL-001), 탈퇴(WAL-002), 같은 키에 다른 금액(COM-003), 계좌 없음(WAL-008),
    *     데브머니 잔액 부족(WAL-004)
    */
-  @Transactional
+  @Transactional(timeoutString = "${wallet.tx-timeout-seconds:3}")
   public RefundResult refund(Long walletId, long amount, String idempotencyKey) {
+    // 첫 락(지갑 행)을 잡기 전에 건다. 이 트랜잭션에만 적용되고 끝나면 풀린다
+    lockTimeout.applyToCurrentTransaction();
     if (amount <= 0) {
       throw new BusinessException(WalletErrorCode.INVALID_AMOUNT);
     }

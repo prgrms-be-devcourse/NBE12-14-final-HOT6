@@ -9,6 +9,8 @@ import com.back.nbe1214finalhot6.domain.payment.service.PaymentCancelService;
 import com.back.nbe1214finalhot6.domain.payment.service.PaymentFacade;
 import com.back.nbe1214finalhot6.domain.wallet.entity.Account;
 import com.back.nbe1214finalhot6.domain.wallet.entity.WalletTransactionType;
+import com.back.nbe1214finalhot6.domain.wallet.exception.WalletErrorCode;
+import com.back.nbe1214finalhot6.domain.wallet.exception.WalletTimeouts;
 import com.back.nbe1214finalhot6.domain.wallet.perf.WalletPerfFixture.Member;
 import com.back.nbe1214finalhot6.domain.wallet.service.ChargeService;
 import com.back.nbe1214finalhot6.domain.wallet.service.RefundService;
@@ -42,6 +44,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.context.TestPropertySource;
 
@@ -84,6 +87,10 @@ class WalletConcurrencyPerfTest {
   @Autowired PaymentCancelService cancelService;
   @Autowired WithdrawalService withdrawalService;
   @Autowired DataSource dataSource;
+
+  // 지갑 락 대기 상한(ms). 0 이하면 상한을 끈 개선 전 동작이다(-PperfWalletLockTimeoutMs=0 -PperfWalletTxTimeoutSeconds=-1 로 끈다)
+  @Value("${wallet.lock-timeout-ms:2000}")
+  long lockTimeoutMs;
 
   Environment env;
   PerfObserver observer;
@@ -310,8 +317,10 @@ class WalletConcurrencyPerfTest {
   }
 
   @Test
-  @DisplayName("W4 다른 트랜잭션이 지갑 락을 5초 쥐고 있으면: 충전·환불은 락이 풀릴 때까지 기다린 뒤 모두 성공한다(타임아웃 도입 전 기준)")
+  @DisplayName(
+      "W4 다른 트랜잭션이 지갑 락을 5초 쥐고 있으면: 락 대기 상한이 걸려 있으면 2초 근처에 WAL-010 으로 실패하고, 꺼 두면(0) 락이 풀릴 때까지 기다려 모두 성공한다")
   void W4_락을_쥐고_있을_때() {
+    boolean limited = lockTimeoutMs > 0;
     runAll(
         W4,
         n -> {
@@ -331,8 +340,12 @@ class WalletConcurrencyPerfTest {
                     "charge",
                     () -> {
                       awaitLock(acquired, started);
-                      chargeService.charge(member.walletId(), AMOUNT, key);
-                      return ConcurrentRunner.OK;
+                      try {
+                        chargeService.charge(member.walletId(), AMOUNT, key);
+                        return ConcurrentRunner.OK;
+                      } catch (RuntimeException e) {
+                        return timeoutOutcome(e);
+                      }
                     }));
           }
           for (int i = 0; i < refunds; i++) {
@@ -342,14 +355,19 @@ class WalletConcurrencyPerfTest {
                     "refund",
                     () -> {
                       awaitLock(acquired, started);
-                      refundService.refund(member.walletId(), AMOUNT, key);
-                      return ConcurrentRunner.OK;
+                      try {
+                        refundService.refund(member.walletId(), AMOUNT, key);
+                        return ConcurrentRunner.OK;
+                      } catch (RuntimeException e) {
+                        return timeoutOutcome(e);
+                      }
                     }));
           }
           return round(
               W4,
               n,
               tasks,
+              // 오류율 = 시간 제한으로 실패한 요청의 비율(꺼 두면 0)
               r -> r.count(ConcurrentRunner.OK),
               r -> {
                 boolean holderDone = true;
@@ -358,21 +376,39 @@ class WalletConcurrencyPerfTest {
                 } catch (Exception e) {
                   holderDone = false;
                 }
-                long expectedWallet = start + AMOUNT * (charges - refunds);
+                long okCharges = r.counts("charge").getOrDefault(ConcurrentRunner.OK, 0L);
+                long okRefunds = r.counts("refund").getOrDefault(ConcurrentRunner.OK, 0L);
+                long lockTimeouts = r.count(WalletErrorCode.LOCK_TIMEOUT.getCode());
+                long processingTimeouts = r.count(WalletErrorCode.PROCESSING_TIMEOUT.getCode());
+                long succeeded = okCharges + okRefunds;
+                // 성공한 요청만 반영돼야 한다. 시간 제한으로 실패한 요청은 통째로 롤백돼 돈이 움직이지 않는다
+                long expectedWallet = start + AMOUNT * (okCharges - okRefunds);
                 long expectedAccount =
-                    Account.INITIAL_BALANCE - AMOUNT * charges + AMOUNT * refunds;
-                long succeeded = r.count(ConcurrentRunner.OK);
+                    Account.INITIAL_BALANCE - AMOUNT * okCharges + AMOUNT * okRefunds;
                 long balance = wallets.walletBalance(member.walletId());
                 long ledger = wallets.ledgerSum(member.walletId(), false);
                 long account = wallets.accountBalance(member.userId());
                 long accountLedger = wallets.accountLedgerSum(member.userId());
-                // 모든 요청이 락이 풀릴 때까지 기다렸다는 증거: 가장 빠른 요청도 쥔 시간에 가깝다
                 double fastestMs = r.latency().minMs();
-                boolean waited = fastestMs >= HOLD_MS * 0.9;
+                // WAL-010 으로 가장 빨리 끝난 요청: 락 대기 상한 근처여야 한다(상한을 건 경우)
+                double firstLockTimeoutMs =
+                    r.samples().stream()
+                        .filter(x -> WalletErrorCode.LOCK_TIMEOUT.getCode().equals(x.outcome()))
+                        .mapToDouble(x -> x.nanos() / 1_000_000.0)
+                        .min()
+                        .orElse(-1);
+                boolean allExplained = succeeded + lockTimeouts + processingTimeouts == tasks.size();
+                boolean behavior =
+                    limited
+                        ? lockTimeouts >= 1
+                            && firstLockTimeoutMs >= lockTimeoutMs * 0.9
+                            && firstLockTimeoutMs <= lockTimeoutMs * 1.5
+                        // 상한을 끈 경우(개선 전 동작): 모두 성공하고 가장 빠른 요청도 락 보유 시간에 가깝다
+                        : succeeded == tasks.size() && fastestMs >= HOLD_MS * 0.9;
                 boolean ok =
                     holderDone
-                        && succeeded == tasks.size()
-                        && waited
+                        && allExplained
+                        && behavior
                         && balance == expectedWallet
                         && ledger == balance
                         && account == expectedAccount
@@ -380,7 +416,9 @@ class WalletConcurrencyPerfTest {
                 return checks(
                     ok,
                     "requests", tasks.size(), "succeeded", succeeded,
-                    "holdMs", HOLD_MS, "fastestMs", fastestMs, "waitedForHolder", waited,
+                    "lockTimeouts", lockTimeouts, "processingTimeouts", processingTimeouts,
+                    "holdMs", HOLD_MS, "lockTimeoutMs", lockTimeoutMs,
+                    "fastestMs", fastestMs, "firstLockTimeoutMs", firstLockTimeoutMs,
                     "walletBalance", balance, "expectedWalletBalance", expectedWallet,
                     "walletLedgerSum", ledger,
                     "accountBalance", account, "expectedAccountBalance", expectedAccount,
@@ -388,7 +426,8 @@ class WalletConcurrencyPerfTest {
                     "outcomes", r.counts().toString());
               });
         },
-        "holdMs", HOLD_MS);
+        "holdMs", HOLD_MS,
+        "lockTimeoutMs", lockTimeoutMs);
   }
 
   @Test
@@ -489,6 +528,11 @@ class WalletConcurrencyPerfTest {
     thread.setDaemon(true);
     thread.start();
     return done;
+  }
+
+  /** 시간 제한으로 난 실패는 에러 코드(WAL-010·011)를 결과 이름으로 돌려주고, 그 밖의 예외는 그대로 던진다. */
+  private static String timeoutOutcome(RuntimeException e) {
+    return WalletTimeouts.classify(e).map(WalletErrorCode::getCode).orElseThrow(() -> e);
   }
 
   /** 락을 쥔 쪽이 지갑을 잠근 것을 확인한 뒤에 요청을 시작한다. 첫 요청이 쥔 시간의 시작점이다. */
