@@ -1,0 +1,70 @@
+{
+  "scenario": "C1-budget",
+  "label": "t100-r5",
+  "environment": {
+    "commit": "6294891",
+    "dirty": true,
+    "postgresVersion": "17.12 (Debian 17.12-1.pgdg13+1)",
+    "poolSize": 10,
+    "executedAt": "2026-12-02T14:12:31.051982800",
+    "javaVersion": "25",
+    "cpus": 12
+  },
+  "conditions": {
+    "threads": 100,
+    "amount": 10000,
+    "variant": "",
+    "run": "20261202-05",
+    "proxy": false,
+    "round": 5,
+    "rounds": 5
+  },
+  "wallMs": 555.8,
+  "counts": {
+    "RESERVED": 100
+  },
+  "latencyMs": {
+    "n": 100,
+    "min": 13.12,
+    "p50": 279.59,
+    "p95": 527.4,
+    "max": 554.37
+  },
+  "groups": {
+    "reserve": {
+      "counts": {
+        "RESERVED": 100
+      },
+      "latencyMs": {
+        "n": 100,
+        "min": 13.12,
+        "p50": 279.59,
+        "p95": 527.4,
+        "max": 554.37
+      }
+    }
+  },
+  "checks": {
+    "invariantsOk": true,
+    "earningRows": 100,
+    "reservedDelta": 30000,
+    "expectedReservedDelta": 30000,
+    "expectedOutcome": "RESERVED",
+    "throughput_rps": 179.92,
+    "ms_per_req": 5.56,
+    "error_rate_pct": 0.0,
+    "pool_pending_max": 86,
+    "pool_active_max": 10,
+    "pool_size": 10,
+    "pool_samples": 12,
+    "lock_wait_ratio_pct": 95.35,
+    "lock_wait_sample_pct": 100.0,
+    "db_samples": 29,
+    "deadlocks": 0,
+    "top_blockers": ["Blocker[pair=update cashback_monthly_budget cmb1_0 set status=$1 where cmb1_0.budget_year=$2 and cmb1_0.budget_mo <- update cashback_annual_budget cab1_0 set reserved_amount=(cab1_0.reserved_amount+$1) where cab1_0.bu, count=49]", "Blocker[pair=update cashback_annual_budget cab1_0 set reserved_amount=(cab1_0.reserved_amount+$1) where cab1_0.bu <- update cashback_annual_budget cab1_0 set reserved_amount=(cab1_0.reserved_amount+$1) where cab1_0.bu, count=48]", "Blocker[pair=insert into cashback_earning (amount,applied_policy_id,applied_rate,canceled_at,created_at,exclusion <- update cashback_annual_budget cab1_0 set reserved_amount=(cab1_0.reserved_amount+$1) where cab1_0.bu, count=30]"],
+    "excluded_wall_ms": 54.18,
+    "budget_cost_ms_per_req": 5.02,
+    "throughput_ratio_vs_excluded": 0.1
+  },
+  "exampleMessages": {}
+}

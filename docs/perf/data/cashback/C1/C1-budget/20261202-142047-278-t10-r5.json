@@ -1,0 +1,80 @@
+{
+  "scenario": "C1-budget",
+  "label": "t10-r5",
+  "environment": {
+    "commit": "6294891",
+    "dirty": true,
+    "postgresVersion": "17.12 (Debian 17.12-1.pgdg13+1)",
+    "poolSize": 10,
+    "executedAt": "2026-12-02T14:20:47.278870900",
+    "javaVersion": "25",
+    "cpus": 12
+  },
+  "conditions": {
+    "threads": 10,
+    "amount": 10000,
+    "variant": "",
+    "run": "20261202-06",
+    "proxy": false,
+    "lock_log": true,
+    "round": 5,
+    "rounds": 5
+  },
+  "wallMs": 92.63,
+  "counts": {
+    "RESERVED": 10
+  },
+  "latencyMs": {
+    "n": 10,
+    "min": 21.1,
+    "p50": 52.38,
+    "p95": 92.44,
+    "max": 92.44
+  },
+  "groups": {
+    "reserve": {
+      "counts": {
+        "RESERVED": 10
+      },
+      "latencyMs": {
+        "n": 10,
+        "min": 21.1,
+        "p50": 52.38,
+        "p95": 92.44,
+        "max": 92.44
+      }
+    }
+  },
+  "checks": {
+    "invariantsOk": true,
+    "earningRows": 10,
+    "reservedDelta": 3000,
+    "expectedReservedDelta": 3000,
+    "expectedOutcome": "RESERVED",
+    "throughput_rps": 107.96,
+    "ms_per_req": 9.26,
+    "error_rate_pct": 0.0,
+    "pool_pending_max": 0,
+    "pool_active_max": 7,
+    "pool_size": 10,
+    "pool_samples": 8,
+    "lock_wait_ratio_pct": 77.78,
+    "lock_wait_sample_pct": 75.0,
+    "db_samples": 18,
+    "deadlocks": 0,
+    "top_blockers": ["Blocker[pair=update cashback_annual_budget cab1_0 set reserved_amount=(cab1_0.reserved_amount+$1) where cab1_0.bu <- update cashback_annual_budget cab1_0 set reserved_amount=(cab1_0.reserved_amount+$1) where cab1_0.bu, count=5]", "Blocker[pair=COMMIT <- update cashback_annual_budget cab1_0 set reserved_amount=(cab1_0.reserved_amount+$1) where cab1_0.bu, count=5]", "Blocker[pair=update cashback_monthly_budget cmb1_0 set status=$1 where cmb1_0.budget_year=$2 and cmb1_0.budget_mo <- update cashback_annual_budget cab1_0 set reserved_amount=(cab1_0.reserved_amount+$1) where cab1_0.bu, count=4]"],
+    "lock_wait_log_n": 45,
+    "lock_wait_log_total_ms": 342.21,
+    "lock_wait_log_p50_ms": 7.61,
+    "lock_wait_log_max_ms": 8.76,
+    "lock_wait_log_by_object": {
+      "transaction": 31,
+      "tuple": 14
+    },
+    "lock_wait_log_threshold_ms": 5.0,
+    "excluded_wall_ms": 8.99,
+    "budget_cost_ms_per_req": 8.36,
+    "throughput_ratio_vs_excluded": 0.1
+  },
+  "exampleMessages": {}
+}

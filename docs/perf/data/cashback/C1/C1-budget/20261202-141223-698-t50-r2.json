@@ -1,0 +1,70 @@
+{
+  "scenario": "C1-budget",
+  "label": "t50-r2",
+  "environment": {
+    "commit": "6294891",
+    "dirty": true,
+    "postgresVersion": "17.12 (Debian 17.12-1.pgdg13+1)",
+    "poolSize": 10,
+    "executedAt": "2026-12-02T14:12:23.698005800",
+    "javaVersion": "25",
+    "cpus": 12
+  },
+  "conditions": {
+    "threads": 50,
+    "amount": 10000,
+    "variant": "",
+    "run": "20261202-05",
+    "proxy": false,
+    "round": 2,
+    "rounds": 5
+  },
+  "wallMs": 300.33,
+  "counts": {
+    "RESERVED": 50
+  },
+  "latencyMs": {
+    "n": 50,
+    "min": 16.7,
+    "p50": 159.32,
+    "p95": 289.7,
+    "max": 299.8
+  },
+  "groups": {
+    "reserve": {
+      "counts": {
+        "RESERVED": 50
+      },
+      "latencyMs": {
+        "n": 50,
+        "min": 16.7,
+        "p50": 159.32,
+        "p95": 289.7,
+        "max": 299.8
+      }
+    }
+  },
+  "checks": {
+    "invariantsOk": true,
+    "earningRows": 50,
+    "reservedDelta": 15000,
+    "expectedReservedDelta": 15000,
+    "expectedOutcome": "RESERVED",
+    "throughput_rps": 166.48,
+    "ms_per_req": 6.01,
+    "error_rate_pct": 0.0,
+    "pool_pending_max": 36,
+    "pool_active_max": 10,
+    "pool_size": 10,
+    "pool_samples": 7,
+    "lock_wait_ratio_pct": 97.17,
+    "lock_wait_sample_pct": 100.0,
+    "db_samples": 16,
+    "deadlocks": 0,
+    "top_blockers": ["Blocker[pair=update cashback_monthly_budget cmb1_0 set status=$1 where cmb1_0.budget_year=$2 and cmb1_0.budget_mo <- update cashback_annual_budget cab1_0 set reserved_amount=(cab1_0.reserved_amount+$1) where cab1_0.bu, count=36]", "Blocker[pair=update cashback_annual_budget cab1_0 set reserved_amount=(cab1_0.reserved_amount+$1) where cab1_0.bu <- update cashback_annual_budget cab1_0 set reserved_amount=(cab1_0.reserved_amount+$1) where cab1_0.bu, count=27]", "Blocker[pair=select cml1_0.used_amount from cashback_monthly_limit cml1_0 where cml1_0.wallet_id=$1 and cml1_0.li <- update cashback_annual_budget cab1_0 set reserved_amount=(cab1_0.reserved_amount+$1) where cab1_0.bu, count=15]"],
+    "excluded_wall_ms": 32.52,
+    "budget_cost_ms_per_req": 5.36,
+    "throughput_ratio_vs_excluded": 0.11
+  },
+  "exampleMessages": {}
+}

@@ -1,0 +1,67 @@
+{
+  "scenario": "C1-same-wallet",
+  "label": "t10-r2",
+  "environment": {
+    "commit": "6294891",
+    "dirty": true,
+    "postgresVersion": "17.12 (Debian 17.12-1.pgdg13+1)",
+    "poolSize": 10,
+    "executedAt": "2026-12-02T14:12:20.463654500",
+    "javaVersion": "25",
+    "cpus": 12
+  },
+  "conditions": {
+    "threads": 10,
+    "amount": 10000,
+    "variant": "",
+    "run": "20261202-05",
+    "proxy": false,
+    "round": 2,
+    "rounds": 5
+  },
+  "wallMs": 115.85,
+  "counts": {
+    "RESERVED": 10
+  },
+  "latencyMs": {
+    "n": 10,
+    "min": 22.64,
+    "p50": 64.99,
+    "p95": 115.8,
+    "max": 115.8
+  },
+  "groups": {
+    "reserve": {
+      "counts": {
+        "RESERVED": 10
+      },
+      "latencyMs": {
+        "n": 10,
+        "min": 22.64,
+        "p50": 64.99,
+        "p95": 115.8,
+        "max": 115.8
+      }
+    }
+  },
+  "checks": {
+    "invariantsOk": true,
+    "earningRows": 10,
+    "reservedDelta": 3000,
+    "expectedReservedDelta": 3000,
+    "expectedOutcome": "RESERVED",
+    "throughput_rps": 86.32,
+    "ms_per_req": 11.59,
+    "error_rate_pct": 0.0,
+    "pool_pending_max": 0,
+    "pool_active_max": 8,
+    "pool_size": 10,
+    "pool_samples": 3,
+    "lock_wait_ratio_pct": 95.83,
+    "lock_wait_sample_pct": 100.0,
+    "db_samples": 6,
+    "deadlocks": 0,
+    "top_blockers": ["Blocker[pair=select used_amount from cashback_monthly_limit where wallet_id = $1 and limit_month = $2 for update <- select used_amount from cashback_monthly_limit where wallet_id = $1 and limit_month = $2 for update, count=11]", "Blocker[pair=update cashback_monthly_budget cmb1_0 set status=$1,stop_scheduled_at=$2 where cmb1_0.budget_year=$3 <- select used_amount from cashback_monthly_limit where wallet_id = $1 and limit_month = $2 for update, count=2]", "Blocker[pair=insert into cashback_earning (amount,applied_policy_id,applied_rate,canceled_at,created_at,exclusion <- select used_amount from cashback_monthly_limit where wallet_id = $1 and limit_month = $2 for update, count=2]"]
+  },
+  "exampleMessages": {}
+}

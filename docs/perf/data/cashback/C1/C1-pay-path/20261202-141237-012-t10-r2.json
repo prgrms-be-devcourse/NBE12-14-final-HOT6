@@ -1,0 +1,61 @@
+{
+  "scenario": "C1-pay-path",
+  "label": "t10-r2",
+  "environment": {
+    "commit": "6294891",
+    "dirty": true,
+    "postgresVersion": "17.12 (Debian 17.12-1.pgdg13+1)",
+    "poolSize": 10,
+    "executedAt": "2026-12-02T14:12:37.012786100",
+    "javaVersion": "25",
+    "cpus": 12
+  },
+  "conditions": {
+    "threads": 10,
+    "amount": 10000,
+    "variant": "",
+    "run": "20261202-05",
+    "proxy": false,
+    "round": 2,
+    "rounds": 5
+  },
+  "wallMs": 104.18,
+  "counts": {
+    "COMPLETED": 10
+  },
+  "latencyMs": {
+    "n": 10,
+    "min": 34.51,
+    "p50": 64.73,
+    "p95": 104.13,
+    "max": 104.13
+  },
+  "groups": {
+    "pay": {
+      "counts": {
+        "COMPLETED": 10
+      },
+      "latencyMs": {
+        "n": 10,
+        "min": 34.51,
+        "p50": 64.73,
+        "p95": 104.13,
+        "max": 104.13
+      }
+    }
+  },
+  "checks": {
+    "invariantsOk": true,
+    "completed": 10,
+    "earningRows": 10,
+    "throughput_rps": 95.99,
+    "error_rate_pct": 0.0,
+    "pool_pending_max": 0,
+    "pool_active_max": 9,
+    "lock_wait_ratio_pct": 94.12,
+    "lock_wait_sample_pct": 75.0,
+    "deadlocks": 0,
+    "top_blockers": ["Blocker[pair=update cashback_annual_budget cab1_0 set reserved_amount=(cab1_0.reserved_amount+$1) where cab1_0.bu <- update cashback_annual_budget cab1_0 set reserved_amount=(cab1_0.reserved_amount+$1) where cab1_0.bu, count=9]", "Blocker[pair=select cml1_0.used_amount from cashback_monthly_limit cml1_0 where cml1_0.wallet_id=$1 and cml1_0.li <- update cashback_annual_budget cab1_0 set reserved_amount=(cab1_0.reserved_amount+$1) where cab1_0.bu, count=5]"]
+  },
+  "exampleMessages": {}
+}

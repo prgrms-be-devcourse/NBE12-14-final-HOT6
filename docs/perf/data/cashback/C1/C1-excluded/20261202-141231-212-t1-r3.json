@@ -1,0 +1,67 @@
+{
+  "scenario": "C1-excluded",
+  "label": "t1-r3",
+  "environment": {
+    "commit": "6294891",
+    "dirty": true,
+    "postgresVersion": "17.12 (Debian 17.12-1.pgdg13+1)",
+    "poolSize": 10,
+    "executedAt": "2026-12-02T14:12:31.212034100",
+    "javaVersion": "25",
+    "cpus": 12
+  },
+  "conditions": {
+    "threads": 1,
+    "amount": 10000,
+    "variant": "",
+    "run": "20261202-05",
+    "proxy": false,
+    "round": 3,
+    "rounds": 5
+  },
+  "wallMs": 4.48,
+  "counts": {
+    "NOT_ELIGIBLE": 1
+  },
+  "latencyMs": {
+    "n": 1,
+    "min": 4.45,
+    "p50": 4.45,
+    "p95": 4.45,
+    "max": 4.45
+  },
+  "groups": {
+    "reserve": {
+      "counts": {
+        "NOT_ELIGIBLE": 1
+      },
+      "latencyMs": {
+        "n": 1,
+        "min": 4.45,
+        "p50": 4.45,
+        "p95": 4.45,
+        "max": 4.45
+      }
+    }
+  },
+  "checks": {
+    "invariantsOk": true,
+    "earningRows": 1,
+    "reservedDelta": 0,
+    "expectedReservedDelta": 0,
+    "expectedOutcome": "NOT_ELIGIBLE",
+    "throughput_rps": 223.21,
+    "ms_per_req": 4.48,
+    "error_rate_pct": 0.0,
+    "pool_pending_max": 0,
+    "pool_active_max": 0,
+    "pool_size": 10,
+    "pool_samples": 1,
+    "lock_wait_ratio_pct": null,
+    "lock_wait_sample_pct": null,
+    "db_samples": 1,
+    "deadlocks": 0,
+    "top_blockers": []
+  },
+  "exampleMessages": {}
+}
