@@ -30,7 +30,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.test.context.TestPropertySource;
 
 /**
- * S6 커넥션 풀 고갈: 락을 기다리는 결제가 커넥션을 붙잡으면, 락과 상관없는 조회까지 느려지나.
+ * P6 커넥션 풀 고갈: 락을 기다리는 결제가 커넥션을 붙잡으면, 락과 상관없는 조회까지 느려지나.
  *
  * <p>풀을 2 로 줄여 상황을 작게 재현한다. 지갑 락을 3초 쥔 트랜잭션(커넥션 1개) + 그 지갑으로 결제 3건(락을 기다리며 커넥션을 붙잡음) + 사장님 결제
  * 목록 조회 5건(지갑 락과 무관). 비교를 위해 같은 조회만 돌린 경우(reads-only)도 잰다. 조회가 느려졌다면 락 대기가 풀을 통해 다른 기능으로 번진
@@ -61,9 +61,9 @@ class PaymentPoolExhaustionPerfTest {
   }
 
   @Test
-  @DisplayName("S6 풀 2개에서 락 대기 결제가 커넥션을 잡으면 무관한 결제 목록 조회도 밀린다")
-  void S6_풀_고갈() {
-    String scenario = PerfRounds.scenarioName("S6-pool-exhaustion");
+  @DisplayName("P6 풀 2개에서 락 대기 결제가 커넥션을 잡으면 무관한 결제 목록 조회도 밀린다")
+  void P6_풀_고갈() {
+    String scenario = PerfRounds.scenarioName("P6-pool-wait");
     int rounds = Math.min(PerfRounds.rounds(), 3);
     List<String> violations = new ArrayList<>();
 

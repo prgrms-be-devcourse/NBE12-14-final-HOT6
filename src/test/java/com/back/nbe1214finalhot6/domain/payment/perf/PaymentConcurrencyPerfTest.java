@@ -33,16 +33,16 @@ import org.springframework.context.annotation.Import;
 import org.springframework.test.context.TestPropertySource;
 
 /**
- * 결제 동시성 기준값 S1~S4: 동시에 몰려도 돈이 정확한가, 그리고 얼마나 걸리나.
+ * 결제 동시성 기준값 P1~P4: 동시에 몰려도 돈이 정확한가, 그리고 얼마나 걸리나.
  *
  * <p>각 시나리오는 그 상황을 막는 보호 장치가 하나씩 있다. 기준값(현재 코드)에서는 불변 조건이 모두 지켜져야 하고, 실험 A(장치를 뺀 코드)에서는
  * 깨지는 것을 기록한다.
  *
  * <ul>
- *   <li>S1 같은 멱등키 동시 요청 → (지갑, 멱등키) 유니크 제약
- *   <li>S2 같은 QR 동시 결제 → QR 조건부 UPDATE
- *   <li>S3 같은 지갑 동시 결제 → 지갑 행 비관적 락
- *   <li>S4 같은 결제 동시 취소 → 결제 행 비관적 락 + 상태 확인
+ *   <li>P1 같은 멱등키 동시 요청 → (지갑, 멱등키) 유니크 제약
+ *   <li>P2 같은 QR 동시 결제 → QR 조건부 UPDATE
+ *   <li>P3 같은 지갑 동시 결제 → 지갑 행 비관적 락
+ *   <li>P4 같은 결제 동시 취소 → 결제 행 비관적 락 + 상태 확인
  * </ul>
  *
  * <p>커넥션 풀은 운영 기본값과 같은 10 으로 고정한다(테스트 프로필 기본 2 로 재면 락이 아니라 풀 대기를 재게 된다).
@@ -70,10 +70,10 @@ class PaymentConcurrencyPerfTest {
   }
 
   @Test
-  @DisplayName("S1 같은 멱등키 동시 요청: 결제 행 1개, 차감 1번")
-  void S1_같은_멱등키() {
+  @DisplayName("P1 같은 멱등키 동시 요청: 결제 행 1개, 차감 1번")
+  void P1_같은_멱등키() {
     runAll(
-        "S1-same-key",
+        "P1-accuracy",
         n -> {
           // 중복 차감이 일어나도 잔액 부족으로 가려지지 않게 N번 낼 만큼 넣어 둔다
           Long walletId = fixture.wallet(AMOUNT * n);
@@ -99,10 +99,10 @@ class PaymentConcurrencyPerfTest {
   }
 
   @Test
-  @DisplayName("S2 같은 QR 동시 결제: 서로 다른 지갑 N개 중 1건만 완료")
-  void S2_같은_QR() {
+  @DisplayName("P2 같은 QR 동시 결제: 서로 다른 지갑 N개 중 1건만 완료")
+  void P2_같은_QR() {
     runAll(
-        "S2-same-qr",
+        "P2-result",
         n -> {
           String token = fixture.qr(fixture.merchant(), AMOUNT);
           List<Long> wallets = new ArrayList<>();
@@ -131,10 +131,10 @@ class PaymentConcurrencyPerfTest {
   }
 
   @Test
-  @DisplayName("S3 같은 지갑 동시 결제: 잔액만큼만 완료되고 잔액은 음수가 되지 않는다")
-  void S3_같은_지갑() {
+  @DisplayName("P3 같은 지갑 동시 결제: 잔액만큼만 완료되고 잔액은 음수가 되지 않는다")
+  void P3_같은_지갑() {
     runAll(
-        "S3-same-wallet",
+        "P3-latency",
         n -> {
           int affordable = Math.max(1, n / 2); // 절반만 낼 수 있는 잔액
           Long walletId = fixture.wallet(AMOUNT * affordable);
@@ -160,10 +160,10 @@ class PaymentConcurrencyPerfTest {
   }
 
   @Test
-  @DisplayName("S4 같은 결제 동시 취소: 환급 1번, 적립 취소 1번")
-  void S4_같은_결제_취소() {
+  @DisplayName("P4 같은 결제 동시 취소: 환급 1번, 적립 취소 1번")
+  void P4_같은_결제_취소() {
     runAll(
-        "S4-same-cancel",
+        "P4-failure-rate",
         n -> {
           CompletedPayment p = fixture.completedPayment(AMOUNT);
           List<Task> tasks = new ArrayList<>();

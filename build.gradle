@@ -52,7 +52,7 @@ tasks.named('test') {
     }
 }
 
-// 성능 측정 전용: ./gradlew perfTest (특정 시나리오만: ./gradlew perfTest --tests '*S1*')
+// 성능 측정 전용: ./gradlew perfTest (특정 시나리오만: ./gradlew perfTest --tests '*P1*')
 // 결과 JSON 은 docs/perf/data/ 에 쌓이고, 측정한 코드의 커밋 해시를 함께 남긴다
 def gitOutput = { List<String> args ->
     providers.exec {
