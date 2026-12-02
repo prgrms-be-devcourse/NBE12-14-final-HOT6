@@ -80,6 +80,30 @@ bash k6/run.sh k6/scenarios/r1-payment.js -e PROFILE=measure -e AMOUNT=10 -e USE
 
 3,000건 결제가 나가므로 이용자는 회차마다 잔액이 줄어든다. 반복 측정은 `AMOUNT=10`처럼 작은 금액으로 고정하고, 잔액이 부족해지면 `seed.py --user-start`로 새 이용자를 만들어 `USER_START`를 바꾼다.
 
+## QR API 측정 (`q1-qr.js`)
+
+QR 생성 → 스캔 → 상태 조회(기본 3회)를 결제 없이 보낸다. 프로필과 판정은 `r1-payment.js`와 같고, `-e POLLS=`로 상태 조회 횟수, `-e RATE=`로 도착률을 바꾼다. 결과는 `docs/perf/data/merchant/Q1-qr/`에 저장된다.
+
+```bash
+bash k6/run.sh k6/scenarios/q1-qr.js -e PROFILE=measure -e ROUND=1
+```
+
+## 부하 뒤 정합성 확인 (`c1-verify.js`)
+
+`r1-payment.js` 부하를 건 직후에 아래 순서로 실행한다. 이용자 잔액·캐시백·점주 계좌 잔액이 원장과 맞는지는 대사 1~3번이 확인한다.
+
+1. 부하: `bash k6/run.sh k6/scenarios/r1-payment.js -e PROFILE=measure -e ROUND=1`
+2. 오늘 만든 부하용 결제를 어제 매출로 당긴다. 일 정산이 어제까지만 실행되기 때문이다. 어제 정산이 이미 있으면 중단한다.
+3. 운영자로 어제까지 일 정산을 실행하고 어제를 대사해, 11종이 모두 일치하는지 결과 JSON(`docs/perf/data/merchant/C1-consistency/after/`)으로 남긴다.
+
+```bash
+docker exec -i devpay-db psql -U devpay -d devpay -v ON_ERROR_STOP=1 < k6/sql/c1-shift.sql
+read -rsp "운영자 비밀번호: " ADMIN_PASSWORD; echo; export ADMIN_PASSWORD
+bash k6/run.sh k6/scenarios/c1-verify.js -e ROUND=1
+```
+
+운영자 이메일은 기본 `admin@devpay.local`이고 `-e ADMIN_EMAIL=`로 바꾼다. 다시 측정하려면 어제의 일 정산(`daily_settlement`)을 먼저 지운다.
+
 ## 한계 TPS 측정 (`r1-payment-limit.js`)
 
 도착률(초당 요청 수)을 20/s부터 20/s씩, 단계당 30초로 올린다. 기본값은 20~200/s 10단계이며 결제는 약 33,000건이 나가므로 이용자 계정을 따로 만든다(본 측정용 1~100번과 분리).

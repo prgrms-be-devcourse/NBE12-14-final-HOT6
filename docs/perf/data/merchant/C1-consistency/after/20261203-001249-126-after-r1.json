@@ -1,0 +1,31 @@
+{
+  "scenario": "C1-consistency",
+  "label": "after-r1",
+  "description": "부하 측정 뒤 결제 시각을 어제로 당기고 일 정산과 대사 11종을 실행한 사후 정합성 확인.",
+  "focus": "중점: 부하 직후의 잔액·원장·정산이 대사 11종 모두 일치.",
+  "environment": {
+    "commit": "cb3c711",
+    "dirty": false,
+    "postgresVersion": "17.12 (Debian 17.12-1.pgdg13+1)",
+    "poolSize": 10,
+    "executedAt": "2026-12-03T00:12:49.126",
+    "javaVersion": "26.0.2",
+    "cpus": 16
+  },
+  "conditions": {
+    "targetDate": "2026-12-02",
+    "round": 1
+  },
+  "checks": {
+    "invariantsOk": true,
+    "settleStatus": 200,
+    "settle": {
+      "date": "2026-12-02",
+      "created": 20,
+      "skipped": 1,
+      "failed": 0
+    },
+    "reconciliationTypes": 11,
+    "reconciliationNotMatched": []
+  }
+}
