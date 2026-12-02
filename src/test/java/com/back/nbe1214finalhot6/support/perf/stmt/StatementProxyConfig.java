@@ -82,14 +82,16 @@ public class StatementProxyConfig {
         return;
       }
       for (QueryInfo query : queryInfoList) {
-        StatementRecorder.record(
+        Event event =
             new Event(
                 Long.parseLong(String.valueOf(executionInfo.getConnectionId())),
                 Thread.currentThread().getName(),
                 Kind.SQL,
                 start,
                 end,
-                query.getQuery()));
+                query.getQuery());
+        StatementRecorder.record(event);
+        LockedRowCounter.noteStatement(TxAnalyzer.stmt(event));
       }
     }
   }
@@ -97,26 +99,49 @@ public class StatementProxyConfig {
   /** setAutoCommit(false) / commit / rollback 의 시작~끝을 기록한다. 다른 연결 메서드는 무시한다. */
   static final class TransactionBoundaryRecorder implements MethodExecutionListener {
 
-    private static final Set<String> METHODS = Set.of("setAutoCommit", "commit", "rollback");
+    private static final Set<String> METHODS = Set.of("setAutoCommit", "commit", "rollback", "getConnection");
 
     private final ThreadLocal<Deque<Long>> starts = ThreadLocal.withInitial(ArrayDeque::new);
 
+    private static boolean relevant(MethodExecutionContext context) {
+      String name = context.getMethod().getName();
+      if (!METHODS.contains(name)) {
+        return false;
+      }
+      // getConnection 은 DataSource 의 것만 쓴다(Statement.getConnection 등은 제외)
+      return !"getConnection".equals(name) || context.getTarget() instanceof DataSource;
+    }
+
     @Override
     public void beforeMethod(MethodExecutionContext context) {
-      if (METHODS.contains(context.getMethod().getName())) {
-        starts.get().push(System.nanoTime());
+      if (!relevant(context)) {
+        return;
       }
+      String name = context.getMethod().getName();
+      if ("commit".equals(name) && context.getTarget() instanceof java.sql.Connection connection) {
+        LockedRowCounter.countBeforeCommit(connection);
+      }
+      starts.get().push(System.nanoTime());
     }
 
     @Override
     public void afterMethod(MethodExecutionContext context) {
-      String name = context.getMethod().getName();
-      if (!METHODS.contains(name)) {
+      if (!relevant(context)) {
         return;
       }
+      String name = context.getMethod().getName();
       long end = System.nanoTime();
       Long start = starts.get().poll();
       if (start == null) {
+        return;
+      }
+      if ("commit".equals(name) || "rollback".equals(name)) {
+        LockedRowCounter.reset();
+      }
+      if ("getConnection".equals(name)) {
+        // 풀에서 연결을 빌린 시간. 연결 번호는 아직 없다
+        StatementRecorder.record(
+            new Event(-1, Thread.currentThread().getName(), Kind.ACQUIRE, start, end, null));
         return;
       }
       Kind kind;
@@ -130,6 +155,7 @@ public class StatementProxyConfig {
         if (!beginsTransaction) {
           return; // setAutoCommit(true) 는 트랜잭션이 끝난 뒤 연결을 되돌리는 호출이다
         }
+        LockedRowCounter.reset();
         kind = Kind.BEGIN;
       }
       StatementRecorder.record(

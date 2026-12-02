@@ -163,6 +163,72 @@ class StatementProxyTest {
     }
   }
 
+
+  @Test
+  @DisplayName("연결을 기다린 시간이 기록된다: 풀(2)을 0.3초 점유하면 세 번째 요청은 0.25초 이상 기다린다")
+  void 풀_대기_시간() throws Exception {
+    StatementCapture.begin();
+    java.util.concurrent.CountDownLatch held = new java.util.concurrent.CountDownLatch(2);
+    java.util.List<java.util.concurrent.Future<?>> futures = new java.util.ArrayList<>();
+    java.util.concurrent.ExecutorService executor = java.util.concurrent.Executors.newFixedThreadPool(3);
+    try {
+      for (int i = 0; i < 2; i++) {
+        futures.add(
+            executor.submit(
+                () -> {
+                  try (java.sql.Connection c = dataSource.getConnection()) {
+                    held.countDown();
+                    Thread.sleep(300);
+                  }
+                  return null;
+                }));
+      }
+      held.await();
+      long begin = System.nanoTime();
+      try (java.sql.Connection c = dataSource.getConnection()) {
+        // 연결을 받자마자 닫는다
+      }
+      double waitedMs = (System.nanoTime() - begin) / 1_000_000.0;
+      for (java.util.concurrent.Future<?> f : futures) {
+        f.get();
+      }
+
+      List<Event> acquires =
+          StatementRecorder.snapshot().stream().filter(e -> e.kind() == Kind.ACQUIRE).toList();
+      assertThat(acquires).hasSize(3);
+      double longest = acquires.stream().mapToDouble(e -> e.elapsedNanos() / 1_000_000.0).max().orElse(0);
+      assertThat(longest).isBetween(250.0, 400.0);
+      assertThat(waitedMs).isBetween(250.0, 400.0);
+      assertThat(StatementCapture.document("T", "r", "l", Map.of(), StatementRecorder.snapshot()))
+          .containsKey("pool_acquire_ms");
+    } finally {
+      executor.shutdownNow();
+    }
+  }
+
+  @Test
+  @DisplayName("커밋 직전에 잡고 있는 행 수: 잠근 행 1개, 고친 행 1개, 안 건드린 테이블은 세지 않는다")
+  void 잠그는_행_수() {
+    jdbc.execute("create extension if not exists pageinspect");
+    Long locked = fixture.wallet(1000);
+    Long updated = fixture.wallet(1000);
+    LockedRowCounter.enable();
+    try {
+      new TransactionTemplate(transactionManager)
+          .executeWithoutResult(
+              status -> {
+                jdbc.queryForList("select id from wallet where id = ? for update", locked);
+                jdbc.update("update wallet set balance = balance + 1 where id = ?", updated);
+              });
+      java.util.List<LockedRowCounter.Result> results = LockedRowCounter.results();
+
+      assertThat(results).hasSize(1);
+      assertThat(results.get(0).lockedRows()).containsExactly(Map.entry("wallet", 2L));
+    } finally {
+      LockedRowCounter.disable();
+    }
+  }
+
   private static void sleep(long millis) {
     try {
       Thread.sleep(millis);

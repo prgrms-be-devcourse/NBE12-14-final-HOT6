@@ -14,12 +14,13 @@ import java.util.concurrent.atomic.AtomicLong;
  */
 public final class StatementRecorder {
 
-  /** 기록 종류. BEGIN 은 setAutoCommit(false)(스프링 트랜잭션 시작)다. */
+  /** 기록 종류. BEGIN 은 setAutoCommit(false)(스프링 트랜잭션 시작), ACQUIRE 는 풀에서 연결을 빌린 시간(getConnection)이다. */
   public enum Kind {
     BEGIN,
     SQL,
     COMMIT,
-    ROLLBACK
+    ROLLBACK,
+    ACQUIRE
   }
 
   /**

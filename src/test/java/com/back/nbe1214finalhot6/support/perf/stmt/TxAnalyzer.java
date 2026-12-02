@@ -100,6 +100,9 @@ public final class TxAnalyzer {
   public static List<Tx> transactions(List<Event> events) {
     Map<Long, List<Event>> byConnection = new TreeMap<>();
     for (Event event : events) {
+      if (event.kind() == Kind.ACQUIRE) {
+        continue; // 연결 번호가 없는 기록은 트랜잭션에 넣지 않는다(풀 대기 요약에서 따로 쓴다)
+      }
       byConnection.computeIfAbsent(event.connectionId(), k -> new ArrayList<>()).add(event);
     }
     List<Tx> result = new ArrayList<>();
@@ -244,6 +247,12 @@ public final class TxAnalyzer {
     Map<String, Object> result = new LinkedHashMap<>();
     values.forEach((key, list) -> result.put(key, stat(list, 1_000_000.0)));
     return result;
+  }
+
+  /** 풀에서 연결을 빌리는 데 걸린 시간(ms) 요약. 기록이 없으면 null. 풀 대기 시간 + 새 연결을 만드는 시간이다. */
+  static Map<String, Object> acquireSummary(List<Event> events) {
+    List<Long> nanos = events.stream().filter(e -> e.kind() == Kind.ACQUIRE).map(Event::elapsedNanos).toList();
+    return nanos.isEmpty() ? null : stat(nanos, 1_000_000.0);
   }
 
   /** 중앙값(nearest-rank)·최댓값·표본 수. 표본이 적으면 최댓값과 가깝다. */

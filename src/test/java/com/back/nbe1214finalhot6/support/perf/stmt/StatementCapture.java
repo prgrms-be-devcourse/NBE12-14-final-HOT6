@@ -76,6 +76,10 @@ public final class StatementCapture {
     doc.put("events", events.size());
     doc.put("dropped", StatementRecorder.dropped());
     doc.putAll(TxAnalyzer.summarize(txs));
+    Map<String, Object> acquire = TxAnalyzer.acquireSummary(events);
+    if (acquire != null) {
+      doc.put("pool_acquire_ms", acquire);
+    }
     return doc;
   }
 
