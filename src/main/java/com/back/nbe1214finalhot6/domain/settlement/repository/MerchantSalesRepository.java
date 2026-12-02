@@ -32,4 +32,17 @@ public interface MerchantSalesRepository extends Repository<Payment, Long> {
       @Param("start") LocalDateTime start,
       @Param("end") LocalDateTime end,
       @Param("status") PaymentStatus status);
+
+  // 구간 안에 활성 가맹점의 매출(완료 시각 기준)이나 취소(취소 시각 기준)가 있는지. 월 정산 합산과 같이 활성이 아닌 가맹점은 해지 정산이 따로 처리하므로 뺀다
+  @Query(
+      "select count(p) > 0 from Payment p "
+          + "where p.merchantId in (select m.id from Merchant m "
+          + "where m.status = com.back.nbe1214finalhot6.domain.merchant.entity.MerchantStatus.ACTIVE) "
+          + "and ((p.completedAt >= :start and p.completedAt < :end and p.status in :statuses) "
+          + "or (p.canceledAt >= :start and p.canceledAt < :end and p.status = :canceled))")
+  boolean existsActiveSalesBetween(
+      @Param("start") LocalDateTime start,
+      @Param("end") LocalDateTime end,
+      @Param("statuses") Collection<PaymentStatus> statuses,
+      @Param("canceled") PaymentStatus canceled);
 }

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # 사용법: k6/run.sh <시나리오 파일> [k6 옵션...]
-#   예) k6/run.sh k6/scenarios/r1-payment.js -e PROFILE=full -e ROUND=1
+#   예) k6/run.sh k6/scenarios/r1-payment.js -e PROFILE=measure -e ROUND=1
 # 결과 JSON의 environment 항목(하네스와 같은 항목)을 채워서 k6를 실행한다. 저장소 루트에서 실행한다.
 set -euo pipefail
 
@@ -20,6 +20,9 @@ java_version="$(java -version 2>&1 | head -1 | sed -E 's/.*"([^"]+)".*/\1/' || t
 cpus="${NUMBER_OF_PROCESSORS:-$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo '')}"
 # 백엔드에 커넥션 풀 설정이 없어 HikariCP 기본값(10)이다. 설정을 바꿨다면 POOL_SIZE로 덮어쓴다.
 pool_size="${POOL_SIZE:-10}"
+
+# k6는 결과 파일의 폴더를 만들지 못한다. git에 올리지 않는 연습 실행(smoke, small) 결과 폴더를 미리 만든다.
+mkdir -p build/k6-practice/R1-payment
 
 exec k6 run \
   -e COMMIT="$commit" \
