@@ -1,0 +1,89 @@
+{
+  "scenario": "reconciliation/R3/R3-scale",
+  "label": "m2000-n200000-r2",
+  "environment": {
+    "commit": "8629f98",
+    "dirty": true,
+    "postgresVersion": "17.12 (Debian 17.12-1.pgdg13+1)",
+    "poolSize": 10,
+    "executedAt": "2026-12-02T22:55:55.061471300",
+    "javaVersion": "25.0.2",
+    "cpus": 16
+  },
+  "conditions": {
+    "merchants": 2000,
+    "variant": "",
+    "run": "20261203-020000",
+    "proxy": false,
+    "lock_log": false,
+    "payments": 200000,
+    "round": 2,
+    "rounds": 5
+  },
+  "wallMs": 86.6,
+  "counts": {
+    "OK": 1
+  },
+  "latencyMs": {
+    "n": 1,
+    "min": 86.56,
+    "p50": 86.56,
+    "p95": 86.56,
+    "max": 86.56
+  },
+  "groups": {
+    "reconcile": {
+      "counts": {
+        "OK": 1
+      },
+      "latencyMs": {
+        "n": 1,
+        "min": 86.56,
+        "p50": 86.56,
+        "p95": 86.56,
+        "max": 86.56
+      }
+    }
+  },
+  "checks": {
+    "invariantsOk": true,
+    "merchants": 2000,
+    "payments": 200000,
+    "checkTypes": 11,
+    "ACCOUNT_BALANCEMs": 3,
+    "ACCOUNT_BALANCEChecked": 0,
+    "CASHBACK_BALANCEMs": 3,
+    "CASHBACK_BALANCEChecked": 0,
+    "CASHBACK_BUDGETMs": 5,
+    "CASHBACK_BUDGETChecked": 0,
+    "CASHBACK_EARNINGMs": 2,
+    "CASHBACK_EARNINGChecked": 0,
+    "CHARGE_TRANSFERMs": 0,
+    "CHARGE_TRANSFERChecked": 0,
+    "DAILY_NET_SALESMs": 52,
+    "DAILY_NET_SALESChecked": 2000,
+    "DEVMONEY_BALANCEMs": 4,
+    "DEVMONEY_BALANCEChecked": 0,
+    "MERCHANT_CLOSUREMs": 3,
+    "MERCHANT_CLOSUREChecked": 0,
+    "MONTHLY_PAYOUTMs": 2,
+    "MONTHLY_PAYOUTChecked": 0,
+    "REFUND_TRANSFERMs": 0,
+    "REFUND_TRANSFERChecked": 0,
+    "SETTLEMENT_CARRYMs": 8,
+    "SETTLEMENT_CARRYChecked": 2000,
+    "throughput_rps": 11.55,
+    "ms_per_req": 86.6,
+    "error_rate_pct": 0.0,
+    "pool_pending_max": 0,
+    "pool_active_max": 1,
+    "pool_size": 10,
+    "pool_samples": 2,
+    "lock_wait_ratio_pct": 0.0,
+    "lock_wait_sample_pct": 0.0,
+    "db_samples": 5,
+    "deadlocks": 0,
+    "top_blockers": []
+  },
+  "exampleMessages": {}
+}

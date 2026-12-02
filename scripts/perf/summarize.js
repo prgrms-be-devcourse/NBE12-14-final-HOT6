@@ -107,7 +107,7 @@ function proxyFiles(sc) {
   return out.sort((a, b) => a.mtime - b.mtime);
 }
 
-const sortKeys = (keys) => [...keys].sort((a, b) => (num(a) != null && num(b) != null ? num(a) - num(b) : a.localeCompare(b)));
+const sortKeys = (keys) => [...keys].sort((a, b) => (num(a) != null && num(b) != null ? num(a) - num(b) : a.localeCompare(b, undefined, { numeric: true })));
 const label = (k) => (num(k) != null ? `${num(k)}스레드` : k);
 
 // ---------- 1번 표 ----------
@@ -151,6 +151,17 @@ function mainTable(sc, by) {
     );
   }
   return lines.join("\n");
+}
+
+/** 시나리오가 따로 남기는 구간별 시간(키가 Ms 로 끝나는 값)을 조건별 중앙값 표로 만든다. 없으면 빈 문자열. */
+function timingTable(by) {
+  const keys = sortKeys(Object.keys(by));
+  const names = [];
+  for (const g of keys) for (const d of by[g]) for (const k of Object.keys(d.checks)) if (/[A-Za-z_]Ms$/.test(k) && typeof d.checks[k] === "number" && !names.includes(k)) names.push(k);
+  if (!names.length) return "";
+  const lines = [header(["구간 (ms, 라운드 중앙값)", ...keys], ["l", ...keys.map(() => "r")])];
+  for (const k of names) lines.push(row([k.replace(/Ms$/, ""), ...keys.map((g) => fmt(med(by[g].map((d) => d.checks[k])), 0))]));
+  return ["", "", lines.join(String.fromCharCode(10))].join(String.fromCharCode(10));
 }
 
 function commitLine(by, runs) {
@@ -275,7 +286,7 @@ const note = (text) => `\n\n*${text}*`;
 
 // 1. 측정 실행
 {
-  let body = `${opt.desc ?? `${scenario} (조건별 라운드 중앙값)`}\n\n${mainTable(scenario, measured)}\n\n표의 열: p50·p95·최대는 응답 시간(ms), 처리량은 건/초(괄호는 [최소~최대]), 락 대기(%)는 활성 세션 중 락을 기다린 세션의 비율, 풀 대기 최대는 연결을 기다린 스레드 수의 최댓값, 교착은 \`pg_stat_database.deadlocks\` 증가분이다. 커넥션 풀 크기 ${poolSize}.`;
+  let body = `${opt.desc ?? `${scenario} (조건별 라운드 중앙값)`}\n\n${mainTable(scenario, measured)}\n\n표의 열: p50·p95·최대는 응답 시간(ms), 처리량은 건/초(괄호는 [최소~최대]), 락 대기(%)는 활성 세션 중 락을 기다린 세션의 비율, 풀 대기 최대는 연결을 기다린 스레드 수의 최댓값, 교착은 \`pg_stat_database.deadlocks\` 증가분이다. 커넥션 풀 크기 ${poolSize}.${timingTable(measured)}`;
   if (opt.with) {
     const wl = harness(opt.with);
     const w = groupBy(wl, "measure", latestRun(wl, "measure"));
