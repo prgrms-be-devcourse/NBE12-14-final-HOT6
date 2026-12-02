@@ -35,11 +35,13 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.dao.CannotAcquireLockException;
 import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithAnonymousUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.RequestBuilder;
+import org.springframework.transaction.TransactionTimedOutException;
 
 /** 지갑 컨트롤러. 요청·응답 형태, 멱등키·금액 검증, 지갑을 토큰의 회원으로 찾는지, 실패 코드 전달을 확인한다. */
 @WebMvcTest(WalletController.class)
@@ -224,5 +226,34 @@ class WalletControllerTest {
   private void verifyNoMoneyMoved() {
     verify(chargeService, never()).charge(anyLong(), anyLong(), anyString());
     verify(refundService, never()).refund(anyLong(), anyLong(), anyString());
+  }
+
+  // 목적: 충전 트랜잭션이 시간 제한에 걸려 던진 예외가 WAL-010(503)·WAL-011(408)로 응답되는지 확인한다.
+  @Test
+  @DisplayName("충전이 락 대기 상한을 넘으면 503 WAL-010, 트랜잭션 시간을 넘으면 408 WAL-011 로 응답한다")
+  void 시간제한_응답() throws Exception {
+    String key = UUID.randomUUID().toString();
+    given(chargeService.charge(anyLong(), anyLong(), anyString()))
+        .willThrow(new CannotAcquireLockException("락 대기 초과"))
+        .willThrow(new TransactionTimedOutException("처리 시간 초과"));
+
+    mockMvc
+        .perform(
+            post(CHARGES)
+                .header("Idempotency-Key", key)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"amount\":100000}"))
+        .andExpect(status().isServiceUnavailable())
+        .andExpect(jsonPath("$.success").value(false))
+        .andExpect(jsonPath("$.code").value("WAL-010"));
+
+    mockMvc
+        .perform(
+            post(CHARGES)
+                .header("Idempotency-Key", key)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"amount\":100000}"))
+        .andExpect(status().isRequestTimeout())
+        .andExpect(jsonPath("$.code").value("WAL-011"));
   }
 }
