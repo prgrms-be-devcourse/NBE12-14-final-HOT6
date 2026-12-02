@@ -88,6 +88,26 @@ bash k6/run.sh k6/scenarios/r1-payment-limit.js
 - 한계값은 실행한 PC 기준이다. 같은 PC, 같은 커밋, 같은 조건에서 3회 반복해 중앙값 [최소~최대]로 적는다.
 - 이용자 100명이 쓴 계정(1~100번)은 잔액이 줄었으므로 재사용하지 않는다.
 
+## 결제 도메인 시나리오 (`p1-payment.js`)
+
+결제 담당(`payment`)의 `P1-throughput`이다. 흐름(QR 생성 → 결제)과 라이브러리는 `r1-payment.js`와 같고 차이는 아래와 같다.
+
+| 항목 | `r1-payment.js` (merchant) | `p1-payment.js` (payment) |
+|---|---|---|
+| 점주·가맹점 | 20 (`OWNERS`) | 1 (`OWNERS` 기본 1) |
+| 결제 금액 | 1,000~5,000원 순환 | 1,000원 고정 (`AMOUNT`). 개선 전후를 같은 조건으로 비교하려고 고정한다 |
+| 정확성 | 측정하지 않음 | 실행 뒤 이용자별 원장 대사로 `checks.invariantsOk`를 채운다 (`lib/ledger.js`) |
+| 결과 위치 | `docs/perf/data/merchant/R1-payment/measure/` | `docs/perf/data/payment/P1-throughput/measure/` |
+
+```bash
+bash k6/run.sh k6/scenarios/p1-payment.js -e PROFILE=full -e ROUND=1
+```
+
+- 계정은 위 "준비"의 시드 스크립트로 만든다(점주는 1번 한 명만 쓴다). 이용자는 각자 30만 원이 충전돼 있고 한 번 실행에 30,000원(1,000원 × 30건)을 쓴다. 잔액이 모자라면 시작 전에 멈춘다.
+- 원장 대사는 시작 전과 끝난 뒤의 지갑 잔액과 완료 결제 수를 API로 읽어 "잔액 감소 = 완료 결제 수 × 금액"과 "서버가 센 완료 수 = k6가 본 완료 수"를 확인한다. 어긋나면 `checks.invariantsOk`가 false이고 k6가 실패(종료 코드 99)한다. 부하용 계정을 실행 중에 다른 곳에서 쓰지 않는다는 전제다.
+- 예열은 `-e ROUND=0`으로 한 번 돌리고 표에서 뺀다.
+- 결과 폴더(`measure/`)는 k6가 만들어 주지 않아 미리 있어야 한다(`.gitkeep`).
+
 ## 지킬 것
 
 - 쓰기 부하는 로컬 DB에서만 건다. 배포 서버에는 걸지 않는다(시드 스크립트도 localhost가 아니면 멈춘다).
