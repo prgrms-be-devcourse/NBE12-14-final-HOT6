@@ -1,0 +1,89 @@
+{
+  "scenario": "settlement/S10/S10-accuracy",
+  "label": "t10-r3",
+  "environment": {
+    "commit": "0ecf6d0",
+    "dirty": false,
+    "postgresVersion": "17.12 (Debian 17.12-1.pgdg13+1)",
+    "poolSize": 10,
+    "executedAt": "2026-12-03T01:02:19.087136900",
+    "javaVersion": "25.0.2",
+    "cpus": 16
+  },
+  "conditions": {
+    "threads": 10,
+    "variant": "",
+    "run": "20261203-050000",
+    "proxy": false,
+    "lock_log": true,
+    "round": 3,
+    "rounds": 5
+  },
+  "wallMs": 23.04,
+  "counts": {
+    "OK": 11
+  },
+  "latencyMs": {
+    "n": 11,
+    "min": 7.91,
+    "p50": 12.92,
+    "p95": 23.01,
+    "max": 23.01
+  },
+  "groups": {
+    "close": {
+      "counts": {
+        "OK": 1
+      },
+      "latencyMs": {
+        "n": 1,
+        "min": 23.01,
+        "p50": 23.01,
+        "p95": 23.01,
+        "max": 23.01
+      }
+    },
+    "pay": {
+      "counts": {
+        "OK": 10
+      },
+      "latencyMs": {
+        "n": 10,
+        "min": 7.91,
+        "p50": 11.96,
+        "p95": 16.84,
+        "max": 16.84
+      }
+    }
+  },
+  "checks": {
+    "invariantsOk": true,
+    "allPaid": true,
+    "paidOnce": true,
+    "closedAfterSettlement": true,
+    "expectedTotal": 70000,
+    "reconciliationNotMatched": [],
+    "throughput_rps": 434.03,
+    "ms_per_req": 2.3,
+    "error_rate_pct": -10.0,
+    "pool_pending_max": 0,
+    "pool_active_max": 2,
+    "pool_size": 10,
+    "pool_samples": 5,
+    "lock_wait_ratio_pct": 100.0,
+    "lock_wait_sample_pct": 100.0,
+    "db_samples": 10,
+    "deadlocks": 0,
+    "top_blockers": ["Blocker[pair=select ms1_0.id,ms1_0.created_at,ms1_0.merchant_id,ms1_0.paid_at,ms1_0.payout_amount,ms1_0.settlemen <- select ms1_0.id,ms1_0.created_at,ms1_0.merchant_id,ms1_0.paid_at,ms1_0.payout_amount,ms1_0.settlemen, count=8]", "Blocker[pair=update account set balance=$1,user_id=$2 where id=$3 <- select ms1_0.id,ms1_0.created_at,ms1_0.merchant_id,ms1_0.paid_at,ms1_0.payout_amount,ms1_0.settlemen, count=1]"],
+    "lock_wait_log_n": 11,
+    "lock_wait_log_total_ms": 63.0,
+    "lock_wait_log_p50_ms": 5.64,
+    "lock_wait_log_max_ms": 6.62,
+    "lock_wait_log_by_object": {
+      "transaction": 1,
+      "tuple": 10
+    },
+    "lock_wait_log_threshold_ms": 5.0
+  },
+  "exampleMessages": {}
+}

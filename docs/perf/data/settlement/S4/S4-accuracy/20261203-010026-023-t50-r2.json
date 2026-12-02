@@ -1,0 +1,85 @@
+{
+  "scenario": "settlement/S4/S4-accuracy",
+  "label": "t50-r2",
+  "environment": {
+    "commit": "0ecf6d0",
+    "dirty": false,
+    "postgresVersion": "17.12 (Debian 17.12-1.pgdg13+1)",
+    "poolSize": 10,
+    "executedAt": "2026-12-03T01:00:26.023808200",
+    "javaVersion": "25.0.2",
+    "cpus": 16
+  },
+  "conditions": {
+    "threads": 50,
+    "merchants": 5,
+    "variant": "",
+    "run": "20261203-040000",
+    "proxy": true,
+    "lock_log": false,
+    "round": 2,
+    "rounds": 5
+  },
+  "wallMs": 113.66,
+  "counts": {
+    "CANCELED": 5,
+    "OK": 50
+  },
+  "latencyMs": {
+    "n": 55,
+    "min": 16.17,
+    "p50": 87.48,
+    "p95": 111.72,
+    "max": 113.5
+  },
+  "groups": {
+    "cancel": {
+      "counts": {
+        "CANCELED": 5
+      },
+      "latencyMs": {
+        "n": 5,
+        "min": 16.17,
+        "p50": 17.21,
+        "p95": 39.55,
+        "max": 39.55
+      }
+    },
+    "pay": {
+      "counts": {
+        "OK": 50
+      },
+      "latencyMs": {
+        "n": 50,
+        "min": 42.41,
+        "p50": 89.77,
+        "p95": 111.72,
+        "max": 113.5
+      }
+    }
+  },
+  "checks": {
+    "invariantsOk": true,
+    "payoutAmountsMatch": true,
+    "allPaid": true,
+    "paidOnce": true,
+    "canceled": 5,
+    "cancelsSettledNextMonth": true,
+    "reconciliationNotMatched": [],
+    "monthlyPayoutChecked": 5,
+    "expectedMonthlyPayoutChecked": 5,
+    "throughput_rps": 439.91,
+    "ms_per_req": 2.27,
+    "error_rate_pct": -10.0,
+    "pool_pending_max": 41,
+    "pool_active_max": 10,
+    "pool_size": 10,
+    "pool_samples": 3,
+    "lock_wait_ratio_pct": 76.47,
+    "lock_wait_sample_pct": 100.0,
+    "db_samples": 6,
+    "deadlocks": 0,
+    "top_blockers": ["Blocker[pair=select ms1_0.id,ms1_0.created_at,ms1_0.merchant_id,ms1_0.paid_at,ms1_0.payout_amount,ms1_0.settlemen <- select ms1_0.id,ms1_0.created_at,ms1_0.merchant_id,ms1_0.paid_at,ms1_0.payout_amount,ms1_0.settlemen, count=23]", "Blocker[pair=COMMIT <- select ms1_0.id,ms1_0.created_at,ms1_0.merchant_id,ms1_0.paid_at,ms1_0.payout_amount,ms1_0.settlemen, count=4]"]
+  },
+  "exampleMessages": {}
+}

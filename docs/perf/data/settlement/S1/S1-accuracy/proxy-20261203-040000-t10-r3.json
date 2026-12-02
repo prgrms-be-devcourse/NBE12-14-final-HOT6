@@ -1,0 +1,65 @@
+{
+  "kind" : "diagnose",
+  "tool" : "datasource-proxy",
+  "scenario" : "settlement/S1/S1-accuracy",
+  "run" : "20261203-040000",
+  "label" : "t10-r3",
+  "conditions" : {
+    "threads" : 10
+  },
+  "environment" : {
+    "commit" : "0ecf6d0",
+    "dirty" : false,
+    "javaVersion" : "25.0.2",
+    "cpus" : 16,
+    "executedAt" : "2026-12-03T01:00:00.177300800"
+  },
+  "events" : 388,
+  "dropped" : 0,
+  "transactions" : 110,
+  "unfinished" : 0,
+  "paths" : {
+    "(락 없음)" : {
+      "count" : 110,
+      "rollbacks" : 29,
+      "tx_ms" : {
+        "p50" : 1.204,
+        "max" : 4.521,
+        "n" : 110
+      },
+      "stmt_per_req" : {
+        "p50" : 1.0,
+        "max" : 3.0,
+        "n" : 110
+      },
+      "lock_hold_ms" : { },
+      "segment_ms" : {
+        "payment" : {
+          "p50" : 0.957,
+          "max" : 1.249,
+          "n" : 20
+        },
+        "daily_settlement" : {
+          "p50" : 0.74,
+          "max" : 3.219,
+          "n" : 90
+        },
+        "(commit)" : {
+          "p50" : 0.0,
+          "max" : 1.324,
+          "n" : 110
+        },
+        "(문장 사이 앱 시간)" : {
+          "p50" : 0.0,
+          "max" : 0.731,
+          "n" : 110
+        }
+      }
+    }
+  },
+  "pool_acquire_ms" : {
+    "p50" : 0.002,
+    "max" : 0.04,
+    "n" : 110
+  }
+}
