@@ -61,7 +61,7 @@ export default function MonthlyDetail({ refresh }: { refresh: number }) {
             { l: "지급 완료", v: `${data.summary.paidCount.toLocaleString("ko-KR")}건 · ${won(data.summary.paidAmount)}` },
             { l: "지급 대기", v: `${data.summary.pendingCount.toLocaleString("ko-KR")}건 · ${won(data.summary.pendingAmount)}`, warn: data.summary.pendingCount > 0 },
           ].map(({ l, v, warn }) => (
-            <div key={l} className="card-gray col-span-2 !p-3.5">
+            <div key={l} className="card-gray col-span-2 !p-3.5 text-center">
               <dt className="note">{l}</dt>
               <dd className={`mt-0.5 text-lg font-bold tabular-nums ${warn ? "text-amber-700" : ""}`}>{v}</dd>
             </div>

@@ -16,7 +16,7 @@ export default function RunResult({ outcome }: { outcome: RunOutcome }) {
       {items.length > 0 && (
         <dl className="mt-2.5 flex flex-wrap gap-x-7 gap-y-2">
           {items.map((i) => (
-            <div key={i.label} className="flex min-w-16 flex-col-reverse">
+            <div key={i.label} className="flex min-w-16 flex-col-reverse items-center text-center">
               <dt className="text-[13px] opacity-80">{i.label}</dt>
               <dd className={`text-[22px] leading-tight font-bold tabular-nums ${i.bad ? "text-red-700" : ""}`}>{i.value}</dd>
             </div>

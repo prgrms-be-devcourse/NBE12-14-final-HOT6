@@ -64,7 +64,7 @@ export default function DailyDetail({ refresh }: { refresh: number }) {
             { l: "순매출", v: won(data.summary.netSales), bad: data.summary.netSales < 0 },
             { l: "확정 정산액", v: won(data.summary.confirmedAmount) },
           ].map(({ l, v, bad }) => (
-            <div key={l} className="card-gray !p-3.5">
+            <div key={l} className="card-gray !p-3.5 text-center">
               <dt className="note">{l}</dt>
               <dd className={`mt-0.5 text-lg font-bold tabular-nums ${bad ? "text-red-600" : ""}`}>{v}</dd>
             </div>
