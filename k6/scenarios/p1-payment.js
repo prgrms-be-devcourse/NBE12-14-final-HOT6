@@ -62,6 +62,22 @@ const pay = createResultCounters('pay');
 // 원장 대사 결과. teardown 에서 채운다
 const ledgerMismatch = new Counter('ledger_mismatch_users');
 const serverCompleted = new Counter('server_completed_total');
+// 서버가 시간 제한으로 끊은 결제 응답을 코드로 따로 센다. 팀 공통 분류(tags.js)는 5xx 만 시스템 실패로 세므로
+// 락 대기 초과(PAY-005, 503)는 시스템 실패에, 처리 시간 초과(PAY-004, 408)는 업무 실패에 섞여 들어간다
+const payLockTimeout = new Counter('pay_lock_timeout');
+const payTxTimeout = new Counter('pay_tx_timeout');
+
+function countTimeout(res) {
+  if (res.status === 200) {
+    return;
+  }
+  const code = jsonField(res, 'code');
+  if (code === 'PAY-005') {
+    payLockTimeout.add(1);
+  } else if (code === 'PAY-004') {
+    payTxTimeout.add(1);
+  }
+}
 
 export const options = {
   scenarios: {
@@ -136,6 +152,7 @@ export default function (data) {
     jsonParams('pay', userToken, { 'Idempotency-Key': uuidv4() })
   );
   record(pay, payRes, payRes.status === 200 && jsonField(payRes, 'data.status') === 'COMPLETED');
+  countTimeout(payRes);
 }
 
 // 원장 대사: 부하가 끝난 뒤 서버 기록을 다시 읽어 시작 값과 비교한다
@@ -155,6 +172,8 @@ export function handleSummary(data) {
     : '측정하지 않음 (원장 대사가 실행되지 않음)';
   // 시작하지 못한 요청은 k6 가 세지 않으면 지표가 없다(0건). 닫힌 모델은 요청을 건너뛰지 않으므로 해당 없음이다
   const dropped = open ? counterValue(data, 'dropped_iterations') : null;
+  const lockTimeouts = counterValue(data, 'pay_lock_timeout');
+  const txTimeouts = counterValue(data, 'pay_tx_timeout');
 
   const output = buildSummary(data, {
     run: RUN,
@@ -196,6 +215,8 @@ export function handleSummary(data) {
         serverCompletedTotal: server,
         clientCompletedTotal: client,
         droppedIterations: dropped === null ? '해당 없음 (닫힌 모델은 요청을 건너뛰지 않음)' : dropped,
+        // 서버의 시간 제한 응답. 락 대기 초과는 시스템 실패에, 처리 시간 초과는 업무 실패에 이미 포함된 건수다(시간 제한이 없던 개선 전은 0)
+        payTimeouts: { lockWaitExceeded503: lockTimeouts, txTimeExceeded408: txTimeouts },
       },
       // 합격 판정: 응답 시간(p99, 표본이 모자라면 최대), 시스템 실패 0건, (열린 모델) 시작하지 못한 요청 0건, 원장 대사 일치
       verdict: {
@@ -209,6 +230,7 @@ export function handleSummary(data) {
         open
           ? `  시작하지 못한 요청(dropped_iterations): ${dropped}건 / 계획 ${plannedIterations}건`
           : '  시작하지 못한 요청: 해당 없음 (닫힌 모델)',
+        `  서버 시간 제한 응답: 락 대기 초과(PAY-005, 시스템 실패에 포함) ${lockTimeouts}건, 처리 시간 초과(PAY-004, 업무 실패에 포함) ${txTimeouts}건`,
         reconciled
           ? `  원장 대사: 잔액 불일치 이용자 ${mismatched}명, 서버 완료 ${server} / 클라이언트 완료 ${client} → ${invariantsOk ? '일치' : '불일치'}`
           : '  원장 대사: 실행되지 않음',
