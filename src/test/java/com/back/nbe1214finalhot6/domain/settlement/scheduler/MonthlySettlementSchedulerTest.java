@@ -8,6 +8,7 @@ import static org.mockito.Mockito.verify;
 
 import com.back.nbe1214finalhot6.domain.settlement.dto.MonthlySettlementRunResult;
 import com.back.nbe1214finalhot6.domain.settlement.dto.SettlementRunResult;
+import com.back.nbe1214finalhot6.domain.settlement.dto.UnsettledPeriod;
 import com.back.nbe1214finalhot6.domain.settlement.service.DailySettlementService;
 import com.back.nbe1214finalhot6.domain.settlement.service.MonthlySettlementService;
 import java.time.Clock;
@@ -16,6 +17,7 @@ import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.ZoneId;
 import java.util.List;
+import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -73,5 +75,37 @@ class MonthlySettlementSchedulerTest {
 
     verify(monthlyService).settle(OCTOBER);
     verify(monthlyService, never()).payPending(any());
+  }
+
+  @Test
+  @DisplayName("일 정산이 시작되기 전의 결제가 있으면 건은 만들지 않고 대기 건만 지급한다")
+  void 첫일정산전_매출있으면_대기건만_지급() {
+    given(dailyService.settleUntil(LocalDate.of(2026, 11, 17)))
+        .willReturn(List.of(new SettlementRunResult(LocalDate.of(2026, 11, 17), 1, 0, 0)));
+    given(dailyService.findUnsettledPeriod(OCTOBER))
+        .willReturn(
+            Optional.of(new UnsettledPeriod(LocalDate.of(2026, 10, 1), LocalDate.of(2026, 10, 30))));
+    given(monthlyService.payPending(OCTOBER))
+        .willReturn(new MonthlySettlementRunResult(OCTOBER, 0, 0, 0));
+
+    scheduler.settleLastMonth();
+
+    verify(monthlyService).payPending(OCTOBER);
+    verify(monthlyService, never()).settle(any());
+  }
+
+  @Test
+  @DisplayName("전월 일 정산이 실패했으면 빠진 구간은 확인하지 않고 대기 건만 지급한다")
+  void 일정산_실패시_빠진구간_확인안함() {
+    given(dailyService.settleUntil(LocalDate.of(2026, 11, 17)))
+        .willReturn(List.of(new SettlementRunResult(LocalDate.of(2026, 10, 31), 0, 0, 1)));
+    given(monthlyService.payPending(OCTOBER))
+        .willReturn(new MonthlySettlementRunResult(OCTOBER, 0, 0, 0));
+
+    scheduler.settleLastMonth();
+
+    verify(dailyService, never()).findUnsettledPeriod(any());
+    verify(monthlyService).payPending(OCTOBER);
+    verify(monthlyService, never()).settle(any());
   }
 }

@@ -10,11 +10,11 @@
 | `lib/request.js` | 환경 변수, 요청 옵션(이름 태그, 10초 시간 제한), UUID 멱등키 |
 | `lib/tags.js` | 결과 분류: 완료 / 업무 실패 / 시스템 실패(5xx, 시간 초과) |
 | `lib/thresholds.js` | 팀 공통 합격 기준과 표본 수 기준 |
-| `lib/summary.js` | 본 측정 결과 JSON 작성과 콘솔 요약 |
+| `lib/summary.js` | 측정·스트레스 결과 JSON 작성과 콘솔 요약 |
 | `lib/limit.js` | 한계 TPS 측정용 단계 구성, 단계별 판정, 결과 JSON 작성 |
 | `scenarios/` | 시나리오. 파일 이름은 run 번호(`r1-payment.js`, 한계 TPS는 `r1-payment-limit.js`) |
 
-본 측정 결과는 `docs/perf/data/<도메인>/<run>/measure/`, 한계 TPS 결과는 `docs/perf/data/<도메인>/<run>/limit/`에 JSON으로 저장된다(도메인은 담당 영역 이름이며 이 시나리오는 `merchant`). 표와 그래프는 그 JSON으로 `docs/perf/result/<도메인>/<run>/`에 정리한다.
+측정(도착률 고정) 결과는 `docs/perf/data/<도메인>/<run>/measure/`, 스트레스(이용자 수 고정) 결과는 `stress/`, 한계 TPS 결과는 `limit/`에 JSON으로 저장된다(도메인은 담당 영역 이름이며 이 시나리오는 `merchant`). 표와 그래프는 그 JSON으로 `docs/perf/result/<도메인>/<run>/`에 정리한다.
 
 ## 결과 JSON 형식
 
@@ -64,9 +64,21 @@ bash k6/run.sh k6/scenarios/r1-payment.js -e PROFILE=smoke
 |---|---|---|
 | `smoke` | 1 x 1 | 로그인과 결제 한 번이 되는지 확인 |
 | `small` | 5 x 5 | 스크립트와 서버가 정상인지 확인 |
-| `full` | 100 x 30 (3,000건) | 본 측정 |
+| `measure` | 도착률 50/s x 60초 (3,000건), 이용자 100명 | 본 측정. 정해진 사용량에서 합격 여부를 본다 |
+| `stress` | 이용자 100명 x 30회 연속 (3,000건) | 스트레스. 최대 처리량과 그때의 응답 시간을 본다 |
 
-같은 조건을 3회 이상 반복하고 `-e ROUND=2`처럼 회차를 지정한다. 다른 값은 `BASE_URL`(기본 `http://localhost:8080`), `OWNERS`(기본 20)로 바꾼다.
+두 방식의 차이는 다음과 같다.
+
+- `measure`는 응답이 느려도 정해진 속도로 새 요청을 계속 시작한다. 서버가 목표 속도를 감당하지 못하면 요청이 밀려 지연이 늘거나, VU가 모자라 시작하지 못한 요청(`dropped_iterations`)이 생긴다. 시작하지 못한 요청이 0건이어야 합격이다.
+- `stress`는 이용자가 응답을 받은 뒤에 다음 요청을 보내므로, 서버가 느려지면 요청 수도 함께 줄어든다. 그래서 목표를 못 채운 서버도 지연만 보면 통과할 수 있다.
+
+같은 조건을 3회 이상 반복하고 `-e ROUND=2`처럼 회차를 지정한다. 다른 값은 `BASE_URL`(기본 `http://localhost:8080`), `OWNERS`(기본 20), `USER_START`(이용자 시작 번호, 기본 1), `AMOUNT`(결제 금액 고정, 기본은 1,000~5,000원 순환)로 바꾼다.
+
+```bash
+bash k6/run.sh k6/scenarios/r1-payment.js -e PROFILE=measure -e AMOUNT=10 -e USER_START=601 -e ROUND=1
+```
+
+3,000건 결제가 나가므로 이용자는 회차마다 잔액이 줄어든다. 반복 측정은 `AMOUNT=10`처럼 작은 금액으로 고정하고, 잔액이 부족해지면 `seed.py --user-start`로 새 이용자를 만들어 `USER_START`를 바꾼다.
 
 ## 한계 TPS 측정 (`r1-payment-limit.js`)
 
