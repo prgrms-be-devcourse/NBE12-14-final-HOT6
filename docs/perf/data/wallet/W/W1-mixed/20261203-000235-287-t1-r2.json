@@ -1,0 +1,106 @@
+{
+  "scenario": "wallet/W/W1-mixed",
+  "label": "t1-r2",
+  "environment": {
+    "commit": "3f79bdac",
+    "dirty": false,
+    "postgresVersion": "17.11 (Debian 17.11-1.pgdg13+2)",
+    "poolSize": 10,
+    "executedAt": "2026-12-03T00:02:35.287681",
+    "javaVersion": "25.0.2",
+    "cpus": 8
+  },
+  "conditions": {
+    "threads": 1,
+    "amount": 10000,
+    "variant": "",
+    "run": "20261202-w10",
+    "proxy": false,
+    "lock_log": true,
+    "round": 2,
+    "rounds": 5
+  },
+  "wallMs": 40.43,
+  "counts": {
+    "COMPLETED": 1,
+    "OK": 2
+  },
+  "latencyMs": {
+    "n": 3,
+    "min": 8.99,
+    "p50": 24.08,
+    "p95": 40.38,
+    "max": 40.38
+  },
+  "groups": {
+    "charge": {
+      "counts": {
+        "OK": 1
+      },
+      "latencyMs": {
+        "n": 1,
+        "min": 24.08,
+        "p50": 24.08,
+        "p95": 24.08,
+        "max": 24.08
+      }
+    },
+    "pay": {
+      "counts": {
+        "COMPLETED": 1
+      },
+      "latencyMs": {
+        "n": 1,
+        "min": 40.38,
+        "p50": 40.38,
+        "p95": 40.38,
+        "max": 40.38
+      }
+    },
+    "refund": {
+      "counts": {
+        "OK": 1
+      },
+      "latencyMs": {
+        "n": 1,
+        "min": 8.99,
+        "p50": 8.99,
+        "p95": 8.99,
+        "max": 8.99
+      }
+    }
+  },
+  "checks": {
+    "invariantsOk": true,
+    "requests": 3,
+    "succeeded": 3,
+    "walletBalance": 10000,
+    "expectedWalletBalance": 10000,
+    "walletLedgerSum": 10000,
+    "accountBalance": 5000000,
+    "expectedAccountBalance": 5000000,
+    "accountLedgerSum": 5000000,
+    "outcomes": "{COMPLETED=1, OK=2}",
+    "throughput_rps": 74.2,
+    "ms_per_req": 13.48,
+    "error_rate_pct": 0.0,
+    "pool_pending_max": 0,
+    "pool_active_max": 2,
+    "pool_size": 10,
+    "pool_samples": 14,
+    "lock_wait_ratio_pct": 50.0,
+    "lock_wait_sample_pct": 100.0,
+    "db_samples": 34,
+    "deadlocks": 0,
+    "top_blockers": ["Blocker[pair=select os1_0.setting_key,os1_0.setting_value,os1_0.updated_at,os1_0.updated_by from operator_setting <- select w1_0.id,w1_0.balance,w1_0.cashback_balance,w1_0.pending_cashback,w1_0.status,w1_0.updated_at,, count=1]"],
+    "lock_wait_log_n": 2,
+    "lock_wait_log_total_ms": 22.07,
+    "lock_wait_log_p50_ms": 7.13,
+    "lock_wait_log_max_ms": 14.94,
+    "lock_wait_log_by_object": {
+      "transaction": 2
+    },
+    "lock_wait_log_threshold_ms": 5.0
+  },
+  "exampleMessages": {}
+}
