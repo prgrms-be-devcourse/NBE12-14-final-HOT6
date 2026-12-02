@@ -22,7 +22,7 @@ cpus="${NUMBER_OF_PROCESSORS:-$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/nu
 pool_size="${POOL_SIZE:-10}"
 
 # k6는 결과 파일의 폴더를 만들지 못한다. git에 올리지 않는 연습 실행(smoke, small) 결과 폴더를 미리 만든다.
-mkdir -p build/k6-practice/R1-payment
+mkdir -p build/k6-practice/R1-payment build/k6-practice/P1-throughput
 
 exec k6 run \
   -e COMMIT="$commit" \

@@ -109,7 +109,7 @@ bash k6/run.sh k6/scenarios/r1-payment-limit.js
 | 점주·가맹점 | 20 (`OWNERS`) | 1 (`OWNERS` 기본 1) |
 | 결제 금액 | 1,000~5,000원 순환 | 1,000원 고정 (`AMOUNT`). 개선 전후를 같은 조건으로 비교하려고 고정한다 |
 | 정확성 | 측정하지 않음 | 실행 뒤 이용자별 원장 대사로 `checks.invariantsOk`를 채운다 (`lib/ledger.js`) |
-| 결과 위치 | `docs/perf/data/merchant/R1-payment/measure/` | `docs/perf/data/payment/P1-throughput/measure/` |
+| 결과 위치 | `docs/perf/data/merchant/R1-payment/{measure,stress}/` | `docs/perf/data/payment/P1-throughput/{measure,stress}/` |
 
 ```bash
 bash k6/run.sh k6/scenarios/p1-payment.js -e PROFILE=measure -e ROUND=1
@@ -127,12 +127,12 @@ bash k6/run.sh k6/scenarios/p1-payment.js -e PROFILE=measure -e ROUND=1
 - 닫힌 모델은 서버가 느려지면 요청 수도 함께 줄어 지연이 덜 드러난다. `measure`는 응답과 상관없이 정해진 속도로 새 요청을 시작하므로, 서버가 감당하지 못하면 지연이 늘거나 시작하지 못한 요청(`dropped_iterations`)으로 드러난다. 순간 몰림이나 재시도는 반영하지 못한다(요청이 고르게 들어온다).
 - 이전의 `full`은 `stress`로 이름을 바꿨다(#421). 이전 이름을 주면 오류로 멈춘다. 한계 TPS 측정은 `r1-payment-limit.js`가 맡는다.
 - 한 번에 시작하는 요청은 계획(초당 건수 x 초)보다 1건 많을 수 있다. k6가 시작 시각의 한 건을 더 내보내기 때문이며, 이용자별 잔액 대사에는 영향이 없다.
-- `USERS`, `ARRIVAL_RATE`, `DURATION_SEC`, `MAX_VUS`(기본 300)로 `measure` 조건을 바꿀 수 있지만 동작 확인용이다. 정식 측정은 기본값으로 하고, 바꾼 값은 결과 `conditions`에 남는다.
-- 결과 label은 `measure`가 `ar50x60s-u100-r1`(속도 x 시간, 이용자 수), 닫힌 모델이 `u100x30-r1`이다. 요약이 label로 묶으므로 두 방식이 한 표에 섞이지 않는다.
+- `USERS`, `ARRIVAL_RATE`, `DURATION_SEC`, `MAX_VUS`(기본은 이용자 수의 2배, `r1-payment.js`와 같다)로 `measure` 조건을 바꿀 수 있지만 동작 확인용이다. 정식 측정은 기본값으로 하고, 바꾼 값은 결과 `conditions`에 남는다. `USER_START`는 이용자 시작 번호(기본 1)다.
+- 결과 label은 `measure`가 `a50x60-r1`(속도 x 시간), `stress`가 `u100x30-r1`이다(`r1-payment.js`와 같은 규칙). 요약이 label로 묶으므로 두 방식이 한 표에 섞이지 않는다. smoke, small 결과는 저장소에 올리지 않는 `build/k6-practice/P1-throughput/`에 남는다.
 
 ### 결과의 합격 판정
 
-최상위 `verdict`에 항목별 판정과 종합(`pass`)이 남고, 콘솔에도 같은 줄이 나온다.
+최상위 `verdict`에 종합(`passed`)과 항목별 판정이 남고, 콘솔에도 같은 줄이 나온다. 공통 라이브러리가 지연, 시스템 실패, 시작하지 못한 요청으로 정한 `passed`에 이 시나리오가 원장 대사를 더해 다시 정한다.
 
 | 항목 | 기준 |
 |---|---|
@@ -141,14 +141,14 @@ bash k6/run.sh k6/scenarios/p1-payment.js -e PROFILE=measure -e ROUND=1
 | `allStartedOk` | (`measure`만) 시작하지 못한 요청 `dropped_iterations` 0건. 닫힌 모델은 "해당 없음" |
 | `ledgerOk` | 원장 대사 일치 (`checks.invariantsOk`) |
 
-`pass`가 false이면 k6가 종료 코드 99로 끝난다. 시작하지 못한 요청 수는 `checks.droppedIterations`에 있다.
+지연, 시스템 실패, 시작하지 못한 요청, 잔액이 어긋난 이용자 중 하나라도 기준을 넘으면 k6가 종료 코드 99로 끝난다. 시작하지 못한 요청 수는 `load.droppedIterations`에 있다. 서버가 센 완료 수와 k6가 센 완료 수만 다른 경우는 종료 코드에 반영되지 않고 `checks.invariantsOk`와 `verdict.passed`가 false로 남는다.
 
 - 서버가 시간 제한으로 끊은 결제 응답은 `checks.payTimeouts`에 따로 센다. 락 대기 초과(`PAY-005`, 503)는 공통 분류에서 시스템 실패에, 처리 시간 초과(`PAY-004`, 408)는 업무 실패에 이미 들어 있는 건수라서, 어느 쪽 때문에 실패했는지 알려면 이 값을 본다. 시간 제한이 없던 개선 전 서버는 0이다.
 
 - 계정은 위 "준비"의 시드 스크립트로 만든다(점주는 1번 한 명만 쓴다). 이용자는 각자 30만 원이 충전돼 있고 한 번 실행에 30,000원(1,000원 x 30건)을 쓴다. 잔액이 모자라면 시작 전에 멈춘다.
-- 원장 대사는 시작 전과 끝난 뒤의 지갑 잔액과 완료 결제 수를 API로 읽어 "잔액 감소 = 완료 결제 수 × 금액"과 "서버가 센 완료 수 = k6가 본 완료 수"를 확인한다. 어긋나면 `checks.invariantsOk`가 false이고 k6가 실패(종료 코드 99)한다. 부하용 계정을 실행 중에 다른 곳에서 쓰지 않는다는 전제다.
+- 원장 대사는 시작 전과 끝난 뒤의 지갑 잔액과 완료 결제 수를 API로 읽어 "잔액 감소 = 완료 결제 수 × 금액"과 "서버가 센 완료 수 = k6가 본 완료 수"를 확인한다. 잔액이 어긋난 이용자가 있으면 k6가 실패(종료 코드 99)하고, 완료 수만 다르면 `checks.invariantsOk`와 `verdict.passed`가 false로 남는다. 부하용 계정을 실행 중에 다른 곳에서 쓰지 않는다는 전제다.
 - 예열은 `-e ROUND=0`으로 한 번 돌리고 표에서 뺀다.
-- 결과 폴더(`measure/`)는 k6가 만들어 주지 않아 미리 있어야 한다(`.gitkeep`).
+- 결과 폴더(`measure/`, `stress/`)는 k6가 만들어 주지 않아 미리 있어야 한다(`.gitkeep`). 연습 실행(smoke, small) 폴더는 `run.sh`가 만든다.
 
 ## 지킬 것
 
