@@ -4,16 +4,19 @@ import com.back.nbe1214finalhot6.common.exception.BusinessException;
 import com.back.nbe1214finalhot6.domain.payment.entity.PaymentStatus;
 import com.back.nbe1214finalhot6.domain.settlement.dto.MerchantSales;
 import com.back.nbe1214finalhot6.domain.settlement.dto.SettlementRunResult;
+import com.back.nbe1214finalhot6.domain.settlement.dto.UnsettledPeriod;
 import com.back.nbe1214finalhot6.domain.settlement.exception.SettlementErrorCode;
 import com.back.nbe1214finalhot6.domain.settlement.repository.DailySettlementRepository;
 import com.back.nbe1214finalhot6.domain.settlement.repository.MerchantSalesRepository;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.TreeSet;
 import lombok.RequiredArgsConstructor;
@@ -55,6 +58,35 @@ public class DailySettlementService {
       }
     }
     return results;
+  }
+
+  /**
+   * 그달의 결제가 일 정산에서 빠졌는지 본다. 일 정산은 가장 최근 정산일부터만 날짜를 채우므로, 첫 일 정산일보다 앞선 결제는 일 정산에 들어가지 않는다. 월 정산이 그 합계로 건을
+   * 만들면 빠진 매출이 지급으로 확정되고 나중에 채워도 바뀌지 않는다. 앞 날짜를 뒤늦게 채우면 이미 계산된 뒷날의 전일 이월이 어긋나므로 자동으로 채우지 않고 알리기만 한다.
+   *
+   * <p>검사 구간은 그달 1일부터 첫 일 정산일 전날까지이고, 첫 일 정산일이 그달 이후이거나 일 정산 이력이 없으면 그달 전체다. 월 정산 합산과 같이 활성 가맹점의 완료·취소 결제만 본다.
+   *
+   * @return 빠진 구간. 빠진 결제가 없으면 빈 값
+   */
+  public Optional<UnsettledPeriod> findUnsettledPeriod(YearMonth month) {
+    LocalDate monthStart = month.atDay(1);
+    LocalDate nextMonthStart = month.plusMonths(1).atDay(1);
+    LocalDate firstSettlement =
+        settlementRepository.findEarliestSettlementDate().orElse(nextMonthStart);
+    // 검사 구간의 끝(포함하지 않음). 첫 일 정산일과 다음 달 1일 중 이른 날이다
+    LocalDate periodEnd = firstSettlement.isBefore(nextMonthStart) ? firstSettlement : nextMonthStart;
+    if (!periodEnd.isAfter(monthStart)) {
+      return Optional.empty();
+    }
+    boolean hasSales =
+        merchantSalesRepository.existsActiveSalesBetween(
+            monthStart.atStartOfDay(),
+            periodEnd.atStartOfDay(),
+            COMPLETED_STATUSES,
+            PaymentStatus.CANCELED);
+    return hasSales
+        ? Optional.of(new UnsettledPeriod(monthStart, periodEnd.minusDays(1)))
+        : Optional.empty();
   }
 
   public SettlementRunResult settle(LocalDate date) {
