@@ -30,11 +30,16 @@ public class PaymentTxService {
   private final QrService qrService;
   private final CashbackService cashbackService;
   private final MerchantService merchantService;
+  private final PaymentLockTimeout lockTimeout;
   private final Clock clock;
 
   // Transaction 2. 본처리 (T1 이 선점한 paymentId 행을 이어받아 처리)
-  @Transactional
+  // 시간 제한 두 가지: 트랜잭션 전체 3초(timeoutString, payment.tx-timeout-seconds, -1 이면 끔)
+  // + 락 대기 2초(아래 lockTimeout, payment.lock-timeout-ms, 0 이면 끔). 락 대기가 먼저 끊겨야 PAY-005 가 정확히 나온다
+  @Transactional(timeoutString = "${payment.tx-timeout-seconds:3}")
   public PaymentResponse tx(Long paymentId) {
+    // 첫 락(결제 행)을 잡기 전에 건다. 이 트랜잭션에만 적용되고 끝나면 풀린다
+    lockTimeout.applyToCurrentTransaction();
 
     // 결제 행 락 조회 (paymentRepository.findByIdWithLock) 후 PROCESSING 인지 확인
     Payment payment = paymentRepository
