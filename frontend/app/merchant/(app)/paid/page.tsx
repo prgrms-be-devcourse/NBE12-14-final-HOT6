@@ -76,7 +76,6 @@ export default function MerchantPaidPage() {
           {token && <p className="mt-3 truncate font-mono text-xs text-zinc-400" title={token}>{token}</p>}
         </section>
         <div className="flex gap-2.5"><Link href="/merchant/qr" className="btn btn-primary">새 QR 생성</Link><Link href="/merchant/payments" className="btn btn-outline">결제 내역 보기</Link></div>
-        <p className="note text-center">QR은 한 번 결제되면 다시 쓸 수 없어요</p>
       </div>
     </>
   );
