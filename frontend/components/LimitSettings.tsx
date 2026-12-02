@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import ConfirmButton from "@/components/ConfirmButton";
 import NoticeFields from "@/components/NoticeFields";
 import { cancelSchedule, getSettings, resetSetting, scheduleSetting, updateSetting, type OperatorSetting, type SettingKey, type SettingNotice } from "@/lib/adminApi";
@@ -73,7 +73,7 @@ function SettingCard({ setting, onSaved }: { setting: OperatorSetting; onSaved: 
   const lowered = next < setting.value ? impact?.lowered?.(next) : undefined;
   const message =
     method === "SCHEDULE"
-      ? `${date && koDate(date)} 00:00부터 ${nextText}. 공지는 지금 등록돼요. ${lowered ?? ""} 예약할까요?`
+      ? `${date && koDate(date)} 00:00부터 ${nextText}. 공지는 바로 등록돼요. ${lowered ?? ""} 예약할까요?`
       : `${won(setting.value)} → ${nextText}. ${impact?.apply ?? ""} ${lowered ?? ""} 공지가 함께 등록돼요. 바꿀까요?`;
 
   const clear = () => {
@@ -92,13 +92,23 @@ function SettingCard({ setting, onSaved }: { setting: OperatorSetting; onSaved: 
     onSaved(`${name} 예약을 취소했어요`);
   };
   const saveLabel = METHODS.find((m) => m.value === method)!.save;
+  // 입력을 시작한 뒤에는 바깥을 눌러도 닫지 않는다
+  const dirty = draft !== null || method !== "NOW" || titleInput !== null || contentInput !== null || homeUntilInput !== null || !showOnHome;
+
+  // Esc 로 닫는다. 확인 창이 떠 있으면 확인 창이 먼저 받아 이 창은 남는다
+  useEffect(() => {
+    if (!editing) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setEditing(false); setDraft(null); setMethod("NOW"); setDate(""); setTitle(null); setContent(null); setShowOnHome(true); setHomeUntil(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [editing]);
 
   return (
-    <div className="space-y-3 rounded-xl border border-slate-200 p-4" role="group" aria-label={name}>
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="font-bold">{name}</h3>
-        <span className={`badge ${overridden ? "badge-info" : "badge-ok"}`}>{overridden ? "운영자 설정" : "기본값"}</span>
-      </div>
+    <div className="card space-y-3 !p-5" role="group" aria-label={name}>
+      <h3 className="font-bold">{name}</h3>
       <div className="text-2xl font-extrabold tabular-nums">{won(setting.value)}</div>
       <dl className="grid gap-x-6 gap-y-1 text-[13px] sm:grid-cols-3">
         <div className="flex justify-between gap-2 sm:block"><dt className="text-slate-500">기본값</dt><dd className="font-medium tabular-nums">{won(setting.defaultValue)}</dd></div>
@@ -117,38 +127,54 @@ function SettingCard({ setting, onSaved }: { setting: OperatorSetting; onSaved: 
 
       {/* 예약이 남은 채 바꾸면 예약 공지와 값이 어긋나므로, 취소해야 바꿀 수 있다 */}
       {scheduled ? (
-        <p className="note">값을 바꾸거나 새로 예약하려면 지금 예약을 먼저 취소해 주세요.</p>
-      ) : !editing ? (
-        <button type="button" onClick={() => setEditing(true)} className="btn btn-outline btn-sm !w-auto">변경</button>
+        <p className="note">값을 바꾸거나 새로 예약하려면 현재 예약을 먼저 취소해 주세요.</p>
       ) : (
-      <div className="space-y-3 border-t border-slate-100 pt-3">
-        <div className="flex flex-wrap items-end gap-3">
-          <label className="block">
-            <span className="label">새 값(원)</span>
-            <input className="field !w-48 text-right tabular-nums" inputMode="numeric" value={input} onChange={(e) => setDraft(e.target.value.replace(/[^0-9]/g, ""))} aria-invalid={!!valueError} />
-          </label>
-          {setting.value !== setting.defaultValue && (
-            <button type="button" onClick={() => setDraft(String(setting.defaultValue))} className="btn btn-outline btn-sm !w-auto">기본값 넣기</button>
-          )}
-        </div>
-        {valueError && <p role="alert" className="text-[13px] font-medium text-red-600">{valueError}</p>}
+        <button type="button" onClick={() => setEditing(true)} className="btn btn-outline btn-sm !w-auto">변경</button>
+      )}
 
-        {changed && (
-          <>
-            <div className="flex flex-wrap gap-2" role="group" aria-label={`${name} 바꾸는 방법`}>
-              {METHODS.map((m) => (
-                <button key={m.value} type="button" aria-pressed={method === m.value} onClick={() => setMethod(m.value)} className={`chip ${method === m.value ? "chip-on" : ""}`}>
-                  {m.label}
-                </button>
-              ))}
+      {editing && !scheduled && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 px-4" onClick={dirty ? undefined : clear}>
+          <div role="dialog" aria-modal="true" aria-label={`${name} 변경`} onClick={(e) => e.stopPropagation()} className="flex max-h-[90vh] w-full max-w-2xl flex-col rounded-2xl bg-white p-5">
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="text-lg font-bold">{name} 변경</h2>
+              <button type="button" onClick={clear} className="btn btn-outline btn-sm !w-auto">닫기</button>
             </div>
-            {method === "SCHEDULE" && (
+            {/* 스크롤 영역이 입력칸의 초점 테두리를 자르지 않게 안쪽 여백을 둔다 */}
+            <div className="-mx-1 mt-3 space-y-3 overflow-auto px-1 py-0.5">
+              <div className="flex flex-wrap items-end gap-3">
+                <label className="block">
+                  <span className="label">새 값 <span className="note tabular-nums">(현재 {setting.value.toLocaleString("ko-KR")}{setting.hardMax != null && `, 최대 ${setting.hardMax.toLocaleString("ko-KR")}`})</span></span>
+                  <span className="flex items-center gap-1.5">
+                    <input autoFocus className="field !w-48 text-right tabular-nums" aria-label="새 값(원)" inputMode="numeric" value={input} onChange={(e) => setDraft(e.target.value.replace(/[^0-9]/g, ""))} aria-invalid={!!valueError} />
+                    <span className="font-bold">원</span>
+                  </span>
+                </label>
+                {setting.value !== setting.defaultValue && (
+                  <button type="button" onClick={() => setDraft(String(setting.defaultValue))} className="btn btn-outline btn-sm !w-auto">기본값 넣기</button>
+                )}
+              </div>
+              {valueError && <p role="alert" className="text-[13px] font-medium text-red-600">{valueError}</p>}
+
+              <div className="flex flex-wrap gap-2" role="group" aria-label={`${name} 바꾸는 방법`}>
+                {METHODS.map((m) => (
+                  <button key={m.value} type="button" aria-pressed={method === m.value} onClick={() => setMethod(m.value)} className={`chip ${method === m.value ? "chip-on" : ""}`}>
+                    {m.label}
+                  </button>
+                ))}
+              </div>
+              {/* 방법을 바꿔도 아래가 움직이지 않게 늘 보여 주고, 바로 적용이면 오늘 날짜로 잠근다 */}
               <label className="block">
                 <span className="label">적용일(00:00부터)</span>
-                <input type="date" className="field !w-48" min={tomorrow} value={date} onChange={(e) => setDate(e.target.value)} />
+                <input
+                  type="date"
+                  className="field !w-48 disabled:!bg-slate-100 disabled:text-slate-500"
+                  min={tomorrow}
+                  disabled={method !== "SCHEDULE"}
+                  value={method === "SCHEDULE" ? date : today}
+                  onChange={(e) => setDate(e.target.value)}
+                />
               </label>
-            )}
-            <NoticeFields
+              <NoticeFields
                 name={name}
                 value={{ title, content, showOnHome, homeUntil }}
                 minHomeUntil={effective}
@@ -159,20 +185,21 @@ function SettingCard({ setting, onSaved }: { setting: OperatorSetting; onSaved: 
                   if (patch.homeUntil !== undefined) setHomeUntil(patch.homeUntil);
                 }}
               />
-            {formError && <p role="alert" className="text-[13px] font-medium text-red-600">{formError}</p>}
-          </>
-        )}
-
-        <div className="flex flex-wrap items-center gap-2">
-          {changed && !formError ? (
-            // 값이나 방법을 바꾸면 확인 창을 처음부터 다시 연다
-            <ConfirmButton key={`${next}-${method}-${date}`} label={saveLabel} message={message} onConfirm={save} className="btn btn-primary !w-auto px-6" />
-          ) : (
-            <button type="button" disabled className="btn btn-primary !w-auto px-6 disabled:opacity-40">{saveLabel}</button>
-          )}
-          <button type="button" onClick={clear} className="btn btn-outline !w-auto px-4">닫기</button>
+            </div>
+            <div className="mt-3 space-y-2 border-t border-slate-200 pt-3">
+              {/* 안내가 있고 없고에 따라 창 높이가 바뀌지 않게 자리를 남겨 둔다 */}
+              <div className="min-h-9">
+                {changed && formError && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-[13px] font-medium text-red-600">{formError}</p>}
+              </div>
+              {changed && !formError ? (
+                // 값이나 방법을 바꾸면 확인 창을 처음부터 다시 연다
+                <ConfirmButton key={`${next}-${method}-${date}`} label={saveLabel} message={message} onConfirm={save} className="btn btn-primary !w-auto px-6" />
+              ) : (
+                <button type="button" disabled className="btn btn-primary !w-auto px-6 disabled:opacity-40">{saveLabel}</button>
+              )}
+            </div>
+          </div>
         </div>
-      </div>
       )}
     </div>
   );

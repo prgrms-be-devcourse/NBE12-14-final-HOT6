@@ -64,7 +64,7 @@ public class CashbackForecastController {
       summary = "지난 해 같은 달 지표",
       description =
           "이번 달과 같은 달의 하루 평균 결제금액이 전달보다 얼마나 늘거나 줄었는지를 값이 있는 최근 3개 해의 평균과 해별 값으로 준다."
-              + " 이 서비스의 기록과 넣어 둔 인천e음 자료의 증감률을 합치며 금액은 주지 않는다."
+              + " 넣어 둔 인천e음 자료가 있는 달은 그 값만, 없는 달은 이 서비스의 기록을 쓰며 금액은 주지 않는다."
               + " 참고용이며 소진 예측과 요율 제안에는 쓰지 않는다. 월 예산이 없어도 응답한다")
   @GetMapping("/same-month")
   public ApiResponse<SameMonthReferenceResponse> sameMonth() {

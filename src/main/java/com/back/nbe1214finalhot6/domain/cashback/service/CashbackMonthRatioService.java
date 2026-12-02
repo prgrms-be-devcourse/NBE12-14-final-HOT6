@@ -10,9 +10,7 @@ import java.time.Clock;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.function.Function;
 import java.util.stream.IntStream;
@@ -22,8 +20,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 /**
  * 월 배정에 참고할 달의 비율. 해마다 각 달의 하루 평균 결제금액을 그 해의 달 평균으로 나눠 비율을 만들고, 12달 자료가 모두 있는 최근 {@value #YEARS} 개 해를
- * 평균 낸다. 증감률을 달마다 평균 낸 뒤 이어 곱하면 오차가 쌓이므로, 해 안에서 비율을 먼저 만든다. 서비스 기록과 인천e음은 금액 규모가 달라 비율끼리만
- * 합친다. 읽기만 한다.
+ * 평균 낸다. 증감률을 달마다 평균 낸 뒤 이어 곱하면 오차가 쌓이므로, 해 안에서 비율을 먼저 만든다. 인천e음 자료가 12달 모두 있는 해는 인천e음만
+ * 쓰고, 그렇지 않은 해에만 이 서비스의 기록을 쓴다. 읽기만 한다.
  */
 @Service
 @RequiredArgsConstructor
@@ -48,14 +46,15 @@ public class CashbackMonthRatioService {
     List<List<BigDecimal>> yearly = new ArrayList<>();
     for (int back = 1; back <= LOOKBACK_YEARS && yearly.size() < YEARS; back++) {
       int past = end - back;
-      Map<Source, List<BigDecimal>> found = new LinkedHashMap<>();
-      serviceRatios(past).ifPresent(r -> found.put(Source.SERVICE, r));
-      incheonRatios(past).ifPresent(r -> found.put(Source.INCHEON, r));
-      if (!found.isEmpty()) {
-        basis.add(new BasisYear(past, List.copyOf(found.keySet())));
-        // 자료가 둘인 해도 한 해를 한 값으로 센다
-        yearly.add(averageByMonth(List.copyOf(found.values())));
-      }
+      Optional<List<BigDecimal>> incheon = incheonRatios(past);
+      Source source = incheon.isPresent() ? Source.INCHEON : Source.SERVICE;
+      incheon
+          .or(() -> serviceRatios(past))
+          .ifPresent(
+              ratios -> {
+                basis.add(new BasisYear(past, List.of(source)));
+                yearly.add(ratios);
+              });
     }
     List<BigDecimal> ratios =
         yearly.isEmpty()

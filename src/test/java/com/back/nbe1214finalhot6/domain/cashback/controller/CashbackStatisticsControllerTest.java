@@ -38,9 +38,9 @@ class CashbackStatisticsControllerTest {
   @Test
   @DisplayName("통계를 반환한다")
   void statistics_ok() throws Exception {
-    given(statisticsService.monthlyLimitUsage())
+    given(statisticsService.monthlyLimitUsage(null, null))
         .willReturn(new MonthlyLimitUsageResponse(2026, 11, 50_000L, 3, 1, 0, 0, 0, 2));
-    given(statisticsService.dailyEarnings())
+    given(statisticsService.dailyEarnings(null, null))
         .willReturn(
             new DailyEarningTrendResponse(
                 List.of(

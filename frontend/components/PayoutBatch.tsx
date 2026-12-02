@@ -2,6 +2,7 @@
 
 import { useCallback, useRef, useState } from "react";
 import ConfirmButton from "@/components/ConfirmButton";
+import HelpNote, { HelpList } from "@/components/HelpNote";
 import Pager from "@/components/Pager";
 import PayoutRunModal from "@/components/PayoutRunModal";
 import { getPayoutRuns, getPayoutStatus, runPayouts, type PayoutRunResult } from "@/lib/adminApi";
@@ -58,23 +59,23 @@ export default function PayoutBatch({ onRan }: { onRan: () => void }) {
                 <dd className="mt-0.5 text-lg font-bold tabular-nums">{s.pendingCount.toLocaleString("ko-KR")}건 · {won(s.pendingAmount)}</dd>
               </div>
               <div className={`rounded-lg px-3 py-2.5 ${s.dueCount > 0 ? "bg-amber-50" : "bg-slate-50"}`}>
-                <dt className="note">지금 지급 가능</dt>
+                <dt className="note">지급 가능</dt>
                 <dd className={`mt-0.5 text-lg font-bold tabular-nums ${s.dueCount > 0 ? "text-amber-800" : ""}`}>{s.dueCount.toLocaleString("ko-KR")}건 · {won(s.dueAmount)}</dd>
               </div>
               <div className="rounded-lg bg-slate-50 px-3 py-2.5">
-                <dt className="note">다음 지급 예정</dt>
+                <dt className="note">지급 예정 시각</dt>
                 <dd className="mt-0.5 text-lg font-bold tabular-nums">{payoutDateTime(s.nextPayableAt)}</dd>
               </div>
             </dl>
             <div className="flex flex-wrap items-center gap-3">
-              <ConfirmButton label="지금 지급 실행" message="지급 예정 시각이 지난 적립을 지금 지갑에 입금해요. 진행할까요?" onConfirm={run} className="btn btn-primary !w-auto px-6" />
+              <ConfirmButton label="지급 즉시 실행" message="지급 예정 시각이 지난 적립을 바로 지갑에 입금해요. 진행할까요?" onConfirm={run} className="btn btn-primary !w-auto px-6" />
+              <HelpNote label="지급 실행"><HelpList items={["실행 후에도 \"지급 가능\"에 남으면 지급 실패", "다음 실행에서 다시 시도"]} /></HelpNote>
               {result && (
                 <p role="status" className={`rounded-lg px-3 py-2 text-[13px] font-medium ${result.failed > 0 ? "bg-red-50 text-red-700" : "bg-emerald-50 text-emerald-800"}`}>
                   지급 {result.paid}건 · 넘어감 {result.skipped}건 · 실패 {result.failed}건
                 </p>
               )}
             </div>
-            <p className="note">실행한 뒤에도 &quot;지금 지급 가능&quot;에 남는 건은 지급에 실패한 건이며 다음 실행에서 다시 시도해요.</p>
           </>
         )}
       </section>

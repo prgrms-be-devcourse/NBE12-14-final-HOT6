@@ -133,9 +133,9 @@ function WalletBody() {
                 <span className={`text-[17px] font-semibold tabular-nums ${usedTone.text}`}>{won(limit.data.remaining)}</span>
               </div>
               <HelpTip id="limit-help" open={limitHelp} className={`mt-2 ${CARD_TIP}`}>
-                캐시백은 한도에 맞춰 적립
+                남은 한도까지만 적립돼요
                 <br />
-                (한도 : 3,000원 여유, 적립 예정 캐시백 : 5,000원 → 3,000원만 적립)
+                예: 한도가 3,000원 남으면 5,000원 중 3,000원만 적립
               </HelpTip>
               <p className="note mt-1.5">월 적립 한도 {won(limit.data.limit)} 중 {won(limit.data.usedAmount)} 적립 (적립 예정 포함)</p>
             </>
