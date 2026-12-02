@@ -222,6 +222,36 @@ public class SettlementPerfFixture {
         ownerId);
   }
 
+  public Long newOwnerId() {
+    return OWNER_SEQ.incrementAndGet();
+  }
+
+  /** 취소할 수 있는 결제(아직 완료 상태인 것 중 가장 먼저 만든 것). */
+  public record CancelTarget(long paymentId, long amount) {}
+
+  public CancelTarget nextCancelable(Long merchantId) {
+    return jdbc.queryForObject(
+        "select id, amount from payment where merchant_id = ? and status = 'COMPLETED'"
+            + " order by id limit 1",
+        (rs, i) -> new CancelTarget(rs.getLong(1), rs.getLong(2)),
+        merchantId);
+  }
+
+  /** 완료 상태 결제의 건수와 금액 합(DB 현재 값). */
+  public record Completed(long count, long total) {}
+
+  public Completed completedPayments(Long merchantId) {
+    return jdbc.queryForObject(
+        "select count(*), coalesce(sum(amount), 0) from payment"
+            + " where merchant_id = ? and status = 'COMPLETED'",
+        (rs, i) -> new Completed(rs.getLong(1), rs.getLong(2)),
+        merchantId);
+  }
+
+  public String merchantStatus(Long merchantId) {
+    return jdbc.queryForObject("select status from merchant where id = ?", String.class, merchantId);
+  }
+
   public Long newMerchant(Long ownerId, int m) {
     return merchantRepository.save(Merchant.create(ownerId, "정산측정가맹점" + m, "서울", false)).getId();
   }
