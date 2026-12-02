@@ -27,7 +27,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.test.context.TestPropertySource;
 
 /**
- * S5 락 보유 시간 증가: 누군가 지갑 행 락을 오래 쥐면 같은 지갑의 결제는 얼마나 기다리나.
+ * P5 락 보유 시간 증가: 누군가 지갑 행 락을 오래 쥐면 같은 지갑의 결제는 얼마나 기다리나.
  *
  * <p>지금 코드에는 락 대기 상한(lock_timeout)도 트랜잭션 타임아웃도 없다. 그래서 결제의 응답 시간은 "락을 쥔 시간"을 그대로 따라간다는 것을 1초,
  * 5초, 30초로 보여 준다. 개선(#263, 락 대기 5초) 뒤에는 30초 보유에서도 결제가 약 5초에 PAY-005 로 끝나야 한다.
@@ -56,9 +56,9 @@ class PaymentLockWaitPerfTest {
   }
 
   @Test
-  @DisplayName("S5 지갑 락을 1·5·30초 쥐면 같은 지갑 결제는 그만큼 기다린다 (타임아웃 없음)")
-  void S5_락_보유() {
-    String scenario = PerfRounds.scenarioName("S5-lock-hold");
+  @DisplayName("P5 지갑 락을 1·5·30초 쥐면 같은 지갑 결제는 그만큼 기다린다 (타임아웃 없음)")
+  void P5_락_보유() {
+    String scenario = PerfRounds.scenarioName("P5-lock-wait");
     List<String> violations = new ArrayList<>();
     long[] holds = {1_000, 5_000, 30_000};
     for (long hold : holds) {

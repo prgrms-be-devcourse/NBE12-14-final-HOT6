@@ -50,7 +50,7 @@ public final class PerfReport {
   /**
    * 측정 결과를 저장한다.
    *
-   * @param scenario 시나리오 이름(폴더 이름이 된다. 예: S1-same-key)
+   * @param scenario 시나리오 이름(폴더 이름이 된다. 예: P1-accuracy)
    * @param label 이 실행을 구분하는 짧은 이름(예: t10-r3 = 스레드 10, 3라운드)
    * @param conditions 실행 조건(스레드 수, 라운드, 예열 여부 등)
    * @param checks 불변 조건 확인 결과(예: paymentRows=1, balanceOk=true)

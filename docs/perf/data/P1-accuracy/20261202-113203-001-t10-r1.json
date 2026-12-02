@@ -1,0 +1,57 @@
+{
+  "scenario": "P1-accuracy",
+  "label": "t10-r1",
+  "environment": {
+    "commit": "a1c6293",
+    "dirty": false,
+    "postgresVersion": "17.12 (Debian 17.12-1.pgdg13+1)",
+    "poolSize": 10,
+    "executedAt": "2026-12-02T11:32:03.001087",
+    "javaVersion": "25",
+    "cpus": 10
+  },
+  "conditions": {
+    "threads": 10,
+    "amount": 10000,
+    "variant": "",
+    "round": 1,
+    "rounds": 5
+  },
+  "wallMs": 86.91,
+  "counts": {
+    "COM-004": 9,
+    "COMPLETED": 1
+  },
+  "latencyMs": {
+    "n": 10,
+    "min": 19.34,
+    "p50": 35.97,
+    "p95": 86.79,
+    "max": 86.79
+  },
+  "groups": {
+    "pay": {
+      "counts": {
+        "COM-004": 9,
+        "COMPLETED": 1
+      },
+      "latencyMs": {
+        "n": 10,
+        "min": 19.34,
+        "p50": 35.97,
+        "p95": 86.79,
+        "max": 86.79
+      }
+    }
+  },
+  "checks": {
+    "invariantsOk": true,
+    "paymentRows": 1,
+    "debitLines": 1,
+    "balance": 90000,
+    "expectedBalance": 90000
+  },
+  "exampleMessages": {
+    "COM-004": "이전 요청을 아직 처리 중입니다"
+  }
+}

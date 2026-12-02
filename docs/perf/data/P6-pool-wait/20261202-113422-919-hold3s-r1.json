@@ -1,0 +1,79 @@
+{
+  "scenario": "P6-pool-wait",
+  "label": "hold3s-r1",
+  "environment": {
+    "commit": "a1c6293",
+    "dirty": false,
+    "postgresVersion": "17.12 (Debian 17.12-1.pgdg13+1)",
+    "poolSize": 2,
+    "executedAt": "2026-12-02T11:34:22.919893",
+    "javaVersion": "25",
+    "cpus": 10
+  },
+  "conditions": {
+    "holdMillis": 3000,
+    "payments": 3,
+    "reads": 5,
+    "round": 1,
+    "rounds": 3
+  },
+  "wallMs": 3180.16,
+  "counts": {
+    "COMPLETED": 3,
+    "HELD": 1,
+    "OK": 5
+  },
+  "latencyMs": {
+    "n": 9,
+    "min": 2649.32,
+    "p50": 2676.71,
+    "p95": 3021.84,
+    "max": 3021.84
+  },
+  "groups": {
+    "holder": {
+      "counts": {
+        "HELD": 1
+      },
+      "latencyMs": {
+        "n": 1,
+        "min": 3021.84,
+        "p50": 3021.84,
+        "p95": 3021.84,
+        "max": 3021.84
+      }
+    },
+    "pay": {
+      "counts": {
+        "COMPLETED": 3
+      },
+      "latencyMs": {
+        "n": 3,
+        "min": 2899.8,
+        "p50": 2942.23,
+        "p95": 2979.06,
+        "max": 2979.06
+      }
+    },
+    "read": {
+      "counts": {
+        "OK": 5
+      },
+      "latencyMs": {
+        "n": 5,
+        "min": 2649.32,
+        "p50": 2661.97,
+        "p95": 2676.71,
+        "max": 2676.71
+      }
+    }
+  },
+  "checks": {
+    "invariantsOk": true,
+    "readOk": 5,
+    "paymentsCompleted": 3,
+    "readP50Ms": 2661.97,
+    "readMaxMs": 2676.71
+  },
+  "exampleMessages": {}
+}

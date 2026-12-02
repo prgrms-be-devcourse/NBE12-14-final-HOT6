@@ -1,0 +1,54 @@
+{
+  "scenario": "P4-failure-rate",
+  "label": "t10-r3",
+  "environment": {
+    "commit": "a1c6293",
+    "dirty": false,
+    "postgresVersion": "17.12 (Debian 17.12-1.pgdg13+1)",
+    "poolSize": 10,
+    "executedAt": "2026-12-02T11:32:58.646564",
+    "javaVersion": "25",
+    "cpus": 10
+  },
+  "conditions": {
+    "threads": 10,
+    "amount": 10000,
+    "variant": "",
+    "round": 3,
+    "rounds": 5
+  },
+  "wallMs": 33.84,
+  "counts": {
+    "CANCELED": 10
+  },
+  "latencyMs": {
+    "n": 10,
+    "min": 21.98,
+    "p50": 27.32,
+    "p95": 33.58,
+    "max": 33.58
+  },
+  "groups": {
+    "cancel": {
+      "counts": {
+        "CANCELED": 10
+      },
+      "latencyMs": {
+        "n": 10,
+        "min": 21.98,
+        "p50": 27.32,
+        "p95": 33.58,
+        "max": 33.58
+      }
+    }
+  },
+  "checks": {
+    "invariantsOk": true,
+    "refundLines": 1,
+    "balance": 10000,
+    "expectedBalance": 10000,
+    "canceledPayments": 1,
+    "earningStatus": "CANCELED"
+  },
+  "exampleMessages": {}
+}
