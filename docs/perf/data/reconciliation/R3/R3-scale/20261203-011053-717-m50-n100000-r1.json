@@ -1,0 +1,89 @@
+{
+  "scenario": "reconciliation/R3/R3-scale",
+  "label": "m50-n100000-r1",
+  "environment": {
+    "commit": "0fc3551b",
+    "dirty": false,
+    "postgresVersion": "17.12 (Debian 17.12-1.pgdg13+1)",
+    "poolSize": 10,
+    "executedAt": "2026-12-03T01:10:53.717674400",
+    "javaVersion": "25.0.2",
+    "cpus": 16
+  },
+  "conditions": {
+    "merchants": 50,
+    "variant": "",
+    "run": "20261203-060000",
+    "proxy": true,
+    "lock_log": false,
+    "payments": 100000,
+    "round": 1,
+    "rounds": 5
+  },
+  "wallMs": 79.18,
+  "counts": {
+    "OK": 1
+  },
+  "latencyMs": {
+    "n": 1,
+    "min": 79.12,
+    "p50": 79.12,
+    "p95": 79.12,
+    "max": 79.12
+  },
+  "groups": {
+    "reconcile": {
+      "counts": {
+        "OK": 1
+      },
+      "latencyMs": {
+        "n": 1,
+        "min": 79.12,
+        "p50": 79.12,
+        "p95": 79.12,
+        "max": 79.12
+      }
+    }
+  },
+  "checks": {
+    "invariantsOk": true,
+    "merchants": 50,
+    "payments": 100000,
+    "checkTypes": 11,
+    "ACCOUNT_BALANCEMs": 4,
+    "ACCOUNT_BALANCEChecked": 0,
+    "CASHBACK_BALANCEMs": 4,
+    "CASHBACK_BALANCEChecked": 0,
+    "CASHBACK_BUDGETMs": 7,
+    "CASHBACK_BUDGETChecked": 0,
+    "CASHBACK_EARNINGMs": 4,
+    "CASHBACK_EARNINGChecked": 0,
+    "CHARGE_TRANSFERMs": 0,
+    "CHARGE_TRANSFERChecked": 0,
+    "DAILY_NET_SALESMs": 45,
+    "DAILY_NET_SALESChecked": 50,
+    "DEVMONEY_BALANCEMs": 4,
+    "DEVMONEY_BALANCEChecked": 0,
+    "MERCHANT_CLOSUREMs": 2,
+    "MERCHANT_CLOSUREChecked": 0,
+    "MONTHLY_PAYOUTMs": 2,
+    "MONTHLY_PAYOUTChecked": 0,
+    "REFUND_TRANSFERMs": 0,
+    "REFUND_TRANSFERChecked": 0,
+    "SETTLEMENT_CARRYMs": 2,
+    "SETTLEMENT_CARRYChecked": 50,
+    "throughput_rps": 12.63,
+    "ms_per_req": 79.18,
+    "error_rate_pct": 0.0,
+    "pool_pending_max": 0,
+    "pool_active_max": 1,
+    "pool_size": 10,
+    "pool_samples": 2,
+    "lock_wait_ratio_pct": 0.0,
+    "lock_wait_sample_pct": 0.0,
+    "db_samples": 4,
+    "deadlocks": 0,
+    "top_blockers": []
+  },
+  "exampleMessages": {}
+}

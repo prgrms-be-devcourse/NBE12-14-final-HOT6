@@ -243,9 +243,26 @@ if (!Object.keys(measured).length) {
 const keys = sortKeys(Object.keys(measured)); // 모든 절의 열·행 기준
 const poolSize = all[0].d.environment.poolSize;
 
+// 규모 측정은 조건에 threads 가 없어 하네스 결과는 m100 같은 키로 묶이는데, 문장 계측 파일 이름은 항상 t1 이다.
+// 이 경우 실행 시각이 가장 가까운 진단 하네스 결과(0.5초 안)의 키로 바꾸고, 짝이 없는 파일(워밍업 라운드)은 뺀다.
+const toMs = (iso) => Date.parse(String(iso).replace(/(\.\d{3})\d*/, "$1"));
+const diagHarness = all.filter((x) => kindOf(x.d) === "diag" && runOf(x.d) === runs.diag);
+const scaleDiag = diagHarness.length > 0 && diagHarness.every((x) => x.d.conditions?.threads == null);
+const diagProxies = proxies
+  .filter((p) => p.run === runs.diag)
+  .flatMap((p) => {
+    if (!scaleDiag) return [p];
+    const at = toMs(p.d.environment?.executedAt);
+    const hit = diagHarness.find((x) => {
+      const gap = toMs(x.d.environment?.executedAt) - at;
+      return gap >= 0 && gap <= 500;
+    });
+    return hit ? [{ ...p, key: groupKey(hit.d) }] : [];
+  });
+
 const diagByKey = {}; // 키 -> 경로 -> [그룹]
 const acquireByKey = {};
-for (const p of proxies.filter((p) => p.run === runs.diag)) {
+for (const p of diagProxies) {
   for (const [p0, g] of Object.entries(p.d.paths ?? {})) ((diagByKey[p.key] ??= {})[p0] ??= []).push(g);
   if (p.d.pool_acquire_ms) (acquireByKey[p.key] ??= []).push(p.d.pool_acquire_ms);
 }
@@ -368,6 +385,13 @@ const note = (text) => `\n\n*${text}*`;
       md += `${row(["요청당 쿼리 수", "", ...keys.map((k) => cell(k, p0, (g) => g.stmt_per_req.p50, 0))])}\n\n`;
     }
     if (diagKeys.some((k) => diagByKey[k]?.["(락 없음)"])) md += `락 없는 트랜잭션(읽기·INSERT 등 짧은 것)도 따로 기록된다. 전체 시간은 ${diagKeys.map((k) => `${label(k)} ${cell(k, "(락 없음)", (g) => g.tx_ms.p50)}ms`).join(", ")}(p50)다.`;
+  } else if (diagKeys.some((k) => diagByKey[k]?.["(락 없음)"])) {
+    const p0 = "(락 없음)";
+    const names = [...new Set(diagKeys.flatMap((k) => (diagByKey[k]?.[p0] ?? []).flatMap((g) => Object.keys(g.segment_ms ?? {}))))].filter((t) => !t.startsWith("("));
+    md += `락 순서: (락 없음) — 행을 잠그는 문장이 없는 짧은 트랜잭션만 기록되었다.\n\n구간별 시간 (ms, p50)\n\n${header(["구간(테이블)", ...keys.map(label)], [0, ...keys.map(() => "r")])}\n`;
+    for (const t of names) md += `${row([short(t), ...keys.map((k) => cell(k, p0, (g) => g.segment_ms[t]?.p50))])}\n`;
+    md += `${row(["**트랜잭션 전체**", ...keys.map((k) => (cell(k, p0, (g) => g.tx_ms.p50) ? `**${cell(k, p0, (g) => g.tx_ms.p50)}**` : ""))])}\n`;
+    md += `${row(["요청당 쿼리 수", ...keys.map((k) => cell(k, p0, (g) => g.stmt_per_req.p50, 0))])}`;
   } else {
     md += `락 순서: \n\n구간별 시간 (ms, p50, 락 대기 포함)\n\n${header(["단계", "구간(테이블)", ...keys.map(label)], [0, 0, ...keys.map(() => "r")])}\n${row(["", "", ...blanks(keys.length)])}\n${row(["**트랜잭션 전체**", "", ...blanks(keys.length)])}\n${row(["요청당 쿼리 수", "", ...blanks(keys.length)])}`;
     md += note("진단 실행을 하지 않아 비어 있다");
