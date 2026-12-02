@@ -21,6 +21,7 @@ import com.back.nbe1214finalhot6.domain.wallet.service.WalletLockTimeout;
 import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.time.LocalDateTime;
+import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
@@ -145,10 +146,20 @@ public class WithdrawalService {
     }
   }
 
+  // 적립 예정은 지갑에 상관없이 한도 월 → 적립 id 순으로, 늘 같은 순서로 취소한다. 취소는 건마다 연 예산 행을 먼저 잠그므로,
+  // 순서가 지갑마다 다르면 연도가 다른 적립이 걸친 두 지갑을 동시에 탈퇴시킬 때 서로 반대 순서로 잠가 교착이 난다
+  private static final Comparator<CashbackEarning> CANCEL_ORDER =
+      Comparator.comparing(
+              CashbackEarning::getLimitMonth, Comparator.nullsLast(Comparator.naturalOrder()))
+          .thenComparing(CashbackEarning::getId);
+
   private List<CashbackEarning> pendingEarnings(Long walletId) {
     return earningRepository
         .findByWalletIdAndStatus(walletId, EarningStatus.PENDING, Pageable.unpaged())
-        .getContent();
+        .getContent()
+        .stream()
+        .sorted(CANCEL_ORDER)
+        .toList();
   }
 
   private long sum(List<CashbackEarning> earnings) {
