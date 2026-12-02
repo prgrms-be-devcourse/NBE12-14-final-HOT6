@@ -6,7 +6,8 @@ import { buildSummary } from '../lib/summary.js';
 import { createResultCounters, record } from '../lib/tags.js';
 import { commonThresholds, TREND_STATS } from '../lib/thresholds.js';
 
-const DOMAIN = 'merchant';
+const DOMAIN = 'qr';
+const NUMBER = 'Q1';
 const RUN = 'Q1-qr';
 const APIS = ['qr_create', 'qr_scan', 'qr_status'];
 
@@ -149,7 +150,7 @@ function describe() {
 
 export function handleSummary(data) {
   const outDir = profile.dir
-    ? `docs/perf/data/${DOMAIN}/${RUN}/${profile.dir}`
+    ? `docs/perf/data/${DOMAIN}/${NUMBER}/${RUN}/${profile.dir}`
     : `build/k6-practice/${RUN}`;
   return buildSummary(data, { run: RUN, apis: APIS, outDir, ...describe() });
 }

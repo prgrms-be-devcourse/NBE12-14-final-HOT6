@@ -1,5 +1,5 @@
 {
-  "scenario": "C1-consistency",
+  "scenario": "R4-consistency",
   "label": "after-r1",
   "description": "부하 측정 뒤 결제 시각을 어제로 당기고 일 정산과 대사 11종을 실행한 사후 정합성 확인.",
   "focus": "중점: 부하 직후의 잔액·원장·정산이 대사 11종 모두 일치.",
