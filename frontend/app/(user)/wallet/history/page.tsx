@@ -21,7 +21,7 @@ const TABS: { label: string; filters: Filter[] }[] = [
     filters: [
       { label: "전체", match: () => true },
       { label: "결제", match: (i) => i.kind === "payment" },
-      { label: "결제 취소", match: (i) => i.kind === "cancel" },
+      { label: "결제 취소", match: (i) => i.kind === "payment" && i.payment.status === "CANCELED" },
     ],
   },
   {
@@ -44,7 +44,7 @@ function UsageHistory() {
   const [filter, setFilter] = useState(0);
   const [page, setPage] = useState(0);
   const [help, setHelp] = useState(false);
-  const [sel, setSel] = useState<Extract<UsageItem, { kind: "payment" | "cancel" }> | null>(null);
+  const [sel, setSel] = useState<Extract<UsageItem, { kind: "payment" }> | null>(null);
   const close = useCallback(() => setSel(null), []);
   const load = useLoad(getUsageHistory, []);
 
@@ -98,7 +98,7 @@ function UsageHistory() {
         <ul className="space-y-2.5">
           {rows.slice(current * PAGE_SIZE, (current + 1) * PAGE_SIZE).map((item) =>
             "payment" in item ? (
-              <PaymentCard key={item.key} payment={item.payment} kind={item.kind} onClick={() => setSel(item)} />
+              <PaymentCard key={item.key} payment={item.payment} onClick={() => setSel(item)} />
             ) : (
               <HistoryCard
                 key={item.key}
