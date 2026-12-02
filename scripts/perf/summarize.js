@@ -1,4 +1,4 @@
-#!/usr/bin/env node
+ #!/usr/bin/env node
 // 측정 결과 JSON(docs/perf/data/<도메인>/<묶음>/<시나리오>)을 사람이 읽는 요약으로 만든다.
 //
 //   node scripts/perf/summarize.js <시나리오> [옵션]
@@ -48,6 +48,11 @@ function scDir(sc) {
   return candidates.find((c) => fs.existsSync(path.join(dataDir, c))) ?? sc;
 }
 const dirOf = (sc) => path.join(dataDir, scDir(sc));
+// k6 결과(<run>/measure, <run>/limit)는 형식이 달라 별도 스크립트가 읽는다
+if (["measure", "limit"].some((k) => fs.existsSync(path.join(dirOf(positional[0]), k)))) {
+  console.error(`k6 결과입니다. 다음으로 요약하세요: node scripts/perf/summarize-k6.js ${positional[0]}`);
+  process.exit(1);
+}
 const scenario = path.basename(scDir(positional[0]));
 
 // ---------- 값 다루기 (측정하지 않은 값은 빈 문자열) ----------
