@@ -29,9 +29,9 @@ function loginAll(baseUrl, path, emails, password) {
   return tokens;
 }
 
-export function prepareCashbackTokens({ baseUrl, userCount, ownerCount, password, userStart = 1 }) {
+export function prepareCashbackTokens({ baseUrl, userCount, ownerCount, password, userStart = 1, ownerStart = 1 }) {
   const users = Array.from({ length: userCount }, (_, i) => userEmail(userStart + i));
-  const owners = Array.from({ length: ownerCount }, (_, i) => cashbackOwnerEmail(i + 1));
+  const owners = Array.from({ length: ownerCount }, (_, i) => cashbackOwnerEmail(ownerStart + i));
   return {
     users: loginAll(baseUrl, '/api/auth/login', users, password),
     owners: loginAll(baseUrl, '/api/auth/owner/login', owners, password),

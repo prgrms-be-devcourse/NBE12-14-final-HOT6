@@ -40,10 +40,10 @@ def cb_owner_phone(i):
     return f"01097{i:06d}"
 
 
-def seed_eligible_owners(api, count, password, pin, pool_skip):
+def seed_eligible_owners(api, count, password, pin, pool_skip, start=1):
     pool = load.candidate_pool()[pool_skip:]
     ready = 0
-    for i in range(1, count + 1):
+    for i in range(start, start + count):
         token = demo.signup_or_login(
             api, "/api/owners/signup", "/api/auth/owner/login",
             demo.owner_name(i + 80), cb_owner_email(i), cb_owner_phone(i), password, pin,
@@ -87,6 +87,7 @@ def put_budget(api, admin_token, year, month, annual, monthly, base_rate):
 def main():
     parser = argparse.ArgumentParser(description="캐시백 부하 측정 준비(적립 대상 점주·예산). 로컬 DB에서만 실행한다.")
     parser.add_argument("--owners", type=int, default=20, help="적립 대상 점주 수")
+    parser.add_argument("--owner-start", type=int, default=1, help="점주 시작 번호(load-cb-owner<번호>)")
     parser.add_argument("--pool-skip", type=int, default=50, help="가맹점 후보 목록에서 건너뛸 수(기존 load-seed 점주와 겹치지 않게)")
     parser.add_argument("--annual", type=int, help="연 예산 총액(원). 주면 예산도 맞춘다")
     parser.add_argument("--monthly", type=int, help="이번 달 월 배정(원). 연 예산 총액 이하여야 한다")
@@ -102,7 +103,7 @@ def main():
     api = demo.Api(args.base_url)
     password = demo.need("SEED_PASSWORD")
     pin = demo.need("SEED_PIN")
-    seed_eligible_owners(api, args.owners, password, pin, args.pool_skip)
+    seed_eligible_owners(api, args.owners, password, pin, args.pool_skip, args.owner_start)
 
     if args.owners_only or (args.annual is None and args.monthly is None):
         return
