@@ -1,4 +1,5 @@
 import http from 'k6/http';
+import exec from 'k6/execution';
 import { Counter } from 'k6/metrics';
 import { prepareTokens } from '../lib/auth.js';
 import { addToReport, optionalCount, reconcile, snapshotUsers } from '../lib/ledger.js';
@@ -8,21 +9,28 @@ import { buildSummary } from '../lib/summary.js';
 import { createResultCounters, record } from '../lib/tags.js';
 import { commonThresholds, TREND_STATS } from '../lib/thresholds.js';
 
-// P1-throughput (결제 도메인): 점주가 QR을 만들고 이용자가 결제하는 흐름을 이용자 N명이 각자 연속 반복한다.
+// P1-throughput (결제 도메인): 점주가 QR을 만들고 이용자가 결제하는 흐름이다.
 // 팀 공통 구조(R1-payment)와 같은 라이브러리를 쓰고, 결제 담당 쪽의 차이는 아래 세 가지다.
 //   1) 점주·가맹점 1곳(OWNERS 기본 1)과 결제 금액 1,000원 고정: 개선 전후를 같은 조건으로 비교한다
 //   2) 실행 뒤 이용자별 원장 대사(lib/ledger.js)로 checks.invariantsOk 를 채운다
 //   3) 결과는 docs/perf/data/payment/P1-throughput/measure/ 에 저장한다
 //
+// 프로필(#421 의 구분을 따른다)
+//   smoke, small  동작 확인. 이용자마다 응답을 받으면 바로 다음 요청을 보낸다(닫힌 모델)
+//   measure       측정 실행. 응답과 상관없이 정해진 속도(50건/초, 60초, 총 3,000건)로 새 요청을 시작한다(열린 모델).
+//                 서버가 느려지면 요청이 밀려 지연이 늘거나 시작하지 못한 요청(dropped_iterations)으로 드러난다
+//   stress        스트레스 실행. 이용자 100명이 쉬지 않고 30건씩(닫힌 모델). 동시 100명일 때의 최대 처리량을 본다
+//
 // 실행(저장소 루트, 로컬 서버·로컬 DB 전용). 계정은 README 의 시드 스크립트로 먼저 만든다.
-//   bash k6/run.sh k6/scenarios/p1-payment.js -e PROFILE=full -e ROUND=1     (예열은 -e ROUND=0)
+//   bash k6/run.sh k6/scenarios/p1-payment.js -e PROFILE=measure -e ROUND=1     (예열은 -e ROUND=0)
 const DOMAIN = 'payment';
 const RUN = 'P1-throughput';
 const APIS = ['qr_create', 'pay'];
 const PROFILES = {
   smoke: { users: 1, iterations: 1 },
   small: { users: 5, iterations: 5 },
-  full: { users: 100, iterations: 30 },
+  measure: { users: 100, arrivalRate: 50, durationSec: 60 },
+  stress: { users: 100, iterations: 30 },
 };
 
 const BASE_URL = __ENV.BASE_URL || 'http://localhost:8080';
@@ -35,9 +43,19 @@ const PIN = requiredEnv('LOAD_PIN');
 
 const profile = PROFILES[PROFILE];
 if (!profile) {
-  throw new Error(`알 수 없는 PROFILE: ${PROFILE} (smoke, small, full 중 하나)`);
+  throw new Error(`알 수 없는 PROFILE: ${PROFILE} (smoke, small, measure, stress 중 하나)`);
 }
-const ownerCount = Math.min(OWNERS, profile.users);
+
+// measure 만 열린 모델이다. 정식 측정은 기본값으로 하고, 아래 환경 변수는 동작 확인용이다(바꾼 값은 결과 conditions 에 남는다)
+const open = profile.arrivalRate !== undefined;
+const users = open ? Number(__ENV.USERS || profile.users) : profile.users;
+const arrivalRate = open ? Number(__ENV.ARRIVAL_RATE || profile.arrivalRate) : null;
+const durationSec = open ? Number(__ENV.DURATION_SEC || profile.durationSec) : null;
+// 요청을 보내는 데 쓸 수 있는 최대 VU. 서버가 느려져 이 수를 넘기면 시작하지 못한 요청(dropped_iterations)이 생긴다
+const maxVus = open ? Number(__ENV.MAX_VUS || 300) : null;
+const plannedIterations = open ? arrivalRate * durationSec : users * profile.iterations;
+const perUser = Math.ceil(plannedIterations / users);
+const ownerCount = Math.min(OWNERS, users);
 
 const qr = createResultCounters('qr_create');
 const pay = createResultCounters('pay');
@@ -47,14 +65,28 @@ const serverCompleted = new Counter('server_completed_total');
 
 export const options = {
   scenarios: {
-    payment: {
-      executor: 'per-vu-iterations',
-      vus: profile.users,
-      iterations: profile.iterations,
-      maxDuration: '20m',
-    },
+    payment: open
+      ? {
+          executor: 'constant-arrival-rate',
+          rate: arrivalRate,
+          timeUnit: '1s',
+          duration: `${durationSec}s`,
+          preAllocatedVUs: users,
+          maxVUs: maxVus,
+        }
+      : {
+          executor: 'per-vu-iterations',
+          vus: users,
+          iterations: profile.iterations,
+          maxDuration: '20m',
+        },
   },
-  thresholds: Object.assign({}, commonThresholds(APIS), { ledger_mismatch_users: ['count==0'] }),
+  thresholds: Object.assign(
+    {},
+    commonThresholds(APIS),
+    { ledger_mismatch_users: ['count==0'] },
+    open ? { dropped_iterations: ['count==0'] } : {}
+  ),
   summaryTrendStats: TREND_STATS,
   setupTimeout: '300s',
   teardownTimeout: '120s',
@@ -63,13 +95,13 @@ export const options = {
 export function setup() {
   const tokens = prepareTokens({
     baseUrl: BASE_URL,
-    userCount: profile.users,
+    userCount: users,
     ownerCount,
     password: requiredEnv('LOAD_PASSWORD'),
   });
   // 대사의 시작 값. 잔액이 모자라면 잔액 부족 응답이 업무 실패로 섞이므로 시작 전에 멈춘다
   const before = snapshotUsers(BASE_URL, tokens.users);
-  const needed = profile.iterations * AMOUNT;
+  const needed = perUser * AMOUNT;
   const short = before.findIndex((s) => s.balance < needed);
   if (short >= 0) {
     throw new Error(
@@ -80,8 +112,10 @@ export function setup() {
 }
 
 export default function (data) {
-  const userToken = data.users[__VU - 1];
-  const ownerToken = data.owners[(__VU - 1) % data.owners.length];
+  // 닫힌 모델은 VU 하나가 이용자 한 명이다. 열린 모델은 VU 와 무관하게 요청 순번대로 이용자가 돌아가며 결제한다
+  const seq = exec.scenario.iterationInTest;
+  const userToken = open ? data.users[seq % data.users.length] : data.users[__VU - 1];
+  const ownerToken = open ? data.owners[seq % data.owners.length] : data.owners[(__VU - 1) % data.owners.length];
 
   // 1) 점주가 QR을 만든다(3분 안에 결제해야 하므로 결제 직전에 만든다)
   const qrRes = http.post(
@@ -119,16 +153,21 @@ export function handleSummary(data) {
   const invariantsOk = reconciled
     ? mismatched === 0 && server === client
     : '측정하지 않음 (원장 대사가 실행되지 않음)';
+  // 시작하지 못한 요청은 k6 가 세지 않으면 지표가 없다(0건). 닫힌 모델은 요청을 건너뛰지 않으므로 해당 없음이다
+  const dropped = open ? counterValue(data, 'dropped_iterations') : null;
 
   const output = buildSummary(data, {
     run: RUN,
-    description:
-      `점주 ${ownerCount}명(가맹점 ${ownerCount}곳)이 QR을 만들고 이용자가 결제하는 흐름을 이용자 N명이 각자 연속 반복하는 테스트. ` +
-      `결제 금액 ${AMOUNT}원 고정.`,
-    focus:
-      '중점: 부하 속 응답 시간(p50·p95·p99)과 지속 처리량, 시스템 실패 0건, 그리고 끝난 뒤 이용자별 원장 대사(잔액 감소 = 완료 결제 수 × 금액).',
-    users: profile.users,
-    iterations: profile.iterations,
+    description: open
+      ? `점주 ${ownerCount}명(가맹점 ${ownerCount}곳)이 QR을 만들고 이용자가 결제하는 흐름을, 응답과 상관없이 초당 ${arrivalRate}건의 속도로 ${durationSec}초 동안 시작하는 테스트(이용자 ${users}명이 돌아가며 요청). ` +
+        `결제 금액 ${AMOUNT}원 고정.`
+      : `점주 ${ownerCount}명(가맹점 ${ownerCount}곳)이 QR을 만들고 이용자가 결제하는 흐름을 이용자 N명이 각자 연속 반복하는 테스트. ` +
+        `결제 금액 ${AMOUNT}원 고정.`,
+    focus: open
+      ? '중점: 정해진 속도로 요청이 들어올 때의 응답 시간(p50·p95·p99), 시작하지 못한 요청(dropped_iterations) 0건, 시스템 실패 0건, 그리고 끝난 뒤 이용자별 원장 대사(잔액 감소 = 완료 결제 수 × 금액).'
+      : '중점: 부하 속 응답 시간(p50·p95·p99)과 지속 처리량, 시스템 실패 0건, 그리고 끝난 뒤 이용자별 원장 대사(잔액 감소 = 완료 결제 수 × 금액).',
+    users,
+    iterations: perUser,
     amount: AMOUNT,
     rounds: ROUNDS,
     apis: APIS,
@@ -136,16 +175,45 @@ export function handleSummary(data) {
     round: ROUND,
   });
 
-  return addToReport(output, {
-    conditions: { owners: ownerCount },
-    checks: {
-      invariantsOk,
-      ledgerMismatchUsers: mismatched,
-      serverCompletedTotal: server,
-      clientCompletedTotal: client,
-    },
-    consoleLine: reconciled
-      ? `  원장 대사: 잔액 불일치 이용자 ${mismatched}명, 서버 완료 ${server} / 클라이언트 완료 ${client} → ${invariantsOk ? '일치' : '불일치'}`
-      : '  원장 대사: 실행되지 않음',
+  return addToReport(output, (report) => {
+    const groups = Object.keys(report.groups).map((api) => report.groups[api]);
+    const latencyOk = groups.every((g) => g.verdict.latencyOk);
+    const systemFailOk = groups.every((g) => g.verdict.systemFailOk);
+    const allStartedOk = open ? dropped === 0 : null;
+    const ledgerOk = invariantsOk === true;
+    const pass = latencyOk && systemFailOk && allStartedOk !== false && ledgerOk;
+
+    return {
+      // 열린 모델은 닫힌 모델(u100x30)과 label 이 겹치지 않게 속도와 시간을 label 에 넣는다(요약이 label 로 묶는다)
+      label: open ? `ar${arrivalRate}x${durationSec}s-u${users}` : null,
+      conditions: Object.assign(
+        { profile: PROFILE, model: open ? '열린 모델(constant-arrival-rate)' : '닫힌 모델(per-vu-iterations)', owners: ownerCount },
+        open ? { arrivalRatePerSec: arrivalRate, durationSec, maxVUs: maxVus, plannedIterations } : {}
+      ),
+      checks: {
+        invariantsOk,
+        ledgerMismatchUsers: mismatched,
+        serverCompletedTotal: server,
+        clientCompletedTotal: client,
+        droppedIterations: dropped === null ? '해당 없음 (닫힌 모델은 요청을 건너뛰지 않음)' : dropped,
+      },
+      // 합격 판정: 응답 시간(p99, 표본이 모자라면 최대), 시스템 실패 0건, (열린 모델) 시작하지 못한 요청 0건, 원장 대사 일치
+      verdict: {
+        latencyOk,
+        systemFailOk,
+        allStartedOk: allStartedOk === null ? '해당 없음' : allStartedOk,
+        ledgerOk,
+        pass,
+      },
+      consoleLines: [
+        open
+          ? `  시작하지 못한 요청(dropped_iterations): ${dropped}건 / 계획 ${plannedIterations}건`
+          : '  시작하지 못한 요청: 해당 없음 (닫힌 모델)',
+        reconciled
+          ? `  원장 대사: 잔액 불일치 이용자 ${mismatched}명, 서버 완료 ${server} / 클라이언트 완료 ${client} → ${invariantsOk ? '일치' : '불일치'}`
+          : '  원장 대사: 실행되지 않음',
+        `  합격 판정: ${pass ? '통과' : '미달'} (지연 ${latencyOk ? '통과' : '초과'}, 시스템 실패 ${systemFailOk ? '없음' : '있음'}, 시작 ${allStartedOk === null ? '해당 없음' : allStartedOk ? '전부' : '누락'}, 원장 ${ledgerOk ? '일치' : '불일치'})`,
+      ],
+    };
   });
 }

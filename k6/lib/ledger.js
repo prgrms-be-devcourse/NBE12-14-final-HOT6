@@ -60,18 +60,35 @@ export function optionalCount(data, name) {
 }
 
 // 팀 공통 buildSummary 가 만든 결과(파일 경로 → JSON 문자열)에 이 시나리오 항목을 더한다.
-// 공통 라이브러리는 건드리지 않고, 조건(conditions)에 항목을 덧붙이고 checks 를 대사 결과로 바꾸고 콘솔 요약에 한 줄을 더한다.
-export function addToReport(output, { conditions, checks, consoleLine }) {
-  const result = {};
-  Object.keys(output).forEach((key) => {
-    if (key === 'stdout') {
-      result[key] = `${output[key].replace(/\n+$/, '')}\n${consoleLine}\n`;
-      return;
-    }
-    const report = JSON.parse(output[key]);
-    report.conditions = Object.assign({}, report.conditions, conditions);
-    report.checks = checks;
-    result[key] = JSON.stringify(report, null, 2);
-  });
-  return result;
+// 공통 라이브러리는 건드리지 않고, make(report) 가 돌려준 값으로 결과를 고친다.
+//   conditions  조건(conditions)에 덧붙일 항목
+//   checks      checks 를 이 값으로 바꾼다(공통 라이브러리는 "측정하지 않음" 문구만 넣어 둔다)
+//   verdict     최상위 verdict(합격 판정)를 더한다
+//   label       회차를 뺀 label 을 바꾼다(파일 이름도 따라 바뀐다). 조건이 다른 실행이 같은 label 로 묶이지 않게 한다
+//   consoleLines 콘솔 요약 끝에 더할 줄
+export function addToReport(output, make) {
+  const jsonKey = Object.keys(output).find((key) => key !== 'stdout');
+  const report = JSON.parse(output[jsonKey]);
+  const extra = make(report);
+
+  const oldLabel = report.label;
+  if (extra.label) {
+    report.label = `${extra.label}-r${report.conditions.round}`;
+  }
+  report.conditions = Object.assign({}, report.conditions, extra.conditions);
+  report.checks = extra.checks;
+  if (extra.verdict) {
+    report.verdict = extra.verdict;
+  }
+
+  const file = report.label === oldLabel ? jsonKey : jsonKey.replace(`-${oldLabel}.json`, `-${report.label}.json`);
+  const stdout = output.stdout
+    .split(jsonKey)
+    .join(file)
+    .replace(`] ${oldLabel},`, `] ${report.label},`)
+    .replace(/\n+$/, '');
+  return {
+    [file]: JSON.stringify(report, null, 2),
+    stdout: `${stdout}\n${(extra.consoleLines || []).join('\n')}\n`,
+  };
 }

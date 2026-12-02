@@ -100,10 +100,38 @@ bash k6/run.sh k6/scenarios/r1-payment-limit.js
 | 결과 위치 | `docs/perf/data/merchant/R1-payment/measure/` | `docs/perf/data/payment/P1-throughput/measure/` |
 
 ```bash
-bash k6/run.sh k6/scenarios/p1-payment.js -e PROFILE=full -e ROUND=1
+bash k6/run.sh k6/scenarios/p1-payment.js -e PROFILE=measure -e ROUND=1
 ```
 
-- 계정은 위 "준비"의 시드 스크립트로 만든다(점주는 1번 한 명만 쓴다). 이용자는 각자 30만 원이 충전돼 있고 한 번 실행에 30,000원(1,000원 × 30건)을 쓴다. 잔액이 모자라면 시작 전에 멈춘다.
+### 프로필 (측정 실행, 스트레스 실행)
+
+| PROFILE | 방식 | 내용 | 답하는 질문 |
+|---|---|---|---|
+| `smoke` | 닫힌 모델 | 1명 x 1건 | 로그인과 결제 한 번이 되는지 |
+| `small` | 닫힌 모델 | 5명 x 5건 | 스크립트와 서버가 정상인지 |
+| `measure` | **열린 모델** (`constant-arrival-rate`) | 초당 50건을 60초(총 3,000건), 이용자 100명이 돌아가며 요청 | 정해진 사용량에서 p99 3초 이하를 지키는가 (**본 측정**) |
+| `stress` | 닫힌 모델 (`per-vu-iterations`) | 100명이 응답을 받으면 바로 다음 요청, 30건씩 | 동시 100명일 때 최대 처리량은 얼마인가 |
+
+- 닫힌 모델은 서버가 느려지면 요청 수도 함께 줄어 지연이 덜 드러난다. `measure`는 응답과 상관없이 정해진 속도로 새 요청을 시작하므로, 서버가 감당하지 못하면 지연이 늘거나 시작하지 못한 요청(`dropped_iterations`)으로 드러난다. 순간 몰림이나 재시도는 반영하지 못한다(요청이 고르게 들어온다).
+- 이전의 `full`은 `stress`로 이름을 바꿨다(#421). 이전 이름을 주면 오류로 멈춘다. 한계 TPS 측정은 `r1-payment-limit.js`가 맡는다.
+- 한 번에 시작하는 요청은 계획(초당 건수 x 초)보다 1건 많을 수 있다. k6가 시작 시각의 한 건을 더 내보내기 때문이며, 이용자별 잔액 대사에는 영향이 없다.
+- `USERS`, `ARRIVAL_RATE`, `DURATION_SEC`, `MAX_VUS`(기본 300)로 `measure` 조건을 바꿀 수 있지만 동작 확인용이다. 정식 측정은 기본값으로 하고, 바꾼 값은 결과 `conditions`에 남는다.
+- 결과 label은 `measure`가 `ar50x60s-u100-r1`(속도 x 시간, 이용자 수), 닫힌 모델이 `u100x30-r1`이다. 요약이 label로 묶으므로 두 방식이 한 표에 섞이지 않는다.
+
+### 결과의 합격 판정
+
+최상위 `verdict`에 항목별 판정과 종합(`pass`)이 남고, 콘솔에도 같은 줄이 나온다.
+
+| 항목 | 기준 |
+|---|---|
+| `latencyOk` | API별 p99 3초 이하 (표본이 모자라면 최대값 기준) |
+| `systemFailOk` | 시스템 실패(5xx, 시간 초과) 0건 |
+| `allStartedOk` | (`measure`만) 시작하지 못한 요청 `dropped_iterations` 0건. 닫힌 모델은 "해당 없음" |
+| `ledgerOk` | 원장 대사 일치 (`checks.invariantsOk`) |
+
+`pass`가 false이면 k6가 종료 코드 99로 끝난다. 시작하지 못한 요청 수는 `checks.droppedIterations`에 있다.
+
+- 계정은 위 "준비"의 시드 스크립트로 만든다(점주는 1번 한 명만 쓴다). 이용자는 각자 30만 원이 충전돼 있고 한 번 실행에 30,000원(1,000원 x 30건)을 쓴다. 잔액이 모자라면 시작 전에 멈춘다.
 - 원장 대사는 시작 전과 끝난 뒤의 지갑 잔액과 완료 결제 수를 API로 읽어 "잔액 감소 = 완료 결제 수 × 금액"과 "서버가 센 완료 수 = k6가 본 완료 수"를 확인한다. 어긋나면 `checks.invariantsOk`가 false이고 k6가 실패(종료 코드 99)한다. 부하용 계정을 실행 중에 다른 곳에서 쓰지 않는다는 전제다.
 - 예열은 `-e ROUND=0`으로 한 번 돌리고 표에서 뺀다.
 - 결과 폴더(`measure/`)는 k6가 만들어 주지 않아 미리 있어야 한다(`.gitkeep`).
