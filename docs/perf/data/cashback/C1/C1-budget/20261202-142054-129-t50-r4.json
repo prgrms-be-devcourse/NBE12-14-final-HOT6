@@ -1,0 +1,80 @@
+{
+  "scenario": "C1-budget",
+  "label": "t50-r4",
+  "environment": {
+    "commit": "6294891",
+    "dirty": true,
+    "postgresVersion": "17.12 (Debian 17.12-1.pgdg13+1)",
+    "poolSize": 10,
+    "executedAt": "2026-12-02T14:20:54.129956500",
+    "javaVersion": "25",
+    "cpus": 12
+  },
+  "conditions": {
+    "threads": 50,
+    "amount": 10000,
+    "variant": "",
+    "run": "20261202-06",
+    "proxy": false,
+    "lock_log": true,
+    "round": 4,
+    "rounds": 5
+  },
+  "wallMs": 294.26,
+  "counts": {
+    "RESERVED": 50
+  },
+  "latencyMs": {
+    "n": 50,
+    "min": 17.18,
+    "p50": 157.4,
+    "p95": 283.22,
+    "max": 293.63
+  },
+  "groups": {
+    "reserve": {
+      "counts": {
+        "RESERVED": 50
+      },
+      "latencyMs": {
+        "n": 50,
+        "min": 17.18,
+        "p50": 157.4,
+        "p95": 283.22,
+        "max": 293.63
+      }
+    }
+  },
+  "checks": {
+    "invariantsOk": true,
+    "earningRows": 50,
+    "reservedDelta": 15000,
+    "expectedReservedDelta": 15000,
+    "expectedOutcome": "RESERVED",
+    "throughput_rps": 169.92,
+    "ms_per_req": 5.89,
+    "error_rate_pct": 0.0,
+    "pool_pending_max": 36,
+    "pool_active_max": 10,
+    "pool_size": 10,
+    "pool_samples": 13,
+    "lock_wait_ratio_pct": 93.91,
+    "lock_wait_sample_pct": 93.33,
+    "db_samples": 31,
+    "deadlocks": 0,
+    "top_blockers": ["Blocker[pair=update cashback_annual_budget cab1_0 set reserved_amount=(cab1_0.reserved_amount+$1) where cab1_0.bu <- update cashback_annual_budget cab1_0 set reserved_amount=(cab1_0.reserved_amount+$1) where cab1_0.bu, count=46]", "Blocker[pair=update cashback_monthly_budget cmb1_0 set status=$1 where cmb1_0.budget_year=$2 and cmb1_0.budget_mo <- update cashback_annual_budget cab1_0 set reserved_amount=(cab1_0.reserved_amount+$1) where cab1_0.bu, count=16]", "Blocker[pair=select cml1_0.used_amount from cashback_monthly_limit cml1_0 where cml1_0.wallet_id=$1 and cml1_0.li <- update cashback_annual_budget cab1_0 set reserved_amount=(cab1_0.reserved_amount+$1) where cab1_0.bu, count=15]"],
+    "lock_wait_log_n": 284,
+    "lock_wait_log_total_ms": 1608.14,
+    "lock_wait_log_p50_ms": 5.65,
+    "lock_wait_log_max_ms": 6.39,
+    "lock_wait_log_by_object": {
+      "transaction": 245,
+      "tuple": 39
+    },
+    "lock_wait_log_threshold_ms": 5.0,
+    "excluded_wall_ms": 30.55,
+    "budget_cost_ms_per_req": 5.27,
+    "throughput_ratio_vs_excluded": 0.1
+  },
+  "exampleMessages": {}
+}

@@ -1,0 +1,69 @@
+{
+  "scenario": "C1-budget",
+  "label": "t50-r2",
+  "environment": {
+    "commit": "6294891",
+    "dirty": true,
+    "postgresVersion": "17.12 (Debian 17.12-1.pgdg13+1)",
+    "poolSize": 10,
+    "executedAt": "2026-12-02T14:13:09.347416700",
+    "javaVersion": "25",
+    "cpus": 12
+  },
+  "conditions": {
+    "threads": 50,
+    "amount": 10000,
+    "variant": "",
+    "run": "20261202-05",
+    "proxy": true,
+    "round": 2,
+    "rounds": 5
+  },
+  "wallMs": 327.09,
+  "counts": {
+    "RESERVED": 50
+  },
+  "latencyMs": {
+    "n": 50,
+    "min": 18.71,
+    "p50": 171.99,
+    "p95": 313.72,
+    "max": 325.48
+  },
+  "groups": {
+    "reserve": {
+      "counts": {
+        "RESERVED": 50
+      },
+      "latencyMs": {
+        "n": 50,
+        "min": 18.71,
+        "p50": 171.99,
+        "p95": 313.72,
+        "max": 325.48
+      }
+    }
+  },
+  "checks": {
+    "invariantsOk": true,
+    "earningRows": 50,
+    "reservedDelta": 15000,
+    "expectedReservedDelta": 15000,
+    "expectedOutcome": "RESERVED",
+    "throughput_rps": 152.86,
+    "ms_per_req": 6.54,
+    "error_rate_pct": 0.0,
+    "pool_pending_max": 38,
+    "pool_active_max": 10,
+    "pool_size": 10,
+    "pool_samples": 7,
+    "lock_wait_ratio_pct": 98.26,
+    "lock_wait_sample_pct": 100.0,
+    "db_samples": 17,
+    "deadlocks": 0,
+    "top_blockers": ["Blocker[pair=update cashback_monthly_budget cmb1_0 set status=$1 where cmb1_0.budget_year=$2 and cmb1_0.budget_mo <- update cashback_annual_budget cab1_0 set reserved_amount=(cab1_0.reserved_amount+$1) where cab1_0.bu, count=42]", "Blocker[pair=update cashback_annual_budget cab1_0 set reserved_amount=(cab1_0.reserved_amount+$1) where cab1_0.bu <- update cashback_annual_budget cab1_0 set reserved_amount=(cab1_0.reserved_amount+$1) where cab1_0.bu, count=26]", "Blocker[pair=update cashback_monthly_budget cmb1_0 set status=$1,stop_scheduled_at=$2 where cmb1_0.budget_year=$3 <- update cashback_annual_budget cab1_0 set reserved_amount=(cab1_0.reserved_amount+$1) where cab1_0.bu, count=15]"],
+    "annual_lock_hold_p50_ms": 6.2731,
+    "expected_max_rps": 159.41
+  },
+  "exampleMessages": {}
+}

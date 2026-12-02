@@ -1,0 +1,61 @@
+{
+  "scenario": "C1-pay-path",
+  "label": "t1-r4",
+  "environment": {
+    "commit": "6294891",
+    "dirty": true,
+    "postgresVersion": "17.12 (Debian 17.12-1.pgdg13+1)",
+    "poolSize": 10,
+    "executedAt": "2026-12-02T14:12:36.309588100",
+    "javaVersion": "25",
+    "cpus": 12
+  },
+  "conditions": {
+    "threads": 1,
+    "amount": 10000,
+    "variant": "",
+    "run": "20261202-05",
+    "proxy": false,
+    "round": 4,
+    "rounds": 5
+  },
+  "wallMs": 27.91,
+  "counts": {
+    "COMPLETED": 1
+  },
+  "latencyMs": {
+    "n": 1,
+    "min": 27.88,
+    "p50": 27.88,
+    "p95": 27.88,
+    "max": 27.88
+  },
+  "groups": {
+    "pay": {
+      "counts": {
+        "COMPLETED": 1
+      },
+      "latencyMs": {
+        "n": 1,
+        "min": 27.88,
+        "p50": 27.88,
+        "p95": 27.88,
+        "max": 27.88
+      }
+    }
+  },
+  "checks": {
+    "invariantsOk": true,
+    "completed": 1,
+    "earningRows": 1,
+    "throughput_rps": 35.83,
+    "error_rate_pct": 0.0,
+    "pool_pending_max": 0,
+    "pool_active_max": 0,
+    "lock_wait_ratio_pct": null,
+    "lock_wait_sample_pct": null,
+    "deadlocks": 0,
+    "top_blockers": []
+  },
+  "exampleMessages": {}
+}

@@ -37,8 +37,15 @@ public final class PerfReport {
   public static Environment environment(DataSource dataSource) {
     String version =
         new JdbcTemplate(dataSource).queryForObject("show server_version", String.class);
-    int poolSize =
-        dataSource instanceof HikariDataSource hikari ? hikari.getMaximumPoolSize() : -1;
+    // 문장 계측(datasource-proxy)으로 감싸져 있어도 풀을 찾도록 unwrap 한다
+    int poolSize = -1;
+    try {
+      if (dataSource.isWrapperFor(HikariDataSource.class)) {
+        poolSize = dataSource.unwrap(HikariDataSource.class).getMaximumPoolSize();
+      }
+    } catch (java.sql.SQLException e) {
+      // 풀 크기를 못 읽으면 -1 로 둔다
+    }
     return new Environment(
         System.getProperty("perf.commit", "unknown"),
         Boolean.parseBoolean(System.getProperty("perf.dirty", "false")),

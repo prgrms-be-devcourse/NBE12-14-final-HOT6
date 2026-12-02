@@ -1,0 +1,188 @@
+{
+  "kind" : "diagnose",
+  "tool" : "datasource-proxy",
+  "scenario" : "C1-pay-path",
+  "run" : "20261202-05",
+  "label" : "t1-r2",
+  "conditions" : {
+    "threads" : 1
+  },
+  "environment" : {
+    "commit" : "6294891",
+    "dirty" : true,
+    "javaVersion" : "25",
+    "cpus" : 12,
+    "executedAt" : "2026-12-02T14:13:15.560698200"
+  },
+  "events" : 40,
+  "dropped" : 0,
+  "transactions" : 3,
+  "unfinished" : 0,
+  "paths" : {
+    "(락 없음)" : {
+      "count" : 2,
+      "rollbacks" : 0,
+      "tx_ms" : {
+        "p50" : 1.546,
+        "max" : 4.534,
+        "n" : 2
+      },
+      "stmt_per_req" : {
+        "p50" : 1.0,
+        "max" : 3.0,
+        "n" : 2
+      },
+      "lock_hold_ms" : { },
+      "segment_ms" : {
+        "payment" : {
+          "p50" : 0.683,
+          "max" : 0.725,
+          "n" : 2
+        },
+        "qr_code" : {
+          "p50" : 0.832,
+          "max" : 0.832,
+          "n" : 1
+        },
+        "merchant" : {
+          "p50" : 0.598,
+          "max" : 0.598,
+          "n" : 1
+        },
+        "(commit)" : {
+          "p50" : 0.542,
+          "max" : 1.205,
+          "n" : 2
+        },
+        "(문장 사이 앱 시간)" : {
+          "p50" : 0.322,
+          "max" : 1.175,
+          "n" : 2
+        }
+      }
+    },
+    "payment > qr_code > wallet > cashback_monthly_limit > cashback_annual_budget > cashback_monthly_budget" : {
+      "count" : 1,
+      "rollbacks" : 0,
+      "tx_ms" : {
+        "p50" : 25.464,
+        "max" : 25.464,
+        "n" : 1
+      },
+      "stmt_per_req" : {
+        "p50" : 27.0,
+        "max" : 27.0,
+        "n" : 1
+      },
+      "lock_hold_ms" : {
+        "payment" : {
+          "p50" : 24.607,
+          "max" : 24.607,
+          "n" : 1
+        },
+        "qr_code" : {
+          "p50" : 22.263,
+          "max" : 22.263,
+          "n" : 1
+        },
+        "wallet" : {
+          "p50" : 21.539,
+          "max" : 21.539,
+          "n" : 1
+        },
+        "cashback_monthly_limit" : {
+          "p50" : 10.097,
+          "max" : 10.097,
+          "n" : 1
+        },
+        "cashback_annual_budget" : {
+          "p50" : 6.744,
+          "max" : 6.744,
+          "n" : 1
+        },
+        "cashback_monthly_budget" : {
+          "p50" : 5.954,
+          "max" : 5.954,
+          "n" : 1
+        }
+      },
+      "segment_ms" : {
+        "payment" : {
+          "p50" : 1.419,
+          "max" : 1.419,
+          "n" : 1
+        },
+        "qr_code" : {
+          "p50" : 0.659,
+          "max" : 0.659,
+          "n" : 1
+        },
+        "wallet" : {
+          "p50" : 1.673,
+          "max" : 1.673,
+          "n" : 1
+        },
+        "wallet_transaction" : {
+          "p50" : 1.21,
+          "max" : 1.21,
+          "n" : 1
+        },
+        "merchant" : {
+          "p50" : 1.405,
+          "max" : 1.405,
+          "n" : 1
+        },
+        "operator_setting_schedule" : {
+          "p50" : 0.497,
+          "max" : 0.497,
+          "n" : 1
+        },
+        "operator_setting" : {
+          "p50" : 0.467,
+          "max" : 0.467,
+          "n" : 1
+        },
+        "cashback_earning" : {
+          "p50" : 1.012,
+          "max" : 1.012,
+          "n" : 1
+        },
+        "cashback_policy" : {
+          "p50" : 1.172,
+          "max" : 1.172,
+          "n" : 1
+        },
+        "cashback_monthly_budget" : {
+          "p50" : 2.47,
+          "max" : 2.47,
+          "n" : 1
+        },
+        "cashback_monthly_limit" : {
+          "p50" : 2.829,
+          "max" : 2.829,
+          "n" : 1
+        },
+        "cashback_annual_budget" : {
+          "p50" : 0.49,
+          "max" : 0.49,
+          "n" : 1
+        },
+        "(commit)" : {
+          "p50" : 1.205,
+          "max" : 1.205,
+          "n" : 1
+        },
+        "(문장 사이 앱 시간)" : {
+          "p50" : 8.958,
+          "max" : 8.958,
+          "n" : 1
+        }
+      }
+    }
+  },
+  "pool_acquire_ms" : {
+    "p50" : 0.012,
+    "max" : 0.026,
+    "n" : 3
+  }
+}
