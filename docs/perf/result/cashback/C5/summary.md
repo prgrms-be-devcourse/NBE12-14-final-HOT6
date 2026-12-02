@@ -66,4 +66,13 @@
 | p0 | 2000 | 취소·회수 400, 400/400 · 회수 0, 0 · 지급 1600, 1600 · 건너뜀 40, 40 | 480300, 480300 / 480000, 480000 | 0/2 | 0 | 10.6초 |
 | p50 | 2000 | 취소·회수 400, 400/400 · 회수 203, 203 · 지급 1803, 1803 · 건너뜀 37, 37 | 480000, 480000 / 480000, 480000 | 2/2 | 0 | 11.8초 |
 
+## A-proxy-C5-throughput (문장 계측 진단)
+
+문장 계측(진단 실행 1개 파일, 지연·처리량이 아니라 건당 문장 수와 시간의 몫을 본다)
+
+| 잠그는 순서 | 트랜잭션 수 | 트랜잭션 p50(ms) | 건당 문장 수(p50) | 잠금 보유 p50(ms, 대상별) | 구간별 p50(ms) |
+| --- | --- | --- | --- | --- | --- |
+| wallet > cashback_earning > cashback_annual_budget > cashback_monthly_budget | 10000 | 5.99 | 9 | wallet 4.91, cashback_earning 2.15, cashback_annual_budget 1.6, cashback_monthly_budget 1.04 | cashback_earning 1.03, wallet 1.48, wallet_transaction 0.99, cashback_annual_budget 0.48, cashback_monthly_budget 0.49, (commit) 1.02, (문장 사이 앱 시간) 0.41 |
+| (락 없음) | 51 | 0.67 | 1 | - | cashback_earning 0.67, (commit) 0, (문장 사이 앱 시간) 0 |
+
 처리량은 이 PC(로컬 PostgreSQL, 커넥션 풀 10)의 참고값이다. 보호 장치를 뺀 실험(A-) 폴더는 1라운드이며, A-no-paid-guard 의 라운드에는 예열 라운드가 남긴 지급 대상이 섞여 있다(그 라운드도 실패로 잡혔다).

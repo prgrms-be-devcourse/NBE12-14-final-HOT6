@@ -4,6 +4,7 @@
 // 결과: docs/perf/result/cashback/C5/summary.md
 const fs = require("fs");
 const path = require("path");
+const diag = require("./diag-tables");
 const args = process.argv.slice(2);
 const opt = {};
 for (let i = 0; i < args.length; i += 2) opt[args[i].slice(2)] = args[i + 1];
@@ -36,6 +37,18 @@ const scenarios = fs.existsSync(dataDir) ? fs.readdirSync(dataDir).sort((a, b) =
 for (const sc of scenarios) {
   const runs = load(path.join(dataDir, sc));
   if (!runs.length) continue;
+  if (sc.startsWith("A-proxy-")) {
+    sections.push(`## ${sc} (문장 계측 진단)
+
+` + diag.proxyTable(path.join(dataDir, sc)));
+    continue;
+  }
+  if (sc.startsWith("A-lock-")) {
+    sections.push(`## ${sc} (락 대기 로그 진단)
+
+` + diag.lockTable(path.join(dataDir, sc)));
+    continue;
+  }
   const kind = Object.keys(outcome).find((k) => sc.includes("C5-" + k));
   const byCase = groupBy(runs, (r) => r.label.replace(/-r\d+$/, ""));
   const rows = Object.entries(byCase).map(([label, rs]) => {
