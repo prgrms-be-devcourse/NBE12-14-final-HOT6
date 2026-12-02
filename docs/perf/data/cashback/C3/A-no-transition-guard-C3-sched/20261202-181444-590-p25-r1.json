@@ -1,0 +1,97 @@
+{
+  "scenario": "cashback/C3/A-no-transition-guard-C3-sched",
+  "label": "p25-r1",
+  "environment": {
+    "commit": "28e5967c",
+    "dirty": true,
+    "postgresVersion": "17.12 (Debian 17.12-1.pgdg13+1)",
+    "poolSize": 10,
+    "executedAt": "2026-12-02T18:14:44.590038900",
+    "javaVersion": "25",
+    "cpus": 12
+  },
+  "conditions": {
+    "threads": 60,
+    "amount": 10000,
+    "variant": "no-transition-guard",
+    "run": "20261202-181423",
+    "proxy": false,
+    "lock_log": false,
+    "n": 60,
+    "stops": 3,
+    "stopAtPercent": 25,
+    "round": 1,
+    "rounds": 1
+  },
+  "wallMs": 456.4,
+  "counts": {
+    "BUDGET_EXHAUSTED": 64,
+    "RESERVED": 16,
+    "stopped=1": 3
+  },
+  "latencyMs": {
+    "n": 83,
+    "min": 16.07,
+    "p50": 235.94,
+    "p95": 435.03,
+    "max": 455.84
+  },
+  "groups": {
+    "late": {
+      "counts": {
+        "BUDGET_EXHAUSTED": 20
+      },
+      "latencyMs": {
+        "n": 20,
+        "min": 131.01,
+        "p50": 192.03,
+        "p95": 302.36,
+        "max": 329.24
+      }
+    },
+    "reserve": {
+      "counts": {
+        "BUDGET_EXHAUSTED": 44,
+        "RESERVED": 16
+      },
+      "latencyMs": {
+        "n": 60,
+        "min": 16.07,
+        "p50": 285.44,
+        "p95": 440.25,
+        "max": 455.84
+      }
+    },
+    "stop": {
+      "counts": {
+        "stopped=1": 3
+      },
+      "latencyMs": {
+        "n": 3,
+        "min": 109.53,
+        "p50": 117.97,
+        "p95": 120.89,
+        "max": 120.89
+      }
+    }
+  },
+  "checks": {
+    "invariantsOk": false,
+    "reserved": 16,
+    "exhausted": 44,
+    "midRun": true,
+    "doneWhenStopStarted": 15,
+    "lateRequests": 20,
+    "lateExhausted": 20,
+    "stopOutcomes": "{stopped=1=3}",
+    "finalStatus": "STOPPED",
+    "history": "[ACTIVE>NOTICED:OPERATOR_NOTICE_STOP, NOTICED>STOPPED:SCHEDULED_TIME, NOTICED>STOPPED:SCHEDULED_TIME, NOTICED>STOPPED:SCHEDULED_TIME]",
+    "monthlyReserved": 4800,
+    "annualReservedDelta": 4800,
+    "pendingRows": 16,
+    "excludedRows": 64,
+    "limitUsedSum": 4800,
+    "walletsWithLimit": 16
+  },
+  "exampleMessages": {}
+}
