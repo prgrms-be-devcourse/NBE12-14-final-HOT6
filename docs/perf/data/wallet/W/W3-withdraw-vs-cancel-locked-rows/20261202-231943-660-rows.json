@@ -1,0 +1,25 @@
+{
+  "scenario" : "W3-withdraw-vs-cancel-locked-rows",
+  "tool" : "pageinspect",
+  "commit" : "104645f8",
+  "executedAt" : "2026-12-02T23:19:43.660159",
+  "transactions" : [ {
+    "lockOrder" : "payment > wallet > cashback_earning > cashback_monthly_limit > cashback_annual_budget > cashback_monthly_budget",
+    "lockedRows" : {
+      "payment" : 1,
+      "wallet" : 1,
+      "cashback_earning" : 1,
+      "cashback_monthly_limit" : 1,
+      "cashback_annual_budget" : 1,
+      "cashback_monthly_budget" : 1
+    }
+  }, {
+    "lockOrder" : "wallet > users > refresh_token",
+    "lockedRows" : {
+      "wallet" : 1,
+      "users" : 1,
+      "refresh_token" : 0
+    }
+  } ],
+  "note" : "요청 1건씩 이 순서로 센 값: 결제 취소 환급, 탈퇴 정산(서로 다른 회원)"
+}
