@@ -55,7 +55,7 @@ tasks.named('test') {
 }
 
 // 성능 측정 전용: ./gradlew perfTest (특정 시나리오만: ./gradlew perfTest --tests '*P1*')
-// 결과 JSON 은 docs/perf/data/payment/ 에 쌓이고, 측정한 코드의 커밋 해시를 함께 남긴다
+// 결과 JSON 은 docs/perf/data/<도메인>/ 에 쌓이고(결제는 payment/, 폴더는 시나리오가 정한다), 측정한 코드의 커밋 해시를 함께 남긴다
 def gitOutput = { List<String> args ->
     providers.exec {
         commandLine(['git'] + args)
@@ -76,7 +76,7 @@ tasks.register('perfTest', Test) {
     testLogging {
         showStandardStreams = true // 시나리오별 요약 줄을 콘솔에서 바로 본다
     }
-    systemProperty 'perf.outputDir', file('docs/perf/data/payment').absolutePath
+    systemProperty 'perf.outputDir', file('docs/perf/data').absolutePath
     // 측정 조건을 바꿔 돌릴 때: -PperfThreads=2,10 -PperfRounds=1 -PperfVariant=no-wallet-lock(보호 장치를 뺀 실험 이름)
     systemProperty 'perf.threads', findProperty('perfThreads') ?: '2,10,50'
     systemProperty 'perf.rounds', findProperty('perfRounds') ?: '5'

@@ -91,7 +91,8 @@ class PaymentLockWaitPerfTest {
   @Test
   @DisplayName("P5 지갑 락을 1·5·30초 쥐면 같은 지갑 결제는 락 대기 상한까지만 기다린다 (상한이 없으면 그만큼)")
   void P5_락_보유() {
-    String scenario = PerfRounds.scenarioName("P5-lock-wait");
+    // 결과는 docs/perf/data/payment/ 아래에 쌓는다(perfTest 의 결과 폴더는 도메인 공통이라 폴더 앞부분을 여기서 붙인다)
+    String scenario = "payment/" + PerfRounds.scenarioName("P5-lock-wait");
     List<String> violations = new ArrayList<>();
     long[] holds = {1_000, 5_000, 30_000};
     for (long hold : holds) {

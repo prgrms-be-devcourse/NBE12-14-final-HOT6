@@ -84,7 +84,8 @@ class PaymentPoolExhaustionPerfTest {
   @Test
   @DisplayName("P6 풀 2개에서 락 대기 결제가 커넥션을 잡으면 무관한 결제 목록 조회도 밀린다")
   void P6_풀_고갈() {
-    String scenario = PerfRounds.scenarioName("P6-pool-wait");
+    // 결과는 docs/perf/data/payment/ 아래에 쌓는다(perfTest 의 결과 폴더는 도메인 공통이라 폴더 앞부분을 여기서 붙인다)
+    String scenario = "payment/" + PerfRounds.scenarioName("P6-pool-wait");
     int rounds = Math.min(PerfRounds.rounds(), 3);
     List<String> violations = new ArrayList<>();
 
