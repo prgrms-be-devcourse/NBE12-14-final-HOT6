@@ -121,7 +121,7 @@ function ReductionForm({ policyId, initialRate, maxRate, onSaved, saved, onDirty
   const input = <T,>(set: (v: T) => void) => (v: T) => { set(v); onDirty(); };
 
   const label = saved ? "공지 고치고 저장" : "공지하고 저장";
-  const message = `${from && `${koDate(from)} ${from.slice(11, 16)}부터 ${r}%.`} ${saved ? "예약과 게시한 공지를 고칠까요?" : "공지는 지금 게시돼요. 인하할까요?"}`;
+  const message = `${from && `${koDate(from)} ${from.slice(11, 16)}부터 ${r}%.`} ${saved ? "예약과 게시한 공지를 고칠까요?" : "공지는 바로 게시돼요. 인하할까요?"}`;
   const save = async () => {
     const body = {
       rate: r / 100,
@@ -138,37 +138,44 @@ function ReductionForm({ policyId, initialRate, maxRate, onSaved, saved, onDirty
 
   return (
     <>
-      <div className="mt-3 space-y-3 overflow-auto">
-        <div className="grid gap-3 sm:grid-cols-2">
+      {/* 스크롤 영역이 입력칸의 초점 테두리를 자르지 않게 안쪽 여백을 두고, 바깥 여백을 당겨 위치를 맞춘다 */}
+      <div className="-mx-1 mt-3 space-y-3 overflow-auto px-1 py-0.5">
+        <div className="space-y-3">
           <label className="block">
-            <span className="label">새 요율(%){limit != null && <span className="note"> 직전 {limit}%</span>}</span>
-            <input className="field text-right tabular-nums" inputMode="decimal" value={rate} onChange={(e) => input(setRate)(e.target.value.replace(/[^\d.]/g, ""))} />
+            <span className="label">새 요율{limit != null && <span className="note tabular-nums">(현재 {limit}%)</span>}</span>
+            <span className="flex items-center gap-1.5">
+              <input className="field !w-24 text-right tabular-nums" aria-label="새 요율(%)" inputMode="decimal" value={rate} onChange={(e) => input(setRate)(e.target.value.replace(/[^\d.]/g, ""))} />
+              <span className="font-bold">%</span>
+            </span>
           </label>
           <label className="block">
             <span className="label">적용 시작 일시</span>
-            <input className="field" type="datetime-local" value={from} onChange={(e) => input(setFrom)(e.target.value)} />
+            <input className="field !w-64 max-w-full text-left" type="datetime-local" value={from} onChange={(e) => input(setFrom)(e.target.value)} />
           </label>
         </div>
         <label className="block">
           <span className="label">인하 사유 <span className="note tabular-nums">{reason.length}/{REASON_MAX}</span></span>
           <textarea className="field min-h-20" maxLength={REASON_MAX} placeholder="예: 최근 결제가 늘어 이번 달 예산이 일찍 소진될 것으로 보여요" value={reason} onChange={(e) => input(setReason)(e.target.value)} />
-          <span className="note">운영자만 보는 기록이에요. 지금의 예산과 소진 예측이 함께 변경 이력에 남아요.</span>
+          <span className="note">운영자만 보는 기록이에요. 현재 예산과 소진 예측이 함께 변경 이력에 남아요.</span>
         </label>
-        <div className="space-y-3 rounded-lg bg-slate-50 px-3 py-3">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="text-sm font-bold">저장할 때 기록되는 근거 <span className="note font-normal">최근 7일 수요 기준 · 저장하는 순간의 값이 남아요</span></p>
-            <button type="button" onClick={basis.reload} disabled={basis.loading} className="btn btn-outline btn-sm !w-auto disabled:opacity-40">새로고침</button>
+        <details className="rounded-lg bg-slate-50 px-3 py-3">
+          <summary className="cursor-pointer text-sm font-bold">저장할 때 기록되는 근거</summary>
+          <div className="mt-3 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="note">최근 7일 수요 기준 · 저장하는 순간의 값이 남아요</p>
+              <button type="button" onClick={basis.reload} disabled={basis.loading} className="btn btn-outline btn-sm !w-auto disabled:opacity-40">새로고침</button>
+            </div>
+            {basis.loading ? (
+              <p className="note">근거를 불러오는 중…</p>
+            ) : basis.error ? (
+              <p className="note">{basis.error}</p>
+            ) : !basis.data ? (
+              <p className="note">이번 달 예산이 없어 직전 요율만 남아요.</p>
+            ) : (
+              <BasisGrid basis={toBasis(...basis.data)} />
+            )}
           </div>
-          {basis.loading ? (
-            <p className="note">근거를 불러오는 중…</p>
-          ) : basis.error ? (
-            <p className="note">{basis.error}</p>
-          ) : !basis.data ? (
-            <p className="note">이번 달 예산이 없어 직전 요율만 남아요.</p>
-          ) : (
-            <BasisGrid basis={toBasis(...basis.data)} />
-          )}
-        </div>
+        </details>
         <h3 className="font-bold">이용자 공지</h3>
         {valueChanged && contentInput !== null && <p className="note text-amber-800">공지 본문은 직접 쓴 것이라 그대로예요. 요율과 날짜가 맞는지 확인해 주세요.</p>}
         <NoticeFields

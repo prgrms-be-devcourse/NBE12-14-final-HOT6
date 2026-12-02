@@ -31,7 +31,7 @@ public class CashbackForecastController {
   @Operation(
       summary = "월 예산 소진 예측",
       description =
-          "기준일(오늘)을 뺀 최근 7일의 일평균 적립 확보액을 수요로 예상 소진일·대비금 도달일·예상 선을 계산한다."
+          "기준일(오늘)을 뺀 최근 7일의 적립을 현재 요율로 환산한 일평균을 수요로, 날짜별 요율(예약 인하 포함)을 반영해 예상 소진일·대비금 도달일·예상 선을 계산한다."
               + " 읽기만 하며 이번 달만 계산한다. year·month 를 생략하면 이번 달이고, 하나만 주면 400 이다."
               + " 응답에 사용한 가정(수요 기준·배율·범위 폭)과 모델 버전이 함께 나간다")
   @GetMapping
@@ -64,7 +64,7 @@ public class CashbackForecastController {
       summary = "지난 해 같은 달 지표",
       description =
           "이번 달과 같은 달의 하루 평균 결제금액이 전달보다 얼마나 늘거나 줄었는지를 값이 있는 최근 3개 해의 평균과 해별 값으로 준다."
-              + " 이 서비스의 기록과 넣어 둔 인천e음 자료의 증감률을 합치며 금액은 주지 않는다."
+              + " 넣어 둔 인천e음 자료가 있는 달은 그 값만, 없는 달은 이 서비스의 기록을 쓰며 금액은 주지 않는다."
               + " 참고용이며 소진 예측과 요율 제안에는 쓰지 않는다. 월 예산이 없어도 응답한다")
   @GetMapping("/same-month")
   public ApiResponse<SameMonthReferenceResponse> sameMonth() {

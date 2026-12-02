@@ -19,9 +19,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * 지난 해들의 이번 달 보조 지표. 하루 평균 결제금액이 전달보다 얼마나 늘거나 줄었는지를 이 서비스와 인천e음에서 구해, 값이 있는 최근 {@value #YEARS} 개 해를
- * 평균 낸다. 서비스의 기록이 쌓일수록 서비스 값의 비중이 커지고 오래된 인천e음 값은 빠진다. 두 서비스는 금액 규모가 달라 증감률끼리만 합친다. 읽기만 하며
- * 소진 예측과 요율 제안에는 쓰지 않는다.
+ * 지난 해들의 이번 달 보조 지표. 하루 평균 결제금액이 전달보다 얼마나 늘거나 줄었는지를 해마다 구해, 값이 있는 최근 {@value #YEARS} 개 해를 평균 낸다.
+ * 인천e음 자료가 있는 달은 인천e음만 쓰고 이 서비스의 기록은 넣지 않는다. 서비스 기록은 인천e음 자료가 없는 달에만 쓴다. 읽기만 하며 소진 예측과 요율
+ * 제안에는 쓰지 않는다.
  */
 @Service
 @RequiredArgsConstructor
@@ -48,14 +48,13 @@ public class CashbackSameMonthReferenceService {
     List<BigDecimal> yearly = new ArrayList<>();
     for (int back = 1; back <= LOOKBACK_YEARS && yearly.size() < YEARS; back++) {
       YearMonth month = thisMonth.minusYears(back);
-      List<Observation> found = new ArrayList<>(2);
-      fromService(month).ifPresent(found::add);
-      fromIncheon(month).ifPresent(found::add);
-      if (!found.isEmpty()) {
-        history.addAll(found);
-        // 자료가 둘인 해도 한 해를 한 값으로 센다
-        yearly.add(average(found.stream().map(Observation::changeRate).toList()));
-      }
+      fromIncheon(month)
+          .or(() -> fromService(month))
+          .ifPresent(
+              found -> {
+                history.add(found);
+                yearly.add(found.changeRate());
+              });
     }
     return new SameMonthReferenceResponse(
         thisMonth.getMonthValue(),

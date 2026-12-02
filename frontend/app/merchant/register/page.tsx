@@ -61,7 +61,6 @@ function RegisterForm() {
       <div className="space-y-4 px-5 pb-5">
         <section className="card text-center">
           <div className="text-lg font-bold">가맹점이 등록되었어요</div>
-          <p className="note mt-2">이제 QR 생성과 정산 조회를 쓸 수 있어요.</p>
         </section>
         <div>
           <span className="label">등록된 위치</span>
@@ -85,7 +84,6 @@ function RegisterForm() {
             <input className="field min-w-0 flex-1" required readOnly maxLength={200} placeholder="주소 찾기를 눌러 선택하세요" value={address} onChange={(e) => setAddress(e.target.value)} aria-label="주소" />
             <AddressSearch onSelect={setAddress} />
           </div>
-          <p className="note mt-1">고른 주소로 위치가 정해져요.</p>
         </div>
         <label className="block"><span className="label">업종</span><select className="field" value={category} onChange={(e) => setCategory(e.target.value)}>{CATEGORIES.map((c) => <option key={c.value} value={c.value}>{c.icon} {c.value}</option>)}</select></label>
         <div className="card space-y-2 !p-3.5">

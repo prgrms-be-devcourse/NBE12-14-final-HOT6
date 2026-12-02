@@ -1,5 +1,6 @@
 import { api } from "@/lib/api";
 import type {
+  AdminClosureItem, AdminDailySettlementList, AdminMonthlySettlementList,
   ClosurePreviewResponse, ClosureResponse, ClosureSettlementRunResult,
   DailySettlementResponse, MerchantAccountResponse, MonthlySettlementResponse, MonthlySettlementRunResult,
   ReconciliationResultResponse, SettlementRunResult,
@@ -77,6 +78,22 @@ export const runDailySettlement = (date?: string) =>
 
 export const runMonthlySettlement = (month?: string) =>
   api<MonthlySettlementRunResult>(withParam("/admin/settlements/monthly/run", "month", month), { method: "POST" });
+
+// 어드민의 정산 결과 조회. 날짜(월)를 생략하면 서버가 어제(지난달)로 본다
+const pageQuery = (page: number, size: number, extra?: Record<string, string | undefined>) => {
+  const params = new URLSearchParams({ page: String(page), size: String(size) });
+  for (const [key, value] of Object.entries(extra ?? {})) if (value) params.set(key, value);
+  return params.toString();
+};
+
+export const getAdminDailySettlements = (date: string | undefined, page = 0, size = 20) =>
+  api<AdminDailySettlementList>(`/admin/settlements/daily?${pageQuery(page, size, { date })}`);
+
+export const getAdminMonthlySettlements = (month: string | undefined, page = 0, size = 20) =>
+  api<AdminMonthlySettlementList>(`/admin/settlements/monthly?${pageQuery(page, size, { month })}`);
+
+export const getAdminClosures = (page = 0, size = 20) =>
+  api<PageResponse<AdminClosureItem>>(`/admin/merchants/closures?${pageQuery(page, size)}`);
 
 export const runReconciliation = (date?: string) =>
   api<ReconciliationResultResponse[]>(withParam("/admin/settlements/reconciliation/run", "date", date), { method: "POST" });

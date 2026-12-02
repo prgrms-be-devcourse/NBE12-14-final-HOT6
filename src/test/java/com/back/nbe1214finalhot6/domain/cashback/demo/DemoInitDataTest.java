@@ -99,9 +99,8 @@ class DemoInitDataTest {
     assertThat(usage)
         .extracting("below25", "below50", "below75", "below100", "reached")
         .allSatisfy(value -> assertThat((Long) value).isPositive());
-    assertThat(sameMonthService.reference().history())
-        .filteredOn(o -> o.source().toString().equals("SERVICE"))
-        .hasSizeGreaterThanOrEqualTo(2);
+    // 인천e음 자료가 있는 달은 서비스 기록 대신 인천e음 값이 나온다
+    assertThat(sameMonthService.reference().history()).hasSize(3);
     assertThat(monthRatioService.ratios(today.getYear()).ratios()).hasSize(12);
     assertThat(accuracyService.accuracy().days()).hasSize(30);
     assertThat(scheduleRepository.count()).isEqualTo(1);

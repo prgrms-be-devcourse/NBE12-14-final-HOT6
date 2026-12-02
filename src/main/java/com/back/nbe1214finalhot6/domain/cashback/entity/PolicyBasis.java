@@ -9,7 +9,7 @@ import java.time.LocalDate;
  * <p>예산과 예측은 저장한 날이 속한 달의 값이다. 그 달의 월 예산이 없으면 직전 요율만 남고 나머지는 null 이다.
  *
  * @param previousRate 인하 전에 적용 시각에 적용되던 요율
- * @param dailyDemand 최근 7일의 하루 평균 신규 적립 확보액(원)
+ * @param dailyDemand 최근 7일의 하루 평균 신규 적립 확보액(원). 예측 모델 v2 부터는 저장할 때의 요율로 환산한 값이다
  * @param fastExhaustionDate 수요가 빠를 때의 예상 소진일. 이번 달 안에 소진되지 않으면 null
  * @param noticeLineDate 중앙값 기준 대비금 도달일. 이번 달 안에 닿지 않으면 null
  * @param modelVersion 예측 모델 버전

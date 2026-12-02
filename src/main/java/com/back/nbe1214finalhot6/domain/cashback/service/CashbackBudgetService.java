@@ -225,7 +225,7 @@ public class CashbackBudgetService {
     if (annualBudgetRepository.release(year, amount) == 0
         || monthlyBudgetRepository.release(year, month, amount) == 0) {
       throw new BusinessException(
-          CashbackErrorCode.INVALID_BUDGET, "확보한 금액보다 많이 되돌릴 수 없습니다");
+          CashbackErrorCode.INVALID_BUDGET, "지급 예정 금액보다 많이 되돌릴 수 없습니다");
     }
   }
 
@@ -242,7 +242,7 @@ public class CashbackBudgetService {
     if (annualBudgetRepository.settle(year, amount) == 0
         || monthlyBudgetRepository.settle(year, month, amount) == 0) {
       throw new BusinessException(
-          CashbackErrorCode.INVALID_BUDGET, "확보한 금액보다 많이 지급으로 옮길 수 없습니다");
+          CashbackErrorCode.INVALID_BUDGET, "지급 예정 금액보다 많이 지급으로 옮길 수 없습니다");
     }
   }
 

@@ -174,7 +174,7 @@ public class OperatorSettingAdminService {
     long current = stored != null ? key.capped(stored.getSettingValue()) : key.defaultValue();
     long next = request.value() != null ? request.value() : key.defaultValue();
     if (current == next) {
-      throw new BusinessException(SettingErrorCode.INVALID_SETTING, "지금 적용되는 값과 같습니다");
+      throw new BusinessException(SettingErrorCode.INVALID_SETTING, "현재 적용되는 값과 같습니다");
     }
     Long noticeId =
         notifier.publish(key, current, next, request.effectiveDate(), request.notice());

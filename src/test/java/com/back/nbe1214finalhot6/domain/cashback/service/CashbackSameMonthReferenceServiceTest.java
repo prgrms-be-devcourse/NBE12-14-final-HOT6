@@ -82,26 +82,42 @@ class CashbackSameMonthReferenceServiceTest {
     assertThat(result.history().get(0).rateNote()).contains("15%");
   }
 
-  // 목적: 같은 해에 두 자료가 있으면 먼저 평균 내 한 해로 세고, 서비스 값은 결제금액의 하루 평균(제외 포함, 취소·다른 달 제외)인지 확인한다.
+  // 목적: 인천e음 자료가 있는 달은 서비스 기록이 있어도 넣지 않는지 확인한다.
   @Test
-  @DisplayName("서비스 증감률을 같은 해의 인천e음 값과 합친다")
-  void combinesServiceRate() {
-    jdbcTemplate.update(
-        "insert into cashback_monthly_budget(budget_year,budget_month,allocated_amount,base_rate,carried_in_amount,carried_out_amount,contingency_amount,paid_amount,reserved_amount,status)"
-            + " values (2025,11,1000000,0.05,0,0,100000,0,0,'CLOSED')");
-    earn(LocalDate.of(2025, 10, 1), 310_000L); // 10월 하루 10,000
-    earn(LocalDate.of(2025, 11, 3), 210_000L);
-    exclude(LocalDate.of(2025, 11, 30), 150_000L); // 11월 하루 12,000
-    earn(LocalDate.of(2025, 11, 5), 999_000L);
-    jdbcTemplate.update(
-        "update cashback_earning set status = 'CANCELED' where wallet_used_amount = 999000");
-    earn(LocalDate.of(2025, 12, 1), 888_000L);
+  @DisplayName("인천e음 자료가 있는 달은 서비스 기록을 넣지 않는다")
+  void incheonOnlyWhenBothExist() {
+    earn(LocalDate.of(2025, 10, 1), 310_000L);
+    earn(LocalDate.of(2025, 11, 3), 900_000L);
 
     SameMonthReferenceResponse result = referenceService.reference();
 
-    // 2025년은 (20% - 9.14%) / 2 = 5.43%, 세 해 평균은 (5.43 - 0.06 - 7.00) / 3
-    assertThat(result.changeRate()).isEqualByComparingTo("-0.0054");
-    assertThat(result.history()).hasSize(4);
+    assertThat(result.changeRate()).isEqualByComparingTo("-0.0540");
+    assertThat(result.history()).hasSize(3);
+    assertThat(result.history()).extracting(Observation::source).containsOnly(Source.INCHEON);
+  }
+
+  // 목적: 인천e음 자료가 없는 달은 서비스 값(결제금액의 하루 평균, 제외 포함, 취소·다른 달 제외)을 한 해로 세는지 확인한다.
+  @Test
+  @DisplayName("인천e음 자료가 없는 달은 서비스 증감률을 쓴다")
+  void serviceWhereIncheonMissing() {
+    jdbcTemplate.update(
+        "insert into cashback_monthly_budget(budget_year,budget_month,allocated_amount,base_rate,carried_in_amount,carried_out_amount,contingency_amount,paid_amount,reserved_amount,status)"
+            + " values (2027,11,1000000,0.05,0,0,100000,0,0,'CLOSED')");
+    earn(LocalDate.of(2027, 10, 1), 310_000L); // 10월 하루 10,000
+    earn(LocalDate.of(2027, 11, 3), 210_000L);
+    exclude(LocalDate.of(2027, 11, 30), 150_000L); // 11월 하루 12,000
+    earn(LocalDate.of(2027, 11, 5), 999_000L);
+    jdbcTemplate.update(
+        "update cashback_earning set status = 'CANCELED' where wallet_used_amount = 999000");
+    earn(LocalDate.of(2027, 12, 1), 888_000L);
+
+    SameMonthReferenceResponse result = referenceAt("2028-11-15T00:00:00Z");
+
+    // (20% - 9.14% - 0.06%) / 3
+    assertThat(result.changeRate()).isEqualByComparingTo("0.0360");
+    assertThat(result.history())
+        .extracting(Observation::yearMonth)
+        .containsExactly("2027-11", "2025-11", "2024-11");
     Observation service = result.history().get(0);
     assertThat(service.source()).isEqualTo(Source.SERVICE);
     assertThat(service.changeRate()).isEqualByComparingTo("0.2");
@@ -112,10 +128,10 @@ class CashbackSameMonthReferenceServiceTest {
   @Test
   @DisplayName("전달 전체의 기록이 없으면 서비스 값을 넣지 않는다")
   void startedInPreviousMonth() {
-    earn(LocalDate.of(2025, 10, 2), 100_000L);
-    earn(LocalDate.of(2025, 11, 3), 100_000L);
+    earn(LocalDate.of(2027, 10, 2), 100_000L);
+    earn(LocalDate.of(2027, 11, 3), 100_000L);
 
-    assertThat(referenceService.reference().history())
+    assertThat(referenceAt("2028-11-15T00:00:00Z").history())
         .extracting(Observation::source)
         .containsOnly(Source.INCHEON);
   }

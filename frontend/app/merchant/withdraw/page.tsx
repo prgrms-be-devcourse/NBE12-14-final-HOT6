@@ -80,7 +80,7 @@ function OwnerWithdraw() {
     }
   };
 
-  const back = done ? undefined : hasMerchant ? "/merchant/edit" : "/merchant/register";
+  const back = done ? undefined : hasMerchant ? "/merchant/my" : "/merchant/register";
   return (
     <>
       <Header title="회원 탈퇴" back={back} />
@@ -93,7 +93,7 @@ function OwnerWithdraw() {
             <p className="note mt-2 break-keep">{state.message}</p>
           </section>
           {state.closable && <Link href="/merchant/closure" className="btn btn-primary">가맹점 해지하러 가기</Link>}
-          <Link href="/merchant/edit" className="btn btn-outline">마이페이지로</Link>
+          <Link href="/merchant/my" className="btn btn-outline">마이페이지로</Link>
         </div>
       )}
       {state.kind === "confirm" && (
@@ -109,7 +109,7 @@ function OwnerWithdraw() {
           </ul>
           <label className="flex items-center gap-2 text-[13px]"><input type="checkbox" className="h-4 w-4" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} /> 위 내용을 확인했습니다</label>
           <button type="button" onClick={() => setState({ kind: "pin" })} disabled={!agreed} className="btn btn-danger disabled:opacity-40">간편비밀번호 확인 · 탈퇴하기</button>
-          <Link href={hasMerchant ? "/merchant/edit" : "/merchant/register"} className="btn btn-outline">취소</Link>
+          <Link href={hasMerchant ? "/merchant/my" : "/merchant/register"} className="btn btn-outline">취소</Link>
         </div>
       )}
       {state.kind === "pin" && <div className="pt-4"><PinPad mode="enter" doneHref="/merchant/withdraw" onSubmit={submit} /></div>}

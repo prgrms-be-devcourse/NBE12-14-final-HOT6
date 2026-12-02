@@ -79,7 +79,7 @@ export default function EarningList({ refresh }: { refresh: number }) {
                     <button type="button" className="font-medium text-brand-600 underline" aria-label={`${e.walletId}번 지갑만 보기`} onClick={() => { const next = { ...filter, walletId: String(e.walletId) }; setDraft(next); apply(next); }}>{e.walletId}</button>
                   </td>
                   <td className="tabular-nums">{e.paymentId}</td>
-                  <td><span className={`badge ${STATUS_BADGE[e.status]}`}>{STATUS_LABEL[e.status]}</span></td>
+                  <td><span className={`badge badge-plain ${STATUS_BADGE[e.status]}`}>{STATUS_LABEL[e.status]}</span></td>
                   <td className="tabular-nums">{won(e.walletUsedAmount)}</td>
                   <td className="tabular-nums">{e.status === "EXCLUDED" ? "-" : pctText(e.appliedRate)}</td>
                   <td className="font-bold tabular-nums">{won(e.amount)}</td>

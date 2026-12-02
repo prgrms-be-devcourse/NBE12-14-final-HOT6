@@ -81,7 +81,7 @@ class CashbackPolicyBasisTest {
     assertThat(basis.dailyDemand()).isEqualByComparingTo("100000");
     assertThat(basis.midExhaustionDate()).isEqualTo(LocalDate.of(2026, 11, 28));
     assertThat(basis.noticeLineDate()).isEqualTo(LocalDate.of(2026, 11, 27));
-    assertThat(basis.modelVersion()).isEqualTo("v1");
+    assertThat(basis.modelVersion()).isEqualTo("v2");
   }
 
   // 목적: 끝난 구간의 UPDATE 이력에는 변경자만 남고 사유와 근거는 새 구간에만 있는지 확인한다.

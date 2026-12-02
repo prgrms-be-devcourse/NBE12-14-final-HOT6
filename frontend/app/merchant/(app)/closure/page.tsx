@@ -32,7 +32,7 @@ export default function MerchantClosurePage() {
   const p = preview.data;
   return (
     <>
-      <Header title="가맹점 해지" back="/merchant/edit" />
+      <Header title="가맹점 해지" back="/merchant/my" />
       <div className="space-y-3 px-5 pb-5">
         {preview.loading && !p && <p role="status" className="note text-center">불러오는 중이에요…</p>}
         {preview.error && !p && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-[13px] font-medium text-red-700">{preview.error}</p>}

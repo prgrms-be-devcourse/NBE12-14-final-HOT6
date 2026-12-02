@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Header from "@/components/Header";
+import { HelpButton, HelpTip } from "@/components/Help";
 import MerchantTabs from "@/components/MerchantTabs";
 import { addDays, ymd } from "@/lib/dates";
 import { getDailySettlements } from "@/lib/endpoints";
@@ -61,6 +62,7 @@ export default function MerchantDailyPage() {
   const [applied, setApplied] = useState(() => ({ from: ymd(addDays(new Date(), -30)), to: yesterday }));
   const [openDate, setOpenDate] = useState<string | null>(null);
   const [page, setPage] = useState(0);
+  const [help, setHelp] = useState(false);
 
   const custom = preset === CUSTOM;
   const onlyYesterday = !custom && RANGES[preset].days === 1;
@@ -141,13 +143,16 @@ export default function MerchantDailyPage() {
           rows[0] ? (
             <section className="card !p-5">
               <div className="flex items-center justify-between">
-                <span className="text-sm font-medium text-slate-600">{rows[0].settlementDate} 정산</span>
+                <span className="flex items-center gap-1.5 text-sm font-medium text-slate-600">
+                  {rows[0].settlementDate} 정산
+                  <HelpButton open={help} onClick={() => setHelp((v) => !v)} controls="negative-help" label="순매출이 마이너스일 때 설명" />
+                </span>
                 <span className="badge badge-ok">어제 정산</span>
               </div>
+              <HelpTip id="negative-help" open={help} className="mt-2">{NEGATIVE_NOTE}</HelpTip>
               <div className="mt-3 text-4xl font-bold leading-tight tabular-nums text-brand-700">{won(rows[0].confirmedAmount)}</div>
               <p className="note mt-1">확정 정산액</p>
               <div className="mt-4 border-t border-slate-200 pt-4"><SettlementBreakdown d={rows[0]} large /></div>
-              <p className="note mt-4">{NEGATIVE_NOTE}</p>
             </section>
           ) : (
             <p className="rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-8 text-center text-sm text-slate-500">
@@ -170,7 +175,11 @@ export default function MerchantDailyPage() {
               </p>
             ) : (
               <>
-                <h2 className="px-1.5 pt-2 text-base font-medium">정산 내역</h2>
+                <h2 className="flex items-center gap-1.5 px-1.5 pt-2 text-base font-medium">
+                  정산 내역
+                  <HelpButton open={help} onClick={() => setHelp((v) => !v)} controls="negative-help" label="순매출이 마이너스일 때 설명" />
+                </h2>
+                <HelpTip id="negative-help" open={help}>{NEGATIVE_NOTE}</HelpTip>
                 <ul className="max-h-[55vh] space-y-2.5 overflow-y-auto overscroll-contain p-0.5">
                   {pageRows.map((d) => {
                     const open = openDate === d.settlementDate;
@@ -198,7 +207,6 @@ export default function MerchantDailyPage() {
                     <button type="button" onClick={() => go(current + 1)} disabled={current >= pageCount - 1} className="btn btn-outline btn-sm !w-auto disabled:opacity-40">다음</button>
                   </nav>
                 )}
-                <p className="note">{NEGATIVE_NOTE}</p>
               </>
             )}
           </>

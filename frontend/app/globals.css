@@ -136,6 +136,8 @@ input, textarea { caret-color: var(--color-brand-600); }
   .badge-ok { @apply bg-emerald-50 text-emerald-700; }
   .badge-warn { @apply bg-amber-100 text-amber-800; }
   .badge-bad { @apply bg-red-50 text-red-700; }
+  /* 운영자 화면: 배경 없이 글자색만 남긴 상태 글자. 색은 badge-* 를 함께 쓴다 */
+  .badge-plain { @apply !rounded-none !bg-transparent !p-0 !text-[13px]; }
 
   .amt-in { @apply text-blue-600; }
   .amt-out { @apply text-red-600; }

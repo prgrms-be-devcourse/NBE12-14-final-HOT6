@@ -21,7 +21,7 @@ const TABS: { label: string; filters: Filter[] }[] = [
     filters: [
       { label: "전체", match: () => true },
       { label: "결제", match: (i) => i.kind === "payment" },
-      { label: "결제 취소", match: (i) => i.kind === "cancel" },
+      { label: "결제 취소", match: (i) => i.kind === "payment" && i.payment.status === "CANCELED" },
     ],
   },
   {
@@ -44,7 +44,7 @@ function UsageHistory() {
   const [filter, setFilter] = useState(0);
   const [page, setPage] = useState(0);
   const [help, setHelp] = useState(false);
-  const [sel, setSel] = useState<Extract<UsageItem, { kind: "payment" | "cancel" }> | null>(null);
+  const [sel, setSel] = useState<Extract<UsageItem, { kind: "payment" }> | null>(null);
   const close = useCallback(() => setSel(null), []);
   const load = useLoad(getUsageHistory, []);
 
@@ -75,7 +75,7 @@ function UsageHistory() {
         ))}
       </div>
       <HelpTip id="devmoney-help" open={help} className="mx-5 mt-3">
-        데브머니 내역은 지갑에서 충전과 환불만 노출
+        충전과 환불만 보여요
       </HelpTip>
 
       <div className="px-5 pb-4 pt-3">
@@ -98,7 +98,7 @@ function UsageHistory() {
         <ul className="space-y-2.5">
           {rows.slice(current * PAGE_SIZE, (current + 1) * PAGE_SIZE).map((item) =>
             "payment" in item ? (
-              <PaymentCard key={item.key} payment={item.payment} kind={item.kind} onClick={() => setSel(item)} />
+              <PaymentCard key={item.key} payment={item.payment} onClick={() => setSel(item)} />
             ) : (
               <HistoryCard
                 key={item.key}

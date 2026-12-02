@@ -85,7 +85,6 @@ export default function MerchantQrPage() {
             <input id="amt" inputMode="numeric" className="field text-right text-lg font-medium" value={value.toLocaleString("ko-KR")} onChange={(e) => setAmount(capped(Number(e.target.value.replace(/\D/g, "")) || 0))} />
             <span>원</span>
           </div>
-          {maxAmount != null && <p className="note mt-1">한 번에 최대 {won(maxAmount)}까지 만들 수 있어요</p>}
         </div>
         <div className="-mt-2 flex flex-wrap gap-2">
           {[1000, 5000, 10000].map((v) => <button key={v} type="button" onClick={() => setAmount((a) => capped(capped(a) + v))} className="chip">+{v.toLocaleString("ko-KR")}</button>)}
@@ -108,10 +107,9 @@ export default function MerchantQrPage() {
                   ? <Countdown key={qr.token} seconds={secondsUntil(qr.expiresAt)} onExpire={expire} className="text-slate-900" warnBelow={30} warnClassName="!text-red-600" />
                   : <span className="text-slate-400">00:00</span>}
               </div>
-              <p className="mt-1 text-[12px] text-slate-600">만든 뒤 3분 동안만 결제할 수 있어요. 지나면 새 QR을 만들어 주세요.</p>
             </div>
             <div className="mt-3 rounded-lg bg-slate-50 px-3 py-2.5 text-left">
-              <div className="text-[13px] font-semibold text-slate-700">결제 코드 <span className="font-normal text-slate-500">· 손님 앱의 QR 결제 화면에 입력해요</span></div>
+              <div className="text-[13px] font-semibold text-slate-700">결제 코드</div>
               <div className="mt-1.5 break-all font-mono text-sm text-slate-800 select-all" data-testid="qr-token">{qr.token}</div>
               <button type="button" onClick={copy} className="btn btn-outline btn-sm mt-2">{copied ? "복사됨" : "코드 복사"}</button>
             </div>
