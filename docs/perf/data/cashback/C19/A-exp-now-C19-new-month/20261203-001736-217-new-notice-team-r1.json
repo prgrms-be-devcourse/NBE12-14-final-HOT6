@@ -1,0 +1,95 @@
+{
+  "scenario": "cashback/C19/A-exp-now-C19-new-month",
+  "label": "new-notice-team-r1",
+  "environment": {
+    "commit": "8629f985",
+    "dirty": true,
+    "postgresVersion": "17.12 (Debian 17.12-1.pgdg13+1)",
+    "poolSize": 10,
+    "executedAt": "2026-12-03T00:17:36.217197800",
+    "javaVersion": "25",
+    "cpus": 12
+  },
+  "conditions": {
+    "threads": 3000,
+    "amount": 10000,
+    "variant": "exp-now",
+    "run": "20261203-exp-now",
+    "proxy": false,
+    "lock_log": false,
+    "level": "team",
+    "users": 100,
+    "callsPerUser": 30,
+    "paceMs": 0,
+    "crossYear": false,
+    "round": 1,
+    "rounds": 1
+  },
+  "wallMs": 2234.96,
+  "counts": {
+    "OK": 100
+  },
+  "latencyMs": {
+    "n": 100,
+    "min": 590.31,
+    "p50": 1942.73,
+    "p95": 2173.66,
+    "max": 2233.69
+  },
+  "groups": {
+    "user": {
+      "counts": {
+        "OK": 100
+      },
+      "latencyMs": {
+        "n": 100,
+        "min": 590.31,
+        "p50": 1942.73,
+        "p95": 2173.66,
+        "max": 2233.69
+      }
+    }
+  },
+  "checks": {
+    "invariantsOk": false,
+    "usersOk": 100,
+    "newReserved": 0,
+    "expectedNewReserved": 2700,
+    "expectedNewReservedAmount": 1350000,
+    "newExhausted": 2700,
+    "lateReserved": 0,
+    "lateExhausted": 300,
+    "otherOutcome": 0,
+    "wrongRateNew": 0,
+    "wrongRateLate": 0,
+    "newMonthAllocated": 1451700,
+    "monthlyNewReserved": 0,
+    "monthlyOldReserved": 0,
+    "annualReservedDelta": 0,
+    "pendingRows": 0,
+    "excludedRows": 3000,
+    "limitUsedSum": 0,
+    "finalStatus": "ACTIVE",
+    "expectedStatus": "NOTICED",
+    "history": "[]",
+    "policyRows": 0,
+    "callP50Ms": 7.34,
+    "callP95Ms": 318.27,
+    "callP99Ms": 590.22,
+    "callMaxMs": 1157.13,
+    "p99LimitMs": 3000.0,
+    "throughput_rps": 1342.31,
+    "ms_per_req": 0.74,
+    "error_rate_pct": 0.0,
+    "pool_pending_max": 90,
+    "pool_active_max": 10,
+    "pool_size": 10,
+    "pool_samples": 46,
+    "lock_wait_ratio_pct": 0.0,
+    "lock_wait_sample_pct": 0.0,
+    "db_samples": 113,
+    "deadlocks": 0,
+    "top_blockers": []
+  },
+  "exampleMessages": {}
+}
