@@ -115,7 +115,7 @@ public class SettlementPerfFixture {
    * {@code 10,000 × m}, 정산 대상은 {@code 50,000 × m} 이다.
    */
   public Plan prepareDay(int merchants) {
-    LocalDate date = freshDate();
+    LocalDate date = freshDate(false);
     clock.set(date.atTime(9, 0).atZone(clock.getZone()).toInstant());
 
     Map<Long, Expected> expected = new LinkedHashMap<>();
@@ -205,7 +205,7 @@ public class SettlementPerfFixture {
         ownerId);
   }
 
-  private Long newMerchant(Long ownerId, int m) {
+  public Long newMerchant(Long ownerId, int m) {
     return merchantRepository.save(Merchant.create(ownerId, "정산측정가맹점" + m, "서울", false)).getId();
   }
 
@@ -214,10 +214,26 @@ public class SettlementPerfFixture {
     long unit = 10_000L * m;
     List<Long> paymentIds = new ArrayList<>();
     for (int multiple = 1; multiple <= 3; multiple++) {
-      paymentIds.add(pay(merchantId, unit * multiple));
+      paymentIds.add(pay(merchantId, unit * multiple).paymentId());
     }
     cancelService.cancel(merchantId, paymentIds.get(0));
     return new Expected(unit * 6, unit);
+  }
+
+  // 10번 대사가 보는 달: 기준일 다음 날의 전달. 말일이 기준일이면 그 달이다
+  private boolean checkedMonthIsEmpty(LocalDate date) {
+    YearMonth month = YearMonth.from(date.plusDays(1)).minusMonths(1);
+    // 말일이면 대사가 보는 달에 이번 라운드가 만드는 일 정산이 들어가므로 쓸 수 없다
+    if (month.equals(YearMonth.from(date))) {
+      return false;
+    }
+    Long daily =
+        jdbc.queryForObject(
+            "select count(*) from daily_settlement where settlement_date >= ? and settlement_date <= ?",
+            Long.class,
+            month.atDay(1),
+            month.atEndOfMonth());
+    return daily == 0;
   }
 
   /** 결제·일 정산·월 정산이 모두 없는 달. 이전 실행이 남긴 데이터와 겹치지 않게 비어 있는 달을 찾는다. */
@@ -269,23 +285,65 @@ public class SettlementPerfFixture {
         date);
   }
 
-  private Long pay(Long merchantId, long amount) {
+  /** 결제 한 건을 호출할 준비. 지갑에 금액만큼 충전해 두고 QR 을 만든다. 결제 요청은 {@link #request} 로 만든다. */
+  public record PayTicket(Long walletId, String qrToken) {}
+
+  /** 완료된 결제와 그 지갑. */
+  public record Paid(Long paymentId, Long walletId) {}
+
+  public PayTicket ticket(Long merchantId, long amount) {
     Long walletId =
         walletRepository
             .save(Wallet.create(WALLET_USER_SEQ.incrementAndGet(), LocalDateTime.now(clock)))
             .getId();
     walletService.credit(walletId, amount, WalletTransactionType.CHARGE, null);
     String token = qrService.createDynamic(merchantId, new QrCreateRequest(amount)).token();
+    return new PayTicket(walletId, token);
+  }
+
+  public PaymentRequest request(PayTicket ticket) {
+    return new PaymentRequest(ticket.walletId(), ticket.qrToken(), 0L);
+  }
+
+  /** 준비하고 바로 결제까지 끝낸다(측정 밖 준비용). */
+  public Paid pay(Long merchantId, long amount) {
+    PayTicket ticket = ticket(merchantId, amount);
     PaymentResponse response =
-        paymentFacade.pay(UUID.randomUUID().toString(), new PaymentRequest(walletId, token, 0L));
+        paymentFacade.pay(UUID.randomUUID().toString(), request(ticket));
     if (response.status() != PaymentStatus.COMPLETED) {
       throw new IllegalStateException("준비용 결제가 완료되지 않았습니다: " + response.status());
     }
-    return response.paymentId();
+    return new Paid(response.paymentId(), ticket.walletId());
   }
 
-  /** 결제·취소·정산이 모두 없는 날짜. 이전 실행이 남긴 데이터와 겹치지 않게 비어 있는 날을 찾는다. */
-  private LocalDate freshDate() {
+  /**
+   * 결제·취소·정산이 없는 새 날짜를 골라 시계를 그날 오전 9시로 옮긴다. 대사를 돌릴 날짜용이다.
+   *
+   * <p>10번 대사(월 지급)는 기준일까지 끝난 가장 최근 달의 일 정산마다 월 정산 건이 있는지 본다. 이 시나리오는 월 정산을 돌리지 않으므로, 그 달에 일 정산이 남아 있는 날짜는
+   * 건너뛴다(없으면 대사 대상이 비어 일치로 나온다).
+   */
+  public LocalDate startDay() {
+    LocalDate date = freshDate(true);
+    clock.set(date.atTime(9, 0).atZone(clock.getZone()).toInstant());
+    return date;
+  }
+
+  /** 시계를 다음 날 오전 9시로 옮긴다. 정산·대사는 오늘 이전 날짜만 할 수 있다. */
+  public void moveToNextDay(LocalDate date) {
+    clock.set(date.plusDays(1).atTime(9, 0).atZone(clock.getZone()).toInstant());
+  }
+
+  /** 지갑의 데브머니 잔액(DB 현재 값). */
+  public long balance(Long walletId) {
+    return jdbc.queryForObject("select balance from wallet where id = ?", Long.class, walletId);
+  }
+
+  /**
+   * 결제·취소·정산이 모두 없는 날짜. 이전 실행이 남긴 데이터와 겹치지 않게 비어 있는 날을 찾는다.
+   *
+   * @param reconcilable true 면 10번 대사가 볼 달(기준일까지 끝난 가장 최근 달)에 일 정산이 없는 날짜만 고른다
+   */
+  private LocalDate freshDate(boolean reconcilable) {
     while (true) {
       LocalDate date = BASE_DATE.plusDays(DAY_OFFSET.getAndIncrement());
       LocalDateTime start = date.atStartOfDay();
@@ -302,7 +360,7 @@ public class SettlementPerfFixture {
       Long settlements =
           jdbc.queryForObject(
               "select count(*) from daily_settlement where settlement_date = ?", Long.class, date);
-      if (payments == 0 && settlements == 0) {
+      if (payments == 0 && settlements == 0 && (!reconcilable || checkedMonthIsEmpty(date))) {
         return date;
       }
     }
