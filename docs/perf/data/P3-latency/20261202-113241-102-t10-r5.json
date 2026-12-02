@@ -1,0 +1,57 @@
+{
+  "scenario": "P3-latency",
+  "label": "t10-r5",
+  "environment": {
+    "commit": "a1c6293",
+    "dirty": false,
+    "postgresVersion": "17.12 (Debian 17.12-1.pgdg13+1)",
+    "poolSize": 10,
+    "executedAt": "2026-12-02T11:32:41.102290",
+    "javaVersion": "25",
+    "cpus": 10
+  },
+  "conditions": {
+    "threads": 10,
+    "amount": 10000,
+    "variant": "",
+    "round": 5,
+    "rounds": 5
+  },
+  "wallMs": 172.26,
+  "counts": {
+    "COMPLETED": 5,
+    "WAL-004": 5
+  },
+  "latencyMs": {
+    "n": 10,
+    "min": 47.57,
+    "p50": 156.79,
+    "p95": 172.02,
+    "max": 172.02
+  },
+  "groups": {
+    "pay": {
+      "counts": {
+        "COMPLETED": 5,
+        "WAL-004": 5
+      },
+      "latencyMs": {
+        "n": 10,
+        "min": 47.57,
+        "p50": 156.79,
+        "p95": 172.02,
+        "max": 172.02
+      }
+    }
+  },
+  "checks": {
+    "invariantsOk": true,
+    "completed": 5,
+    "expectedCompleted": 5,
+    "debitLines": 5,
+    "balance": 0
+  },
+  "exampleMessages": {
+    "WAL-004": "데브머니 잔액이 부족합니다"
+  }
+}

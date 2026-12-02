@@ -1,0 +1,56 @@
+{
+  "scenario": "P2-result",
+  "label": "t2-r5",
+  "environment": {
+    "commit": "a1c6293",
+    "dirty": false,
+    "postgresVersion": "17.12 (Debian 17.12-1.pgdg13+1)",
+    "poolSize": 10,
+    "executedAt": "2026-12-02T11:32:22.884735",
+    "javaVersion": "25",
+    "cpus": 10
+  },
+  "conditions": {
+    "threads": 2,
+    "amount": 10000,
+    "variant": "",
+    "round": 5,
+    "rounds": 5
+  },
+  "wallMs": 65.28,
+  "counts": {
+    "COMPLETED": 1,
+    "QR-003": 1
+  },
+  "latencyMs": {
+    "n": 2,
+    "min": 57.38,
+    "p50": 57.38,
+    "p95": 65.23,
+    "max": 65.23
+  },
+  "groups": {
+    "pay": {
+      "counts": {
+        "COMPLETED": 1,
+        "QR-003": 1
+      },
+      "latencyMs": {
+        "n": 2,
+        "min": 57.38,
+        "p50": 57.38,
+        "p95": 65.23,
+        "max": 65.23
+      }
+    }
+  },
+  "checks": {
+    "invariantsOk": true,
+    "completedByQr": 1,
+    "debitLinesAllWallets": 1,
+    "qrStatus": "USED"
+  },
+  "exampleMessages": {
+    "QR-003": "이미 사용된 QR 코드입니다"
+  }
+}

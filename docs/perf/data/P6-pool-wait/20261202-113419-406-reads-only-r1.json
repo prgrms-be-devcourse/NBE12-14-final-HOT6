@@ -1,0 +1,51 @@
+{
+  "scenario": "P6-pool-wait",
+  "label": "reads-only-r1",
+  "environment": {
+    "commit": "a1c6293",
+    "dirty": false,
+    "postgresVersion": "17.12 (Debian 17.12-1.pgdg13+1)",
+    "poolSize": 2,
+    "executedAt": "2026-12-02T11:34:19.406893",
+    "javaVersion": "25",
+    "cpus": 10
+  },
+  "conditions": {
+    "reads": 5,
+    "round": 1,
+    "rounds": 3
+  },
+  "wallMs": 28.23,
+  "counts": {
+    "OK": 5
+  },
+  "latencyMs": {
+    "n": 5,
+    "min": 9.01,
+    "p50": 20.41,
+    "p95": 28.17,
+    "max": 28.17
+  },
+  "groups": {
+    "read": {
+      "counts": {
+        "OK": 5
+      },
+      "latencyMs": {
+        "n": 5,
+        "min": 9.01,
+        "p50": 20.41,
+        "p95": 28.17,
+        "max": 28.17
+      }
+    }
+  },
+  "checks": {
+    "invariantsOk": true,
+    "readOk": 5,
+    "paymentsCompleted": 3,
+    "readP50Ms": 20.41,
+    "readMaxMs": 28.17
+  },
+  "exampleMessages": {}
+}
