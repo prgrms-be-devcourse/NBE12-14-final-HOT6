@@ -94,7 +94,7 @@ class CashbackForecastServiceTest {
     assertThat(result.assumptions().baseDailyDemand()).isEqualByComparingTo("100000");
     assertThat(result.assumptions().demandMultiplier()).isEqualByComparingTo("1.0");
     assertThat(result.assumptions().rangeRatio()).isEqualByComparingTo("0.3");
-    assertThat(result.assumptions().modelVersion()).isEqualTo("v1");
+    assertThat(result.assumptions().modelVersion()).isEqualTo("v2");
     assertThat(result.assumptions().asOf()).isEqualTo(TODAY);
 
     assertThat(result.mid().dailyDemand()).isEqualByComparingTo("100000");
@@ -133,6 +133,47 @@ class CashbackForecastServiceTest {
 
     // (700,000 + 70,000) / 7 = 110,000
     assertThat(result.assumptions().baseDailyDemand()).isEqualByComparingTo("110000.00");
+  }
+
+  private void reduction(String rate, LocalDateTime from) {
+    entityManager.flush();
+    jdbcTemplate.update(
+        "insert into cashback_policy(rate, starts_at, ends_at, created_at) values (?, ?, ?, ?)",
+        new BigDecimal(rate),
+        from,
+        LocalDateTime.of(2026, 12, 1, 0, 0),
+        from);
+    entityManager.clear();
+  }
+
+  // 목적: 지금 요율이 적립할 때보다 낮으면 최근 7일 적립을 지금 요율의 지급액으로 환산하는지 확인한다.
+  @Test
+  @DisplayName("최근 적립을 현재 요율로 환산한다")
+  void convertsDemandToCurrentRate() {
+    steadyDemand(); // 3% 로 하루 100,000
+    reduction("0.0200", LocalDateTime.of(2026, 11, 18, 0, 0));
+
+    ForecastResponse result = forecastService.forecast(null, null);
+
+    assertThat(result.assumptions().baseDailyDemand()).isEqualByComparingTo("66666.67");
+    assertThat(result.points().get(0).midRemaining()).isEqualTo(933_334L); // 올림
+  }
+
+  // 목적: 예약한 인하가 시작하는 날부터 예상 지급액이 요율에 비례해 줄고, 남은 달의 합계가 예상 선과 같은지 확인한다.
+  @Test
+  @DisplayName("예약한 인하를 날짜별 예상에 반영한다")
+  void appliesScheduledReduction() {
+    steadyDemand();
+    reduction("0.0150", LocalDateTime.of(2026, 11, 24, 0, 0)); // 19~23일 100,000, 24~30일 50,000
+
+    ForecastResponse result = forecastService.forecast(null, null);
+
+    assertThat(result.assumptions().baseDailyDemand()).isEqualByComparingTo("100000");
+    assertThat(result.mid().noticeLineDate()).isNull(); // 850,000 < 900,000
+    assertThat(result.points().get(4).midRemaining()).isEqualTo(500_000L);
+    assertThat(result.points().get(5).midRemaining()).isEqualTo(450_000L);
+    assertThat(result.points().get(11).midRemaining()).isEqualTo(150_000L);
+    assertThat(forecastService.expectedRestOfMonth(new BigDecimal("0.03"))).isEqualTo(850_000L);
   }
 
   // 목적: 최근 수요가 없으면 소진일이 없고 예상 선이 남은 예산 그대로인지, 호출이 한도·예산·적립 건을 바꾸지 않는지 확인한다.

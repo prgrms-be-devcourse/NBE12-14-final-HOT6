@@ -20,8 +20,8 @@ const spendOf = (m: AnnualOverviewMonth) => m.paidAmount + m.reservedAmount + (m
 // 예상 소모를 못 냈으면 왜인지 알려 준다
 function forecastNote(d: AnnualOverview) {
   const base = `${d.baseMonth.slice(0, 4)}년 ${Number(d.baseMonth.slice(5))}월`;
-  if (d.forecastStatus === "NO_BASE_SPEND") return `직전에 끝난 ${base}의 소모가 없어 예상 소모와 부족을 표시하지 않아요.`;
-  if (d.forecastStatus === "NO_RATIO") return "12달 자료가 모두 있는 지난 해가 없어 예상 소모와 부족을 표시하지 않아요.";
+  if (d.forecastStatus === "NO_BASE_SPEND") return `직전에 끝난 ${base}의 소모가 없어 다음 달부터의 예상 소모와 부족은 표시하지 않아요.`;
+  if (d.forecastStatus === "NO_RATIO") return "12달 자료가 모두 있는 지난 해가 없어 다음 달부터의 예상 소모와 부족은 표시하지 않아요.";
   return "";
 }
 
@@ -30,9 +30,9 @@ function ForecastHelp({ data: d }: { data: AnnualOverview }) {
   const base = `${Number(d.baseMonth.slice(5))}월`;
   return (
     <HelpList items={[
-      `예상 소모: ${base} 소모 ${won(d.baseAmount)} × 달 흐름 비율${d.baseRate != null ? ` × 요율 비율(그 달 ÷ ${base} ${pctText(d.baseRate)})` : ""}`,
-      "이번 달: 위 값에서 집행·지급 예정을 뺀 나머지",
-      "달 중 요율 인하는 반영 안 함",
+      "이번 달: 소진 예측(중앙)의 내일~월말 합계",
+      d.forecastStatus === "AVAILABLE" && `다음 달부터: ${base} 소모 ${won(d.baseAmount)} × 달 흐름 비율${d.baseRate != null ? ` × 요율 비율(그 달 평균 ÷ ${base} 평균 ${pctText(d.baseRate)})` : ""}`,
+      "예약·달 중 인하 반영",
       "부족: 대비금을 남기면 모자라는 금액",
     ]} />
   );
@@ -72,7 +72,7 @@ export default function AnnualBudgetChart({ year, planned }: { year: number; pla
     <section className="card space-y-3 !p-5" aria-label="월별 예산 집행">
       <div className="flex flex-wrap items-center gap-2">
         <h3 className="font-bold">{year}년 월별 예산 집행</h3>
-        {data?.forecastStatus === "AVAILABLE" && <HelpNote label="예상 소모"><ForecastHelp data={data} /></HelpNote>}
+        {data && <HelpNote label="예상 소모"><ForecastHelp data={data} /></HelpNote>}
       </div>
       {load.error && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-[13px] font-medium text-red-600">{load.error}</p>}
       {!data && load.loading && <p role="status" className="note">불러오는 중…</p>}

@@ -162,7 +162,7 @@ function DailyEarnings({ year, month, isCurrent }: Month) {
       )}
       <div className="flex flex-wrap items-center gap-2 text-[13px]">
         <span className="font-bold">집계 기준</span>
-        <HelpNote label="일별 적립액"><HelpList items={["접수한 날 기준, 취소 건 제외", "오늘의 직전 7일 평균 = 소진 예측에 넣은 값"]} /></HelpNote>
+        <HelpNote label="일별 적립액"><HelpList items={["접수한 날 기준, 취소 건 제외", "직전 7일 평균은 적립액 그대로. 소진 예측은 이를 현재 요율로 환산"]} /></HelpNote>
       </div>
     </section>
   );

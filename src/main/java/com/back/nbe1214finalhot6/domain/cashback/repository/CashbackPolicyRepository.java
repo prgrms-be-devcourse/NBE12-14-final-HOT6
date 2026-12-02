@@ -48,6 +48,18 @@ public interface CashbackPolicyRepository extends JpaRepository<CashbackPolicy, 
 
   List<CashbackPolicy> findAllByOrderByStartsAtDesc();
 
+  /**
+   * 모든 요율 구간의 값. 인하 근거를 모을 때처럼 예산 행을 잠그기 전에 읽어도, 영속성 컨텍스트에 엔티티가 남지 않아 잠근 뒤의 판단이 낡은 구간을
+   * 보지 않는다.
+   */
+  @Query(
+      """
+      select new com.back.nbe1214finalhot6.domain.cashback.repository.RateSegment(p.rate, p.startsAt, p.endsAt)
+      from CashbackPolicy p
+      order by p.startsAt desc
+      """)
+  List<RateSegment> findRateSegments();
+
   /** {@code [from, to)} 안에서 시작한 구간 수. 그 달의 요율 인하 횟수를 셀 때 쓴다. */
   long countByStartsAtGreaterThanEqualAndStartsAtLessThan(LocalDateTime from, LocalDateTime to);
 

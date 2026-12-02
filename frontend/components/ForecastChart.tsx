@@ -25,9 +25,10 @@ const dateOr = (v: string | null) => (v ? md(v) : "월말까지 남음");
 // 예측에 넣은 값. 대시보드의 "소진 예측" 제목 옆 물음표에 보인다. 넣지 않은 값은 "추후 적용"이다
 export function ForecastInputs({ forecast: f }: { forecast: Forecast }) {
   const inputs: [string, string][] = [
-    ["최근 7일 하루 평균", won(Math.round(f.assumptions.baseDailyDemand))],
+    ["하루 평균(최근 7일, 현재 요율 환산)", won(Math.round(f.assumptions.baseDailyDemand))],
     ["수요 배율", String(f.assumptions.demandMultiplier)],
     ["범위 폭", `±${Math.round(f.assumptions.rangeRatio * 100)}%`],
+    ["예약 인하", "반영"],
     ["계절 지수·명절", "추후 적용"],
     ["모델", f.assumptions.modelVersion],
   ];
@@ -50,6 +51,9 @@ export default function ForecastChart({ forecast: f }: { forecast: Forecast }) {
   // 긴급 중단선. 설정값을 못 불러오면 선을 그리지 않는다
   const stop = rules.data ? f.contingencyAmount * rules.data.emergencyRatio : null;
   const noticeDate = f.mid.noticeLineDate;
+  // 중앙 예상으로 긴급 중단선까지 남은 날 수. 월말까지 도달하지 않으면 null
+  const stopIndex = stop == null ? -1 : f.points.findIndex((p) => p.midRemaining <= stop);
+  const daysToStop = stopIndex < 0 ? null : stopIndex + 1;
   const risk = riskOf(noticeDate ? Math.round((Date.parse(noticeDate) - Date.parse(asOf)) / 86_400_000) : null);
   const noticeText = noticeDate ? `${risk.label} · ${md(noticeDate)}` : `${risk.label} · 월말까지 여유`;
   const [hover, setHover] = useState<number | null>(null);
@@ -159,7 +163,7 @@ export default function ForecastChart({ forecast: f }: { forecast: Forecast }) {
         )}
       </svg>
 
-      {rules.data && <EmergencyMargin remaining={f.remainingAmount} contingency={f.contingencyAmount} emergencyRatio={rules.data.emergencyRatio} dailyDemand={f.mid.dailyDemand} />}
+      {rules.data && <EmergencyMargin remaining={f.remainingAmount} contingency={f.contingencyAmount} emergencyRatio={rules.data.emergencyRatio} daysToStop={daysToStop} />}
 
       <dl className="grid gap-3 sm:grid-cols-3">
         {([

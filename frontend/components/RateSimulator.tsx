@@ -224,7 +224,7 @@ export default function RateSimulator({ rate, onRate, budget, points, today, day
         <span className="text-[13px] font-bold">계산 가정</span>
         <HelpNote label="계산 가정">
           <HelpList items={[
-            `하루 예상 수요: 최근 7일 평균 ${won(Math.round(dailyDemand))}(소진 예측·요율 제안과 같음)`,
+            `하루 예상 수요: 최근 7일 평균(현재 요율 환산) ${won(Math.round(dailyDemand))}. 소진 예측·요율 제안과 같음`,
             "내일부터 요율에 비례해 줄어든다고 가정",
             "남은 예산은 실제 값, 결과는 저장 전 미리보기",
           ]} />
