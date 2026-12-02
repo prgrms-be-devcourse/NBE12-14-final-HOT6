@@ -1,0 +1,106 @@
+{
+  "kind" : "diagnose",
+  "tool" : "datasource-proxy",
+  "scenario" : "C1-budget",
+  "run" : "20261202-05",
+  "label" : "t50-r2",
+  "conditions" : {
+    "threads" : 50
+  },
+  "environment" : {
+    "commit" : "6294891",
+    "dirty" : true,
+    "javaVersion" : "25",
+    "cpus" : 12,
+    "executedAt" : "2026-12-02T14:13:09.343242700"
+  },
+  "events" : 1000,
+  "dropped" : 0,
+  "transactions" : 50,
+  "unfinished" : 0,
+  "paths" : {
+    "cashback_monthly_limit > cashback_annual_budget > cashback_monthly_budget" : {
+      "count" : 50,
+      "rollbacks" : 0,
+      "tx_ms" : {
+        "p50" : 44.089,
+        "max" : 173.329,
+        "n" : 50
+      },
+      "stmt_per_req" : {
+        "p50" : 17.0,
+        "max" : 17.0,
+        "n" : 50
+      },
+      "lock_hold_ms" : {
+        "cashback_monthly_limit" : {
+          "p50" : 38.952,
+          "max" : 167.982,
+          "n" : 50
+        },
+        "cashback_annual_budget" : {
+          "p50" : 6.273,
+          "max" : 8.126,
+          "n" : 50
+        },
+        "cashback_monthly_budget" : {
+          "p50" : 5.291,
+          "max" : 6.155,
+          "n" : 50
+        }
+      },
+      "segment_ms" : {
+        "operator_setting_schedule" : {
+          "p50" : 0.669,
+          "max" : 1.671,
+          "n" : 50
+        },
+        "operator_setting" : {
+          "p50" : 0.558,
+          "max" : 0.908,
+          "n" : 50
+        },
+        "cashback_earning" : {
+          "p50" : 1.14,
+          "max" : 1.713,
+          "n" : 50
+        },
+        "cashback_policy" : {
+          "p50" : 1.073,
+          "max" : 1.425,
+          "n" : 50
+        },
+        "cashback_monthly_budget" : {
+          "p50" : 2.715,
+          "max" : 4.313,
+          "n" : 50
+        },
+        "cashback_monthly_limit" : {
+          "p50" : 2.78,
+          "max" : 4.36,
+          "n" : 50
+        },
+        "cashback_annual_budget" : {
+          "p50" : 29.46,
+          "max" : 159.595,
+          "n" : 50
+        },
+        "(commit)" : {
+          "p50" : 1.408,
+          "max" : 1.715,
+          "n" : 50
+        },
+        "(문장 사이 앱 시간)" : {
+          "p50" : 3.679,
+          "max" : 4.626,
+          "n" : 50
+        }
+      }
+    }
+  },
+  "pool_acquire_ms" : {
+    "p50" : 109.831,
+    "max" : 266.968,
+    "n" : 50
+  }
+}

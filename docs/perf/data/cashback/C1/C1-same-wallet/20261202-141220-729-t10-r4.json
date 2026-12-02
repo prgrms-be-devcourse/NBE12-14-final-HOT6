@@ -1,0 +1,67 @@
+{
+  "scenario": "C1-same-wallet",
+  "label": "t10-r4",
+  "environment": {
+    "commit": "6294891",
+    "dirty": true,
+    "postgresVersion": "17.12 (Debian 17.12-1.pgdg13+1)",
+    "poolSize": 10,
+    "executedAt": "2026-12-02T14:12:20.729558500",
+    "javaVersion": "25",
+    "cpus": 12
+  },
+  "conditions": {
+    "threads": 10,
+    "amount": 10000,
+    "variant": "",
+    "run": "20261202-05",
+    "proxy": false,
+    "round": 4,
+    "rounds": 5
+  },
+  "wallMs": 110.0,
+  "counts": {
+    "RESERVED": 10
+  },
+  "latencyMs": {
+    "n": 10,
+    "min": 21.0,
+    "p50": 62.48,
+    "p95": 109.45,
+    "max": 109.45
+  },
+  "groups": {
+    "reserve": {
+      "counts": {
+        "RESERVED": 10
+      },
+      "latencyMs": {
+        "n": 10,
+        "min": 21.0,
+        "p50": 62.48,
+        "p95": 109.45,
+        "max": 109.45
+      }
+    }
+  },
+  "checks": {
+    "invariantsOk": true,
+    "earningRows": 10,
+    "reservedDelta": 3000,
+    "expectedReservedDelta": 3000,
+    "expectedOutcome": "RESERVED",
+    "throughput_rps": 90.91,
+    "ms_per_req": 11.0,
+    "error_rate_pct": 0.0,
+    "pool_pending_max": 0,
+    "pool_active_max": 8,
+    "pool_size": 10,
+    "pool_samples": 3,
+    "lock_wait_ratio_pct": 88.89,
+    "lock_wait_sample_pct": 80.0,
+    "db_samples": 6,
+    "deadlocks": 0,
+    "top_blockers": ["Blocker[pair=select used_amount from cashback_monthly_limit where wallet_id = $1 and limit_month = $2 for update <- select used_amount from cashback_monthly_limit where wallet_id = $1 and limit_month = $2 for update, count=20]", "Blocker[pair=COMMIT <- select used_amount from cashback_monthly_limit where wallet_id = $1 and limit_month = $2 for update, count=1]"]
+  },
+  "exampleMessages": {}
+}

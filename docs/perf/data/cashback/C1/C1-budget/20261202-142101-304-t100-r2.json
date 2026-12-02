@@ -1,0 +1,80 @@
+{
+  "scenario": "C1-budget",
+  "label": "t100-r2",
+  "environment": {
+    "commit": "6294891",
+    "dirty": true,
+    "postgresVersion": "17.12 (Debian 17.12-1.pgdg13+1)",
+    "poolSize": 10,
+    "executedAt": "2026-12-02T14:21:01.304849100",
+    "javaVersion": "25",
+    "cpus": 12
+  },
+  "conditions": {
+    "threads": 100,
+    "amount": 10000,
+    "variant": "",
+    "run": "20261202-06",
+    "proxy": false,
+    "lock_log": true,
+    "round": 2,
+    "rounds": 5
+  },
+  "wallMs": 539.34,
+  "counts": {
+    "RESERVED": 100
+  },
+  "latencyMs": {
+    "n": 100,
+    "min": 15.24,
+    "p50": 278.84,
+    "p95": 515.76,
+    "max": 537.95
+  },
+  "groups": {
+    "reserve": {
+      "counts": {
+        "RESERVED": 100
+      },
+      "latencyMs": {
+        "n": 100,
+        "min": 15.24,
+        "p50": 278.84,
+        "p95": 515.76,
+        "max": 537.95
+      }
+    }
+  },
+  "checks": {
+    "invariantsOk": true,
+    "earningRows": 100,
+    "reservedDelta": 30000,
+    "expectedReservedDelta": 30000,
+    "expectedOutcome": "RESERVED",
+    "throughput_rps": 185.41,
+    "ms_per_req": 5.39,
+    "error_rate_pct": 0.0,
+    "pool_pending_max": 83,
+    "pool_active_max": 10,
+    "pool_size": 10,
+    "pool_samples": 19,
+    "lock_wait_ratio_pct": 91.18,
+    "lock_wait_sample_pct": 96.3,
+    "db_samples": 47,
+    "deadlocks": 0,
+    "top_blockers": ["Blocker[pair=update cashback_monthly_budget cmb1_0 set reserved_amount=(cmb1_0.reserved_amount+$1) where cmb1_0.b <- update cashback_annual_budget cab1_0 set reserved_amount=(cab1_0.reserved_amount+$1) where cab1_0.bu, count=39]", "Blocker[pair=update cashback_annual_budget cab1_0 set reserved_amount=(cab1_0.reserved_amount+$1) where cab1_0.bu <- update cashback_annual_budget cab1_0 set reserved_amount=(cab1_0.reserved_amount+$1) where cab1_0.bu, count=39]", "Blocker[pair=update cashback_monthly_budget cmb1_0 set status=$1 where cmb1_0.budget_year=$2 and cmb1_0.budget_mo <- update cashback_annual_budget cab1_0 set reserved_amount=(cab1_0.reserved_amount+$1) where cab1_0.bu, count=34]"],
+    "lock_wait_log_n": 326,
+    "lock_wait_log_total_ms": 1789.43,
+    "lock_wait_log_p50_ms": 5.39,
+    "lock_wait_log_max_ms": 7.23,
+    "lock_wait_log_by_object": {
+      "transaction": 290,
+      "tuple": 36
+    },
+    "lock_wait_log_threshold_ms": 5.0,
+    "excluded_wall_ms": 54.68,
+    "budget_cost_ms_per_req": 4.85,
+    "throughput_ratio_vs_excluded": 0.1
+  },
+  "exampleMessages": {}
+}
