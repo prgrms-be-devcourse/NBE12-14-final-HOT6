@@ -1,0 +1,68 @@
+{
+  "scenario": "settlement/S6/S6-accuracy",
+  "label": "t50-r3",
+  "environment": {
+    "commit": "8629f98",
+    "dirty": true,
+    "postgresVersion": "17.12 (Debian 17.12-1.pgdg13+1)",
+    "poolSize": 10,
+    "executedAt": "2026-12-02T22:12:43.224601500",
+    "javaVersion": "25.0.2",
+    "cpus": 16
+  },
+  "conditions": {
+    "threads": 50,
+    "merchants": 5,
+    "variant": "",
+    "run": "20261202-190000",
+    "proxy": false,
+    "lock_log": false,
+    "withoutAccount": 2,
+    "round": 3,
+    "rounds": 5
+  },
+  "wallMs": 266.02,
+  "counts": {
+    "OK": 50
+  },
+  "latencyMs": {
+    "n": 50,
+    "min": 174.86,
+    "p50": 223.83,
+    "p95": 262.05,
+    "max": 265.32
+  },
+  "groups": {
+    "pay": {
+      "counts": {
+        "OK": 50
+      },
+      "latencyMs": {
+        "n": 50,
+        "min": 174.86,
+        "p50": 223.83,
+        "p95": 262.05,
+        "max": 265.32
+      }
+    }
+  },
+  "checks": {
+    "invariantsOk": true,
+    "healthyPaidOnce": true,
+    "failedStayPending": true,
+    "retriedAllPaidOnce": true,
+    "throughput_rps": 187.96,
+    "ms_per_req": 5.32,
+    "error_rate_pct": 0.0,
+    "pool_pending_max": 40,
+    "pool_active_max": 10,
+    "pool_size": 10,
+    "pool_samples": 6,
+    "lock_wait_ratio_pct": 95.41,
+    "lock_wait_sample_pct": 100.0,
+    "db_samples": 14,
+    "deadlocks": 0,
+    "top_blockers": ["Blocker[pair=select ms1_0.id,ms1_0.created_at,ms1_0.merchant_id,ms1_0.paid_at,ms1_0.payout_amount,ms1_0.settlemen <- select ms1_0.id,ms1_0.created_at,ms1_0.merchant_id,ms1_0.paid_at,ms1_0.payout_amount,ms1_0.settlemen, count=94]", "Blocker[pair=select a1_0.id,a1_0.balance,a1_0.created_at,a1_0.user_id from account a1_0 where a1_0.user_id=$1 for <- select ms1_0.id,ms1_0.created_at,ms1_0.merchant_id,ms1_0.paid_at,ms1_0.payout_amount,ms1_0.settlemen, count=3]", "Blocker[pair=select m1_0.id,m1_0.address,m1_0.cashback_eligible,m1_0.created_at,m1_0.latitude,m1_0.longitude,m1_0 <- select ms1_0.id,ms1_0.created_at,ms1_0.merchant_id,ms1_0.paid_at,ms1_0.payout_amount,ms1_0.settlemen, count=2]"]
+  },
+  "exampleMessages": {}
+}

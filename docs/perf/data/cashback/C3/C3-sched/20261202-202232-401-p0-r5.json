@@ -1,0 +1,99 @@
+{
+  "scenario": "cashback/C3/C3-sched",
+  "label": "p0-r5",
+  "environment": {
+    "commit": "28e5967c",
+    "dirty": true,
+    "postgresVersion": "17.12 (Debian 17.12-1.pgdg13+1)",
+    "poolSize": 10,
+    "executedAt": "2026-12-02T20:22:32.401053",
+    "javaVersion": "25",
+    "cpus": 12
+  },
+  "conditions": {
+    "threads": 60,
+    "amount": 10000,
+    "variant": "",
+    "run": "20261202-c3c4",
+    "proxy": false,
+    "lock_log": false,
+    "n": 60,
+    "stops": 3,
+    "stopAtPercent": 0,
+    "round": 5,
+    "rounds": 5
+  },
+  "wallMs": 358.35,
+  "counts": {
+    "BUDGET_EXHAUSTED": 80,
+    "stopped=0": 2,
+    "stopped=1": 1
+  },
+  "latencyMs": {
+    "n": 83,
+    "min": 4.97,
+    "p50": 181.55,
+    "p95": 341.97,
+    "max": 357.86
+  },
+  "groups": {
+    "late": {
+      "counts": {
+        "BUDGET_EXHAUSTED": 20
+      },
+      "latencyMs": {
+        "n": 20,
+        "min": 26.03,
+        "p50": 66.35,
+        "p95": 172.77,
+        "max": 181.55
+      }
+    },
+    "reserve": {
+      "counts": {
+        "BUDGET_EXHAUSTED": 60
+      },
+      "latencyMs": {
+        "n": 60,
+        "min": 12.88,
+        "p50": 229.68,
+        "p95": 346.05,
+        "max": 357.86
+      }
+    },
+    "stop": {
+      "counts": {
+        "stopped=0": 2,
+        "stopped=1": 1
+      },
+      "latencyMs": {
+        "n": 3,
+        "min": 4.97,
+        "p50": 5.97,
+        "p95": 7.2,
+        "max": 7.2
+      }
+    }
+  },
+  "checks": {
+    "invariantsOk": true,
+    "reserved": 0,
+    "exhausted": 60,
+    "midRun": false,
+    "doneWhenStopStarted": 0,
+    "lateRequests": 20,
+    "lateExhausted": 20,
+    "stopOutcomes": "{stopped=0=2, stopped=1=1}",
+    "finalStatus": "STOPPED",
+    "history": "[ACTIVE>NOTICED:OPERATOR_NOTICE_STOP, NOTICED>STOPPED:SCHEDULED_TIME]",
+    "monthlyReserved": 0,
+    "annualReservedDelta": 0,
+    "pendingRows": 0,
+    "excludedRows": 80,
+    "limitUsedSum": 0,
+    "walletsWithLimit": 0,
+    "stopExecP50Ms": 5.96,
+    "stopExecMaxMs": 7.19
+  },
+  "exampleMessages": {}
+}

@@ -1,0 +1,66 @@
+{
+  "scenario": "cashback/C3/C3-auto",
+  "label": "notice-r1",
+  "environment": {
+    "commit": "6cd3f4ef",
+    "dirty": true,
+    "postgresVersion": "17.12 (Debian 17.12-1.pgdg13+1)",
+    "poolSize": 10,
+    "executedAt": "2026-12-02T23:18:39.530819400",
+    "javaVersion": "25",
+    "cpus": 12
+  },
+  "conditions": {
+    "threads": 60,
+    "amount": 10000,
+    "variant": "",
+    "run": "20261202-231824",
+    "proxy": false,
+    "lock_log": false,
+    "n": 60,
+    "allocated": 19500,
+    "round": 1,
+    "rounds": 5
+  },
+  "wallMs": 320.55,
+  "counts": {
+    "RESERVED": 60
+  },
+  "latencyMs": {
+    "n": 60,
+    "min": 13.65,
+    "p50": 162.88,
+    "p95": 301.39,
+    "max": 320.06
+  },
+  "groups": {
+    "reserve": {
+      "counts": {
+        "RESERVED": 60
+      },
+      "latencyMs": {
+        "n": 60,
+        "min": 13.65,
+        "p50": 162.88,
+        "p95": 301.39,
+        "max": 320.06
+      }
+    }
+  },
+  "checks": {
+    "invariantsOk": true,
+    "reserved": 60,
+    "expectReserved": 60,
+    "exhausted": 0,
+    "finalStatus": "NOTICED",
+    "history": "[ACTIVE>NOTICED:AUTO_NOTICE_LINE]",
+    "stopScheduledSet": true,
+    "monthlyReserved": 18000,
+    "annualReservedDelta": 18000,
+    "pendingRows": 60,
+    "excludedRows": 0,
+    "limitUsedSum": 18000,
+    "walletsWithLimit": 60
+  },
+  "exampleMessages": {}
+}

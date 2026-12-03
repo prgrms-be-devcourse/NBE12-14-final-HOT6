@@ -1,0 +1,86 @@
+{
+  "scenario": "cashback/C5/A-proxy-C5-throughput",
+  "label": "n10000-r2",
+  "environment": {
+    "commit": "6cd3f4ef",
+    "dirty": true,
+    "postgresVersion": "17.12 (Debian 17.12-1.pgdg13+1)",
+    "poolSize": 10,
+    "executedAt": "2026-12-02T23:13:40.180439700",
+    "javaVersion": "25",
+    "cpus": 12
+  },
+  "conditions": {
+    "threads": 1,
+    "earnings": 10000,
+    "variant": "proxy",
+    "run": "20261202-proxy-c5",
+    "proxy": true,
+    "lock_log": false,
+    "n": 10000,
+    "wallets": 100,
+    "actionAtPercent": 0,
+    "round": 2,
+    "rounds": 2
+  },
+  "wallMs": 60088.02,
+  "counts": {
+    "OK": 1
+  },
+  "latencyMs": {
+    "n": 1,
+    "min": 60087.95,
+    "p50": 60087.95,
+    "p95": 60087.95,
+    "max": 60087.95
+  },
+  "groups": {
+    "batch": {
+      "counts": {
+        "OK": 1
+      },
+      "latencyMs": {
+        "n": 1,
+        "min": 60087.95,
+        "p50": 60087.95,
+        "p95": 60087.95,
+        "max": 60087.95
+      }
+    }
+  },
+  "checks": {
+    "invariantsOk": true,
+    "paid": 10000,
+    "skipped": 0,
+    "failed": 0,
+    "paidPerSec": 166.4,
+    "otherPayableBefore": 0,
+    "ok": true,
+    "pendingSum": 0,
+    "paidSum": 3000000,
+    "clawedBackSum": 0,
+    "monthlyReserved": 0,
+    "monthlyPaid": 3000000,
+    "annualReservedDelta": -3000000,
+    "annualPaidDelta": 3000000,
+    "limitMismatchWallets": 0,
+    "walletCashbackSum": 3000000,
+    "ledgerMismatchWallets": 0,
+    "duplicateEarnLines": 0,
+    "earnLines": 10000,
+    "clawbackLines": 0,
+    "throughput_rps": 166.42,
+    "ms_per_req": 6.01,
+    "error_rate_pct": 0.0,
+    "pool_pending_max": 0,
+    "pool_active_max": 1,
+    "pool_size": 10,
+    "pool_samples": 1203,
+    "lock_wait_ratio_pct": 0.0,
+    "lock_wait_sample_pct": 0.0,
+    "db_samples": 3005,
+    "deadlocks": 0,
+    "top_blockers": []
+  },
+  "exampleMessages": {}
+}

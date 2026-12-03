@@ -106,3 +106,23 @@ bash k6/run.sh k6/scenarios/r1-payment-limit.js
 - 측정 실행과 진단 실행의 숫자를 섞지 않는다. 진단 실행 결과는 `diag/`에 둔다.
 - 개선 전후는 같은 PC, 같은 커밋, 같은 부하 조건에서만 비교한다.
 - 비밀번호와 PIN은 저장소에 올리지 않는다.
+
+## 캐시백(적립 대상) 결제 측정 (`c1-payment-cashback*.js`)
+
+`r1-payment`의 점주(`load-owner*`)는 증빙 없이 등록한 가맹점이라 적립 대상이 아니다. 결제해도 적립과 예산 갱신(연·월 예산 행 잠금)을 거치지 않으므로, 적립을 포함한 값을 재려면 아래 준비를 한 뒤 `c1-payment-cashback.js`(본 측정), `c1-payment-cashback-limit.js`(한계 TPS)를 쓴다. 기존 파일은 바꾸지 않고, 흐름·옵션·합격 기준은 r1과 같다.
+
+```bash
+read -rsp "비밀번호: " SEED_PASSWORD; echo; export SEED_PASSWORD
+read -rsp "PIN(숫자 6자리): " SEED_PIN; echo; export SEED_PIN
+read -rp "운영자 이메일: " ADMIN_EMAIL; export ADMIN_EMAIL
+read -rsp "운영자 비밀번호: " ADMIN_PASSWORD; echo; export ADMIN_PASSWORD
+python3 scripts/load-seed/cashback_seed.py --owners 20 --annual 100000000000 --monthly 10000000000 --base-rate 0.05
+```
+
+- 이용자는 기존 `load-user*`를 쓴다(`seed.py`로 먼저 만든다). 점주는 `load-cb-owner1~20@load.local`이며 증빙을 넣어 등록하므로 적립 대상이다.
+- 예산은 이번 달 월 배정과 기본 요율을 맞춘다(`--annual`, `--monthly`, `--base-rate`를 함께 줄 때만). 이미 있는 값은 이 값으로 바뀌므로 로컬 DB에서만 쓴다. 한계 TPS는 중간에 예산이 바닥나지 않게 넉넉히 두고, 소진 경계는 이 시나리오로 재지 않는다(하네스 C2).
+- 실행은 r1과 같고 프로필도 같다(`smoke`, `small`, `measure`, `stress`): `bash k6/run.sh k6/scenarios/c1-payment-cashback.js -e PROFILE=measure -e ROUND=1`. `measure`는 이용자 100명이 3회(회차)에 쓸 잔액이 필요해서, 금액이 번호별로 고정되는 점을 감안해 `-e AMOUNT=3000`처럼 고정 금액과 이용자 시작 번호(`-e USER_START=`)를 같이 쓴다. 점주를 새로 만들었다면 `cashback_seed.py --owner-start N`과 `-e OWNER_START=N`으로 번호를 맞춘다.
+- 이번 달 월 예산에 이미 예약이 있으면 월 배정을 바꿀 수 없다(CSH-008). 소진되거나 중단된 달에서는 적립이 0건이 되니, 측정 전에 로컬 DB의 그 달 예산을 확인한다.
+- 결과 JSON의 `checks.cashbackEarned`에 적립한 결제와 적립 없는 결제 건수가 남는다. 적립이 0건이면 콘솔에 경고가 나오며, 그 결과는 예산 행을 거치지 않은 측정이므로 쓰지 않는다.
+- 결과는 `docs/perf/data/cashback/C1/C1-payment-cashback/measure|limit/`에 저장된다. 요약은 `node scripts/perf/summarize-k6.js cashback/C1/C1-payment-cashback`로 `docs/perf/result/cashback/C1/C1-payment-cashback/summary.md`에 만든다(r1 결과도 `merchant/R1-payment`로 같이 만들 수 있다).
+- 락 대기·풀 대기·구간별 시간·락 보유 같은 지표는 k6가 재지 않는다. 같은 조건의 하네스 진단 실행(`-PperfProxy`, `-PperfLockLog`)으로 따로 재며, k6 결과와 숫자를 섞지 않는다. 진단 결과는 하네스 규칙대로 `docs/perf/data/cashback/<묶음>/<시나리오>/`에 둔다.
