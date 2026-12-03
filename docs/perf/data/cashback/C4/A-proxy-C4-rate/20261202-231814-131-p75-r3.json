@@ -1,0 +1,110 @@
+{
+  "scenario": "cashback/C4/A-proxy-C4-rate",
+  "label": "p75-r3",
+  "environment": {
+    "commit": "6cd3f4ef",
+    "dirty": true,
+    "postgresVersion": "17.12 (Debian 17.12-1.pgdg13+1)",
+    "poolSize": 10,
+    "executedAt": "2026-12-02T23:18:14.131485500",
+    "javaVersion": "25",
+    "cpus": 12
+  },
+  "conditions": {
+    "threads": 60,
+    "amount": 10000,
+    "variant": "proxy",
+    "run": "20261202-proxy-c4",
+    "proxy": true,
+    "lock_log": false,
+    "n": 60,
+    "actionAtPercent": 75,
+    "round": 3,
+    "rounds": 3
+  },
+  "wallMs": 398.2,
+  "counts": {
+    "CSH-009": 1,
+    "REDUCED": 1,
+    "RESERVED": 80
+  },
+  "latencyMs": {
+    "n": 82,
+    "min": 12.59,
+    "p50": 204.94,
+    "p95": 379.3,
+    "max": 397.69
+  },
+  "groups": {
+    "late": {
+      "counts": {
+        "RESERVED": 20
+      },
+      "latencyMs": {
+        "n": 20,
+        "min": 250.1,
+        "p50": 312.02,
+        "p95": 364.46,
+        "max": 373.8
+      }
+    },
+    "op": {
+      "counts": {
+        "CSH-009": 1,
+        "REDUCED": 1
+      },
+      "latencyMs": {
+        "n": 2,
+        "min": 233.86,
+        "p50": 233.86,
+        "p95": 235.82,
+        "max": 235.82
+      }
+    },
+    "reserve": {
+      "counts": {
+        "RESERVED": 60
+      },
+      "latencyMs": {
+        "n": 60,
+        "min": 12.59,
+        "p50": 151.32,
+        "p95": 384.01,
+        "max": 397.69
+      }
+    }
+  },
+  "checks": {
+    "invariantsOk": true,
+    "reserved": 60,
+    "lateReserved": 20,
+    "actionOutcomes": "{CSH-009=1, REDUCED=1}",
+    "doneWhenActionStarted": 45,
+    "wrongRateBeforeEffective": 0,
+    "wrongRateAfterEffective": 0,
+    "policyRows": 1,
+    "pendingRows": 80,
+    "monthlyReserved": 22000,
+    "annualReservedDelta": 22000,
+    "actionExecP50Ms": 10.73,
+    "actionExecMaxMs": 12.7,
+    "reserveP50Ms": 151.32,
+    "reserveP95Ms": 384.01,
+    "reserveMaxMs": 397.69,
+    "throughput_rps": 150.68,
+    "ms_per_req": 6.64,
+    "error_rate_pct": 0.0,
+    "pool_pending_max": 16,
+    "pool_active_max": 10,
+    "pool_size": 10,
+    "pool_samples": 9,
+    "lock_wait_ratio_pct": 94.85,
+    "lock_wait_sample_pct": 100.0,
+    "db_samples": 21,
+    "deadlocks": 0,
+    "top_blockers": ["Blocker[pair=update cashback_monthly_budget cmb1_0 set status=$1,stop_scheduled_at=$2 where cmb1_0.budget_year=$3 <- update cashback_annual_budget cab1_0 set reserved_amount=(cab1_0.reserved_amount+$1) where cab1_0.bu, count=32]", "Blocker[pair=update cashback_monthly_budget cmb1_0 set status=$1 where cmb1_0.budget_year=$2 and cmb1_0.budget_mo <- update cashback_annual_budget cab1_0 set reserved_amount=(cab1_0.reserved_amount+$1) where cab1_0.bu, count=20]", "Blocker[pair=insert into cashback_earning (amount,applied_policy_id,applied_rate,canceled_at,created_at,exclusion <- update cashback_annual_budget cab1_0 set reserved_amount=(cab1_0.reserved_amount+$1) where cab1_0.bu, count=20]"]
+  },
+  "exampleMessages": {
+    "CSH-009": "이번 달 요율 인하 횟수를 초과했습니다"
+  }
+}

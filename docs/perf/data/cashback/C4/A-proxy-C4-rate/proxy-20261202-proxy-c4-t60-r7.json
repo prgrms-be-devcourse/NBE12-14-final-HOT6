@@ -1,0 +1,221 @@
+{
+  "kind" : "diagnose",
+  "tool" : "datasource-proxy",
+  "scenario" : "cashback/C4/A-proxy-C4-rate",
+  "run" : "20261202-proxy-c4",
+  "label" : "t60-r7",
+  "conditions" : {
+    "threads" : 60
+  },
+  "environment" : {
+    "commit" : "6cd3f4ef",
+    "dirty" : true,
+    "javaVersion" : "25",
+    "cpus" : 12,
+    "executedAt" : "2026-12-02T23:18:09.599417100"
+  },
+  "events" : 1601,
+  "dropped" : 0,
+  "transactions" : 88,
+  "unfinished" : 0,
+  "paths" : {
+    "cashback_monthly_limit > cashback_annual_budget > cashback_monthly_budget" : {
+      "count" : 80,
+      "rollbacks" : 0,
+      "tx_ms" : {
+        "p50" : 26.22,
+        "max" : 189.152,
+        "n" : 80
+      },
+      "stmt_per_req" : {
+        "p50" : 17.0,
+        "max" : 17.0,
+        "n" : 80
+      },
+      "lock_hold_ms" : {
+        "cashback_monthly_limit" : {
+          "p50" : 22.641,
+          "max" : 184.838,
+          "n" : 80
+        },
+        "cashback_annual_budget" : {
+          "p50" : 4.667,
+          "max" : 12.174,
+          "n" : 80
+        },
+        "cashback_monthly_budget" : {
+          "p50" : 4.033,
+          "max" : 4.836,
+          "n" : 80
+        }
+      },
+      "segment_ms" : {
+        "operator_setting_schedule" : {
+          "p50" : 0.551,
+          "max" : 0.857,
+          "n" : 80
+        },
+        "operator_setting" : {
+          "p50" : 0.5,
+          "max" : 0.709,
+          "n" : 80
+        },
+        "cashback_earning" : {
+          "p50" : 1.036,
+          "max" : 1.305,
+          "n" : 80
+        },
+        "cashback_policy" : {
+          "p50" : 0.981,
+          "max" : 1.346,
+          "n" : 80
+        },
+        "cashback_monthly_budget" : {
+          "p50" : 2.455,
+          "max" : 10.094,
+          "n" : 80
+        },
+        "cashback_monthly_limit" : {
+          "p50" : 2.453,
+          "max" : 3.153,
+          "n" : 80
+        },
+        "cashback_annual_budget" : {
+          "p50" : 14.62,
+          "max" : 178.124,
+          "n" : 80
+        },
+        "(commit)" : {
+          "p50" : 1.193,
+          "max" : 1.482,
+          "n" : 80
+        },
+        "(문장 사이 앱 시간)" : {
+          "p50" : 0.977,
+          "max" : 1.451,
+          "n" : 80
+        }
+      }
+    },
+    "(락 없음)" : {
+      "count" : 6,
+      "rollbacks" : 0,
+      "tx_ms" : {
+        "p50" : 0.529,
+        "max" : 0.976,
+        "n" : 6
+      },
+      "stmt_per_req" : {
+        "p50" : 1.0,
+        "max" : 1.0,
+        "n" : 6
+      },
+      "lock_hold_ms" : { },
+      "segment_ms" : {
+        "cashback_earning" : {
+          "p50" : 0.859,
+          "max" : 0.976,
+          "n" : 3
+        },
+        "cashback_policy" : {
+          "p50" : 0.583,
+          "max" : 0.583,
+          "n" : 1
+        },
+        "cashback_monthly_budget" : {
+          "p50" : 0.522,
+          "max" : 0.522,
+          "n" : 1
+        },
+        "cashback_annual_budget" : {
+          "p50" : 0.529,
+          "max" : 0.529,
+          "n" : 1
+        },
+        "(commit)" : {
+          "p50" : 0.0,
+          "max" : 0.0,
+          "n" : 6
+        },
+        "(문장 사이 앱 시간)" : {
+          "p50" : 0.0,
+          "max" : 0.0,
+          "n" : 6
+        }
+      }
+    },
+    "cashback_monthly_budget" : {
+      "count" : 2,
+      "rollbacks" : 1,
+      "tx_ms" : {
+        "p50" : 11.616,
+        "max" : 13.539,
+        "n" : 2
+      },
+      "stmt_per_req" : {
+        "p50" : 9.0,
+        "max" : 14.0,
+        "n" : 2
+      },
+      "lock_hold_ms" : {
+        "cashback_monthly_budget" : {
+          "p50" : 1.882,
+          "max" : 6.149,
+          "n" : 2
+        }
+      },
+      "segment_ms" : {
+        "cashback_monthly_budget" : {
+          "p50" : 2.694,
+          "max" : 8.561,
+          "n" : 2
+        },
+        "cashback_policy" : {
+          "p50" : 1.097,
+          "max" : 2.654,
+          "n" : 2
+        },
+        "cashback_earning" : {
+          "p50" : 0.691,
+          "max" : 0.726,
+          "n" : 2
+        },
+        "operator_setting_schedule" : {
+          "p50" : 0.654,
+          "max" : 0.743,
+          "n" : 2
+        },
+        "operator_setting" : {
+          "p50" : 0.433,
+          "max" : 0.525,
+          "n" : 2
+        },
+        "cashback_policy_history" : {
+          "p50" : 0.513,
+          "max" : 0.513,
+          "n" : 1
+        },
+        "cashback_notice" : {
+          "p50" : 0.54,
+          "max" : 0.54,
+          "n" : 1
+        },
+        "(commit)" : {
+          "p50" : 0.609,
+          "max" : 1.05,
+          "n" : 2
+        },
+        "(문장 사이 앱 시간)" : {
+          "p50" : 1.37,
+          "max" : 2.296,
+          "n" : 2
+        }
+      }
+    }
+  },
+  "pool_acquire_ms" : {
+    "p50" : 0.008,
+    "max" : 72.922,
+    "n" : 88
+  }
+}

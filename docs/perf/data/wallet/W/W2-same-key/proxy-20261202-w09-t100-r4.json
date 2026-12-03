@@ -1,0 +1,154 @@
+{
+  "kind" : "diagnose",
+  "tool" : "datasource-proxy",
+  "scenario" : "wallet/W/W2-same-key",
+  "run" : "20261202-w09",
+  "label" : "t100-r4",
+  "conditions" : {
+    "threads" : 100
+  },
+  "environment" : {
+    "commit" : "3f79bdac",
+    "dirty" : false,
+    "javaVersion" : "25.0.2",
+    "cpus" : 8,
+    "executedAt" : "2026-12-03T00:01:41.962987"
+  },
+  "events" : 616,
+  "dropped" : 0,
+  "transactions" : 100,
+  "unfinished" : 0,
+  "paths" : {
+    "wallet" : {
+      "count" : 99,
+      "rollbacks" : 0,
+      "tx_ms" : {
+        "p50" : 6.857,
+        "max" : 14.747,
+        "n" : 99
+      },
+      "stmt_per_req" : {
+        "p50" : 3.0,
+        "max" : 3.0,
+        "n" : 99
+      },
+      "lock_hold_ms" : {
+        "wallet" : {
+          "p50" : 0.657,
+          "max" : 1.803,
+          "n" : 99
+        }
+      },
+      "segment_ms" : {
+        "(none)" : {
+          "p50" : 0.256,
+          "max" : 1.303,
+          "n" : 99
+        },
+        "wallet" : {
+          "p50" : 5.87,
+          "max" : 12.749,
+          "n" : 99
+        },
+        "charge" : {
+          "p50" : 0.253,
+          "max" : 0.939,
+          "n" : 99
+        },
+        "(commit)" : {
+          "p50" : 0.357,
+          "max" : 0.885,
+          "n" : 99
+        },
+        "(문장 사이 앱 시간)" : {
+          "p50" : 0.087,
+          "max" : 0.326,
+          "n" : 99
+        }
+      }
+    },
+    "wallet > account" : {
+      "count" : 1,
+      "rollbacks" : 0,
+      "tx_ms" : {
+        "p50" : 7.682,
+        "max" : 7.682,
+        "n" : 1
+      },
+      "stmt_per_req" : {
+        "p50" : 19.0,
+        "max" : 19.0,
+        "n" : 1
+      },
+      "lock_hold_ms" : {
+        "wallet" : {
+          "p50" : 5.915,
+          "max" : 5.915,
+          "n" : 1
+        },
+        "account" : {
+          "p50" : 5.345,
+          "max" : 5.345,
+          "n" : 1
+        }
+      },
+      "segment_ms" : {
+        "(none)" : {
+          "p50" : 1.109,
+          "max" : 1.109,
+          "n" : 1
+        },
+        "wallet" : {
+          "p50" : 1.612,
+          "max" : 1.612,
+          "n" : 1
+        },
+        "charge" : {
+          "p50" : 0.572,
+          "max" : 0.572,
+          "n" : 1
+        },
+        "account" : {
+          "p50" : 0.719,
+          "max" : 0.719,
+          "n" : 1
+        },
+        "operator_setting_schedule" : {
+          "p50" : 0.425,
+          "max" : 0.425,
+          "n" : 1
+        },
+        "operator_setting" : {
+          "p50" : 0.427,
+          "max" : 0.427,
+          "n" : 1
+        },
+        "wallet_transaction" : {
+          "p50" : 0.847,
+          "max" : 0.847,
+          "n" : 1
+        },
+        "account_transaction" : {
+          "p50" : 0.319,
+          "max" : 0.319,
+          "n" : 1
+        },
+        "(commit)" : {
+          "p50" : 0.561,
+          "max" : 0.561,
+          "n" : 1
+        },
+        "(문장 사이 앱 시간)" : {
+          "p50" : 1.091,
+          "max" : 1.091,
+          "n" : 1
+        }
+      }
+    }
+  },
+  "pool_acquire_ms" : {
+    "p50" : 33.891,
+    "max" : 70.848,
+    "n" : 100
+  }
+}

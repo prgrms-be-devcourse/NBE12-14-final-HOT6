@@ -1,0 +1,98 @@
+{
+  "scenario": "wallet/W/W1-mixed",
+  "label": "t1-r5",
+  "environment": {
+    "commit": "3f79bdac",
+    "dirty": false,
+    "postgresVersion": "17.11 (Debian 17.11-1.pgdg13+2)",
+    "poolSize": 10,
+    "executedAt": "2026-12-03T00:01:32.483634",
+    "javaVersion": "25.0.2",
+    "cpus": 8
+  },
+  "conditions": {
+    "threads": 1,
+    "amount": 10000,
+    "variant": "",
+    "run": "20261202-w09",
+    "proxy": true,
+    "lock_log": false,
+    "round": 5,
+    "rounds": 5
+  },
+  "wallMs": 36.61,
+  "counts": {
+    "COMPLETED": 1,
+    "OK": 2
+  },
+  "latencyMs": {
+    "n": 3,
+    "min": 13.76,
+    "p50": 19.77,
+    "p95": 36.53,
+    "max": 36.53
+  },
+  "groups": {
+    "charge": {
+      "counts": {
+        "OK": 1
+      },
+      "latencyMs": {
+        "n": 1,
+        "min": 13.76,
+        "p50": 13.76,
+        "p95": 13.76,
+        "max": 13.76
+      }
+    },
+    "pay": {
+      "counts": {
+        "COMPLETED": 1
+      },
+      "latencyMs": {
+        "n": 1,
+        "min": 36.53,
+        "p50": 36.53,
+        "p95": 36.53,
+        "max": 36.53
+      }
+    },
+    "refund": {
+      "counts": {
+        "OK": 1
+      },
+      "latencyMs": {
+        "n": 1,
+        "min": 19.77,
+        "p50": 19.77,
+        "p95": 19.77,
+        "max": 19.77
+      }
+    }
+  },
+  "checks": {
+    "invariantsOk": true,
+    "requests": 3,
+    "succeeded": 3,
+    "walletBalance": 10000,
+    "expectedWalletBalance": 10000,
+    "walletLedgerSum": 10000,
+    "accountBalance": 5000000,
+    "expectedAccountBalance": 5000000,
+    "accountLedgerSum": 5000000,
+    "outcomes": "{COMPLETED=1, OK=2}",
+    "throughput_rps": 81.94,
+    "ms_per_req": 12.2,
+    "error_rate_pct": 0.0,
+    "pool_pending_max": 0,
+    "pool_active_max": 0,
+    "pool_size": 10,
+    "pool_samples": 1,
+    "lock_wait_ratio_pct": null,
+    "lock_wait_sample_pct": null,
+    "db_samples": 2,
+    "deadlocks": 0,
+    "top_blockers": []
+  },
+  "exampleMessages": {}
+}

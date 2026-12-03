@@ -1,0 +1,119 @@
+{
+  "scenario": "cashback/C4/A-lock-C4-rate",
+  "label": "p0-r1",
+  "environment": {
+    "commit": "6cd3f4ef",
+    "dirty": true,
+    "postgresVersion": "17.12 (Debian 17.12-1.pgdg13+1)",
+    "poolSize": 10,
+    "executedAt": "2026-12-02T23:16:45.421472800",
+    "javaVersion": "25",
+    "cpus": 12
+  },
+  "conditions": {
+    "threads": 60,
+    "amount": 10000,
+    "variant": "lock",
+    "run": "20261202-lock-c4",
+    "proxy": false,
+    "lock_log": true,
+    "n": 60,
+    "actionAtPercent": 0,
+    "round": 1,
+    "rounds": 3
+  },
+  "wallMs": 402.34,
+  "counts": {
+    "CSH-009": 1,
+    "REDUCED": 1,
+    "RESERVED": 80
+  },
+  "latencyMs": {
+    "n": 82,
+    "min": 14.74,
+    "p50": 203.95,
+    "p95": 381.87,
+    "max": 401.81
+  },
+  "groups": {
+    "late": {
+      "counts": {
+        "RESERVED": 20
+      },
+      "latencyMs": {
+        "n": 20,
+        "min": 31.39,
+        "p50": 86.65,
+        "p95": 164.48,
+        "max": 189.26
+      }
+    },
+    "op": {
+      "counts": {
+        "CSH-009": 1,
+        "REDUCED": 1
+      },
+      "latencyMs": {
+        "n": 2,
+        "min": 14.74,
+        "p50": 14.74,
+        "p95": 17.14,
+        "max": 17.14
+      }
+    },
+    "reserve": {
+      "counts": {
+        "RESERVED": 60
+      },
+      "latencyMs": {
+        "n": 60,
+        "min": 22.55,
+        "p50": 255.24,
+        "p95": 386.75,
+        "max": 401.81
+      }
+    }
+  },
+  "checks": {
+    "invariantsOk": true,
+    "reserved": 60,
+    "lateReserved": 20,
+    "actionOutcomes": "{CSH-009=1, REDUCED=1}",
+    "doneWhenActionStarted": 0,
+    "wrongRateBeforeEffective": 0,
+    "wrongRateAfterEffective": 0,
+    "policyRows": 1,
+    "pendingRows": 80,
+    "monthlyReserved": 22000,
+    "annualReservedDelta": 22000,
+    "actionExecP50Ms": 14.73,
+    "actionExecMaxMs": 17.14,
+    "reserveP50Ms": 255.24,
+    "reserveP95Ms": 386.75,
+    "reserveMaxMs": 401.81,
+    "throughput_rps": 149.13,
+    "ms_per_req": 6.71,
+    "error_rate_pct": 0.0,
+    "pool_pending_max": 17,
+    "pool_active_max": 10,
+    "pool_size": 10,
+    "pool_samples": 31,
+    "lock_wait_ratio_pct": 96.26,
+    "lock_wait_sample_pct": 100.0,
+    "db_samples": 77,
+    "deadlocks": 0,
+    "top_blockers": ["Blocker[pair=update cashback_monthly_budget cmb1_0 set status=$1,stop_scheduled_at=$2 where cmb1_0.budget_year=$3 <- update cashback_annual_budget cab1_0 set reserved_amount=(cab1_0.reserved_amount+$1) where cab1_0.bu, count=31]", "Blocker[pair=update cashback_monthly_budget cmb1_0 set status=$1 where cmb1_0.budget_year=$2 and cmb1_0.budget_mo <- update cashback_annual_budget cab1_0 set reserved_amount=(cab1_0.reserved_amount+$1) where cab1_0.bu, count=23]", "Blocker[pair=insert into cashback_earning (amount,applied_policy_id,applied_rate,canceled_at,created_at,exclusion <- update cashback_annual_budget cab1_0 set reserved_amount=(cab1_0.reserved_amount+$1) where cab1_0.bu, count=20]"],
+    "lock_wait_log_n": 45,
+    "lock_wait_log_total_ms": 283.45,
+    "lock_wait_log_p50_ms": 5.22,
+    "lock_wait_log_max_ms": 14.16,
+    "lock_wait_log_by_object": {
+      "transaction": 40,
+      "tuple": 5
+    },
+    "lock_wait_log_threshold_ms": 5.0
+  },
+  "exampleMessages": {
+    "CSH-009": "이번 달 요율 인하 횟수를 초과했습니다"
+  }
+}

@@ -91,6 +91,7 @@ node scripts/perf/summarize.js P1-accuracy        # 번호를 안 주면 가장 
 - `docs/perf/data/<도메인>/<묶음>/<시나리오>/proxy-<실행>-t<N>-r<K>.json`: 진단 실행의 구간·락 보유(같은 실행 번호의 하네스 파일과 짝).
 - `docs/perf/data/cashback/C1/C1-*-locked-rows/*-rows.json`: 잠그는 행 수.
 - `docs/perf/result/<도메인>/<묶음>/<시나리오>/summary.md`, `threads-p50.svg`, `threads-throughput.svg`: `summarize.js` 의 출력.
+- `docs/perf/data/<도메인>/<run>/measure|limit/<시각>-<label>.json`: k6 결과(하네스와 최상위 항목은 같고 `groups`, `limit`, `steps` 가 더해진다). 요약은 `node scripts/perf/summarize-k6.js <도메인>/<run>` 이 `docs/perf/result/<도메인>/<run>/summary.md` 로 만든다. 사용법과 캐시백(적립 대상) 준비는 `k6/README.md`.
 
 ## 5. 새 시나리오에 지표 붙이기 (팀원용)
 

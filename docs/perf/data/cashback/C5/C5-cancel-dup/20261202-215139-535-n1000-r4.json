@@ -1,0 +1,88 @@
+{
+  "scenario": "cashback/C5/C5-cancel-dup",
+  "label": "n1000-r4",
+  "environment": {
+    "commit": "28e5967c",
+    "dirty": true,
+    "postgresVersion": "17.12 (Debian 17.12-1.pgdg13+1)",
+    "poolSize": 10,
+    "executedAt": "2026-12-02T21:51:39.535592600",
+    "javaVersion": "25",
+    "cpus": 12
+  },
+  "conditions": {
+    "threads": 1,
+    "earnings": 1000,
+    "variant": "",
+    "run": "20261202-215118",
+    "proxy": false,
+    "lock_log": false,
+    "n": 1000,
+    "wallets": 50,
+    "actionAtPercent": 0,
+    "round": 4,
+    "rounds": 5
+  },
+  "wallMs": 858.09,
+  "counts": {
+    "OK": 4
+  },
+  "latencyMs": {
+    "n": 4,
+    "min": 855.61,
+    "p50": 856.14,
+    "p95": 858.03,
+    "max": 858.03
+  },
+  "groups": {
+    "cancel": {
+      "counts": {
+        "OK": 4
+      },
+      "latencyMs": {
+        "n": 4,
+        "min": 855.61,
+        "p50": 856.14,
+        "p95": 858.03,
+        "max": 858.03
+      }
+    }
+  },
+  "checks": {
+    "invariantsOk": true,
+    "paid": 0,
+    "skipped": 0,
+    "cancelTargets": 200,
+    "targetsCanceledOrClawedBack": 200,
+    "pendingAfter": 800,
+    "cancelOutcomes": "{OK=4}",
+    "otherPayableBefore": 0,
+    "ok": true,
+    "pendingSum": 240000,
+    "paidSum": 0,
+    "clawedBackSum": 0,
+    "monthlyReserved": 240000,
+    "monthlyPaid": 0,
+    "annualReservedDelta": -60000,
+    "annualPaidDelta": 0,
+    "limitMismatchWallets": 0,
+    "walletCashbackSum": 0,
+    "ledgerMismatchWallets": 0,
+    "duplicateEarnLines": 0,
+    "earnLines": 0,
+    "clawbackLines": 0,
+    "throughput_rps": 1165.38,
+    "ms_per_req": 0.86,
+    "error_rate_pct": 99.6,
+    "pool_pending_max": 0,
+    "pool_active_max": 4,
+    "pool_size": 10,
+    "pool_samples": 18,
+    "lock_wait_ratio_pct": 59.15,
+    "lock_wait_sample_pct": 84.21,
+    "db_samples": 43,
+    "deadlocks": 0,
+    "top_blockers": ["Blocker[pair=COMMIT <- update cashback_earning ce1_0 set status=$1,canceled_at=$2 where ce1_0.id=$3 and ce1_0.status=$4, count=14]", "Blocker[pair=update cashback_earning ce1_0 set status=$1,canceled_at=$2 where ce1_0.id=$3 and ce1_0.status=$4 <- update cashback_earning ce1_0 set status=$1,canceled_at=$2 where ce1_0.id=$3 and ce1_0.status=$4, count=12]", "Blocker[pair=update cashback_monthly_budget cmb1_0 set reserved_amount=(cmb1_0.reserved_amount-$1) where cmb1_0.b <- update cashback_earning ce1_0 set status=$1,canceled_at=$2 where ce1_0.id=$3 and ce1_0.status=$4, count=4]"]
+  },
+  "exampleMessages": {}
+}
