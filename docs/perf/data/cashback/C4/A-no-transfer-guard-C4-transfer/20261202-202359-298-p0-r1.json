@@ -1,0 +1,96 @@
+{
+  "scenario": "cashback/C4/A-no-transfer-guard-C4-transfer",
+  "label": "p0-r1",
+  "environment": {
+    "commit": "28e5967c",
+    "dirty": true,
+    "postgresVersion": "17.12 (Debian 17.12-1.pgdg13+1)",
+    "poolSize": 10,
+    "executedAt": "2026-12-02T20:23:59.298630",
+    "javaVersion": "25",
+    "cpus": 12
+  },
+  "conditions": {
+    "threads": 60,
+    "amount": 10000,
+    "variant": "no-transfer-guard",
+    "run": "20261202-c4a",
+    "proxy": false,
+    "lock_log": false,
+    "n": 60,
+    "actionAtPercent": 0,
+    "round": 1,
+    "rounds": 1
+  },
+  "wallMs": 397.82,
+  "counts": {
+    "BUDGET_EXHAUSTED": 58,
+    "RESERVED": 2,
+    "TRANSFERRED": 3
+  },
+  "latencyMs": {
+    "n": 63,
+    "min": 18.08,
+    "p50": 208.22,
+    "p95": 380.11,
+    "max": 397.2
+  },
+  "groups": {
+    "op": {
+      "counts": {
+        "TRANSFERRED": 3
+      },
+      "latencyMs": {
+        "n": 3,
+        "min": 21.24,
+        "p50": 29.88,
+        "p95": 32.68,
+        "max": 32.68
+      }
+    },
+    "reserve": {
+      "counts": {
+        "BUDGET_EXHAUSTED": 58,
+        "RESERVED": 2
+      },
+      "latencyMs": {
+        "n": 60,
+        "min": 18.08,
+        "p50": 214.85,
+        "p95": 380.11,
+        "max": 397.2
+      }
+    }
+  },
+  "checks": {
+    "invariantsOk": false,
+    "reserved": 2,
+    "actionOutcomes": "{TRANSFERRED=3}",
+    "doneWhenActionStarted": 0,
+    "carriedOut": 432000,
+    "nextCarriedIn": 432000,
+    "monthlyReserved": 600,
+    "remainingAfter": -72600,
+    "transferRows": 3,
+    "pendingRows": 2,
+    "annualReservedDelta": 600,
+    "actionExecP50Ms": 29.87,
+    "actionExecMaxMs": 32.67,
+    "reserveP50Ms": 214.85,
+    "reserveP95Ms": 380.11,
+    "reserveMaxMs": 397.2,
+    "throughput_rps": 150.82,
+    "ms_per_req": 6.63,
+    "error_rate_pct": 96.67,
+    "pool_pending_max": 0,
+    "pool_active_max": 6,
+    "pool_size": 10,
+    "pool_samples": 9,
+    "lock_wait_ratio_pct": 86.08,
+    "lock_wait_sample_pct": 94.74,
+    "db_samples": 21,
+    "deadlocks": 0,
+    "top_blockers": ["Blocker[pair=update cashback_annual_budget cab1_0 set reserved_amount=(cab1_0.reserved_amount+$1) where cab1_0.bu <- update cashback_annual_budget cab1_0 set reserved_amount=(cab1_0.reserved_amount+$1) where cab1_0.bu, count=17]", "Blocker[pair=update cashback_monthly_budget cmb1_0 set reserved_amount=(cmb1_0.reserved_amount+$1) where cmb1_0.b <- update cashback_annual_budget cab1_0 set reserved_amount=(cab1_0.reserved_amount+$1) where cab1_0.bu, count=14]", "Blocker[pair=COMMIT <- update cashback_annual_budget cab1_0 set reserved_amount=(cab1_0.reserved_amount+$1) where cab1_0.bu, count=11]"]
+  },
+  "exampleMessages": {}
+}

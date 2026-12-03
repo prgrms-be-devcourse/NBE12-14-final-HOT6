@@ -1,0 +1,107 @@
+{
+  "scenario": "cashback/C4/A-lock-C4-transfer",
+  "label": "p75-r2",
+  "environment": {
+    "commit": "6cd3f4ef",
+    "dirty": true,
+    "postgresVersion": "17.12 (Debian 17.12-1.pgdg13+1)",
+    "poolSize": 10,
+    "executedAt": "2026-12-02T23:16:36.458751300",
+    "javaVersion": "25",
+    "cpus": 12
+  },
+  "conditions": {
+    "threads": 60,
+    "amount": 10000,
+    "variant": "lock",
+    "run": "20261202-lock-c4",
+    "proxy": false,
+    "lock_log": true,
+    "n": 60,
+    "actionAtPercent": 75,
+    "round": 2,
+    "rounds": 3
+  },
+  "wallMs": 285.5,
+  "counts": {
+    "CSH-011": 1,
+    "RESERVED": 60,
+    "TRANSFERRED": 2
+  },
+  "latencyMs": {
+    "n": 63,
+    "min": 13.43,
+    "p50": 154.04,
+    "p95": 272.8,
+    "max": 285.14
+  },
+  "groups": {
+    "op": {
+      "counts": {
+        "CSH-011": 1,
+        "TRANSFERRED": 2
+      },
+      "latencyMs": {
+        "n": 3,
+        "min": 220.13,
+        "p50": 226.51,
+        "p95": 227.24,
+        "max": 227.24
+      }
+    },
+    "reserve": {
+      "counts": {
+        "RESERVED": 60
+      },
+      "latencyMs": {
+        "n": 60,
+        "min": 13.43,
+        "p50": 144.94,
+        "p95": 272.8,
+        "max": 285.14
+      }
+    }
+  },
+  "checks": {
+    "invariantsOk": true,
+    "reserved": 60,
+    "actionOutcomes": "{CSH-011=1, TRANSFERRED=2}",
+    "doneWhenActionStarted": 45,
+    "carriedOut": 288000,
+    "nextCarriedIn": 288000,
+    "monthlyReserved": 18000,
+    "remainingAfter": 54000,
+    "transferRows": 2,
+    "pendingRows": 60,
+    "annualReservedDelta": 18000,
+    "actionExecP50Ms": 12.75,
+    "actionExecMaxMs": 13.48,
+    "reserveP50Ms": 144.94,
+    "reserveP95Ms": 272.8,
+    "reserveMaxMs": 285.14,
+    "throughput_rps": 210.16,
+    "ms_per_req": 4.76,
+    "error_rate_pct": 0.0,
+    "pool_pending_max": 0,
+    "pool_active_max": 9,
+    "pool_size": 10,
+    "pool_samples": 29,
+    "lock_wait_ratio_pct": 90.91,
+    "lock_wait_sample_pct": 100.0,
+    "db_samples": 71,
+    "deadlocks": 0,
+    "top_blockers": ["Blocker[pair=update cashback_monthly_budget cmb1_0 set status=$1 where cmb1_0.budget_year=$2 and cmb1_0.budget_mo <- update cashback_annual_budget cab1_0 set reserved_amount=(cab1_0.reserved_amount+$1) where cab1_0.bu, count=13]", "Blocker[pair=COMMIT <- update cashback_annual_budget cab1_0 set reserved_amount=(cab1_0.reserved_amount+$1) where cab1_0.bu, count=12]", "Blocker[pair=select cml1_0.used_amount from cashback_monthly_limit cml1_0 where cml1_0.wallet_id=$1 and cml1_0.li <- update cashback_annual_budget cab1_0 set reserved_amount=(cab1_0.reserved_amount+$1) where cab1_0.bu, count=8]"],
+    "lock_wait_log_n": 8,
+    "lock_wait_log_total_ms": 53.79,
+    "lock_wait_log_p50_ms": 6.31,
+    "lock_wait_log_max_ms": 7.52,
+    "lock_wait_log_by_object": {
+      "transaction": 7,
+      "tuple": 1
+    },
+    "lock_wait_log_threshold_ms": 5.0
+  },
+  "exampleMessages": {
+    "CSH-011": "이월 금액이 남은 예산보다 많습니다"
+  }
+}

@@ -1,0 +1,101 @@
+{
+  "scenario": "cashback/C3/C3-manual",
+  "label": "p0-r4",
+  "environment": {
+    "commit": "28e5967c",
+    "dirty": true,
+    "postgresVersion": "17.12 (Debian 17.12-1.pgdg13+1)",
+    "poolSize": 10,
+    "executedAt": "2026-12-02T20:22:18.827655400",
+    "javaVersion": "25",
+    "cpus": 12
+  },
+  "conditions": {
+    "threads": 60,
+    "amount": 10000,
+    "variant": "",
+    "run": "20261202-c3c4",
+    "proxy": false,
+    "lock_log": false,
+    "n": 60,
+    "stops": 3,
+    "stopAtPercent": 0,
+    "round": 4,
+    "rounds": 5
+  },
+  "wallMs": 382.26,
+  "counts": {
+    "BUDGET_EXHAUSTED": 80,
+    "CSH-012": 2,
+    "STOPPED": 1
+  },
+  "latencyMs": {
+    "n": 83,
+    "min": 6.5,
+    "p50": 190.8,
+    "p95": 363.5,
+    "max": 381.74
+  },
+  "groups": {
+    "late": {
+      "counts": {
+        "BUDGET_EXHAUSTED": 20
+      },
+      "latencyMs": {
+        "n": 20,
+        "min": 26.3,
+        "p50": 75.43,
+        "p95": 152.42,
+        "max": 180.95
+      }
+    },
+    "reserve": {
+      "counts": {
+        "BUDGET_EXHAUSTED": 60
+      },
+      "latencyMs": {
+        "n": 60,
+        "min": 12.68,
+        "p50": 243.37,
+        "p95": 368.32,
+        "max": 381.74
+      }
+    },
+    "stop": {
+      "counts": {
+        "CSH-012": 2,
+        "STOPPED": 1
+      },
+      "latencyMs": {
+        "n": 3,
+        "min": 6.5,
+        "p50": 8.12,
+        "p95": 9.48,
+        "max": 9.48
+      }
+    }
+  },
+  "checks": {
+    "invariantsOk": true,
+    "reserved": 0,
+    "exhausted": 60,
+    "midRun": false,
+    "doneWhenStopStarted": 0,
+    "lateRequests": 20,
+    "lateExhausted": 20,
+    "stopOutcomes": "{CSH-012=2, STOPPED=1}",
+    "finalStatus": "STOPPED",
+    "history": "[ACTIVE>STOPPED:OPERATOR_EMERGENCY_STOP]",
+    "monthlyReserved": 0,
+    "annualReservedDelta": 0,
+    "pendingRows": 0,
+    "excludedRows": 80,
+    "limitUsedSum": 0,
+    "walletsWithLimit": 0,
+    "stopExecP50Ms": 8.11,
+    "stopExecMaxMs": 9.46
+  },
+  "exampleMessages": {
+    "CSH-012": "이미 중단됐거나 마감된 월 예산입니다"
+  }
+}

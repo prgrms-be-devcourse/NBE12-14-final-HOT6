@@ -1,0 +1,93 @@
+{
+  "scenario": "C1-payment-cashback",
+  "label": "u100x30-r3",
+  "description": "적립 대상 가맹점에서 QR 생성 후 결제하는 흐름을 이용자 N명이 각자 연속 반복하는 테스트(적립·예산 갱신 포함).",
+  "focus": "중점: 적립 구간(연·월 예산 행 잠금)을 거칠 때의 응답 시간(p50·p95·p99)과 지속 처리량, 시스템 실패 0건.",
+  "environment": {
+    "commit": "71980dc",
+    "dirty": false,
+    "postgresVersion": "17.12 (Debian 17.12-1.pgdg13+1)",
+    "poolSize": 10,
+    "executedAt": "2026-12-02T16:33:55.225",
+    "javaVersion": "21.0.12.1",
+    "cpus": 12
+  },
+  "conditions": {
+    "users": 100,
+    "iterations": 30,
+    "amount": "1000/2000/3000/5000",
+    "variant": "",
+    "round": 3,
+    "rounds": 3
+  },
+  "wallMs": 39938.54,
+  "counts": {
+    "COMPLETED": 3000,
+    "BUSINESS_FAIL": 0,
+    "SYSTEM_FAIL": 0
+  },
+  "latencyMs": {
+    "n": 3000,
+    "min": 104.38,
+    "p50": 674.07,
+    "p95": 944.81,
+    "p99": 1576.66,
+    "max": 1884.6
+  },
+  "groups": {
+    "qr_create": {
+      "counts": {
+        "COMPLETED": 3000,
+        "BUSINESS_FAIL": 0,
+        "SYSTEM_FAIL": 0
+      },
+      "latencyMs": {
+        "n": 3000,
+        "min": 8.06,
+        "p50": 566.95,
+        "p95": 795.56,
+        "p99": 1204.26,
+        "max": 1829.84
+      },
+      "throughputRps": 75.12,
+      "systemFailRatePct": 0,
+      "businessFailRatePct": 0,
+      "verdict": {
+        "latencyBasis": "p99",
+        "latencyOk": true,
+        "systemFailOk": true
+      }
+    },
+    "pay": {
+      "counts": {
+        "COMPLETED": 3000,
+        "BUSINESS_FAIL": 0,
+        "SYSTEM_FAIL": 0
+      },
+      "latencyMs": {
+        "n": 3000,
+        "min": 104.38,
+        "p50": 674.07,
+        "p95": 944.81,
+        "p99": 1576.66,
+        "max": 1884.6
+      },
+      "throughputRps": 75.12,
+      "systemFailRatePct": 0,
+      "businessFailRatePct": 0,
+      "verdict": {
+        "latencyBasis": "p99",
+        "latencyOk": true,
+        "systemFailOk": true
+      }
+    }
+  },
+  "checks": {
+    "invariantsOk": "측정하지 않음 (k6는 실행 뒤 사후 SQL과 대사로 점검)",
+    "cashbackEarned": {
+      "earned": 3000,
+      "notEarned": 0,
+      "earnedRatePct": 100
+    }
+  }
+}

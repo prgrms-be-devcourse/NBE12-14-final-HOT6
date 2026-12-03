@@ -1,0 +1,84 @@
+{
+  "scenario": "cashback/C5/A-no-paid-guard-C5-double",
+  "label": "n2000-r1",
+  "environment": {
+    "commit": "28e5967c",
+    "dirty": true,
+    "postgresVersion": "17.12 (Debian 17.12-1.pgdg13+1)",
+    "poolSize": 10,
+    "executedAt": "2026-12-02T21:24:11.585772900",
+    "javaVersion": "25",
+    "cpus": 12
+  },
+  "conditions": {
+    "threads": 1,
+    "earnings": 2000,
+    "variant": "no-paid-guard",
+    "run": "20261202-212323",
+    "proxy": false,
+    "lock_log": false,
+    "n": 2000,
+    "wallets": 50,
+    "actionAtPercent": 0,
+    "round": 1,
+    "rounds": 1
+  },
+  "wallMs": 17383.19,
+  "counts": {
+    "OK": 2
+  },
+  "latencyMs": {
+    "n": 2,
+    "min": 17377.51,
+    "p50": 17377.51,
+    "p95": 17383.14,
+    "max": 17383.14
+  },
+  "groups": {
+    "batch": {
+      "counts": {
+        "OK": 2
+      },
+      "latencyMs": {
+        "n": 2,
+        "min": 17377.51,
+        "p50": 17377.51,
+        "p95": 17383.14,
+        "max": 17383.14
+      }
+    }
+  },
+  "checks": {
+    "invariantsOk": false,
+    "paidSum": 300000,
+    "skippedSum": 0,
+    "failedSum": 4000,
+    "otherPayableBefore": 1000,
+    "ok": false,
+    "pendingSum": 300000,
+    "clawedBackSum": 0,
+    "monthlyReserved": 0,
+    "monthlyPaid": 600000,
+    "annualReservedDelta": -600000,
+    "annualPaidDelta": 600000,
+    "limitMismatchWallets": 0,
+    "walletCashbackSum": 300000,
+    "ledgerMismatchWallets": 0,
+    "duplicateEarnLines": 0,
+    "earnLines": 1000,
+    "clawbackLines": 0,
+    "throughput_rps": 115.05,
+    "ms_per_req": 8.69,
+    "error_rate_pct": 0.0,
+    "pool_pending_max": 0,
+    "pool_active_max": 2,
+    "pool_size": 10,
+    "pool_samples": 348,
+    "lock_wait_ratio_pct": 21.11,
+    "lock_wait_sample_pct": 27.6,
+    "db_samples": 870,
+    "deadlocks": 0,
+    "top_blockers": ["Blocker[pair=COMMIT <- select w1_0.id,w1_0.balance,w1_0.cashback_balance,w1_0.pending_cashback,w1_0.status,w1_0.updated_at,, count=11]", "Blocker[pair=update cashback_monthly_budget cmb1_0 set reserved_amount=(cmb1_0.reserved_amount-$1),paid_amount=(c <- select w1_0.id,w1_0.balance,w1_0.cashback_balance,w1_0.pending_cashback,w1_0.status,w1_0.updated_at,, count=5]", "Blocker[pair=(알 수 없음) <- select w1_0.id,w1_0.balance,w1_0.cashback_balance,w1_0.pending_cashback,w1_0.status,w1_0.updated_at,, count=4]"]
+  },
+  "exampleMessages": {}
+}

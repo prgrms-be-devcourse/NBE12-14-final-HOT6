@@ -1,0 +1,99 @@
+{
+  "scenario": "cashback/C3/A-no-status-gate-C3-manual",
+  "label": "p75-r1",
+  "environment": {
+    "commit": "28e5967c",
+    "dirty": true,
+    "postgresVersion": "17.12 (Debian 17.12-1.pgdg13+1)",
+    "poolSize": 10,
+    "executedAt": "2026-12-02T18:13:55.553033500",
+    "javaVersion": "25",
+    "cpus": 12
+  },
+  "conditions": {
+    "threads": 60,
+    "amount": 10000,
+    "variant": "no-status-gate",
+    "run": "20261202-181331",
+    "proxy": false,
+    "lock_log": false,
+    "n": 60,
+    "stops": 3,
+    "stopAtPercent": 75,
+    "round": 1,
+    "rounds": 1
+  },
+  "wallMs": 414.78,
+  "counts": {
+    "CSH-012": 2,
+    "RESERVED": 80,
+    "STOPPED": 1
+  },
+  "latencyMs": {
+    "n": 83,
+    "min": 13.69,
+    "p50": 221.08,
+    "p95": 395.44,
+    "max": 414.26
+  },
+  "groups": {
+    "late": {
+      "counts": {
+        "RESERVED": 20
+      },
+      "latencyMs": {
+        "n": 20,
+        "min": 267.33,
+        "p50": 317.96,
+        "p95": 374.95,
+        "max": 404.34
+      }
+    },
+    "reserve": {
+      "counts": {
+        "RESERVED": 60
+      },
+      "latencyMs": {
+        "n": 60,
+        "min": 13.69,
+        "p50": 161.59,
+        "p95": 395.44,
+        "max": 414.26
+      }
+    },
+    "stop": {
+      "counts": {
+        "CSH-012": 2,
+        "STOPPED": 1
+      },
+      "latencyMs": {
+        "n": 3,
+        "min": 245.26,
+        "p50": 251.21,
+        "p95": 252.51,
+        "max": 252.51
+      }
+    }
+  },
+  "checks": {
+    "invariantsOk": false,
+    "reserved": 60,
+    "exhausted": 0,
+    "midRun": false,
+    "doneWhenStopStarted": 45,
+    "lateRequests": 20,
+    "lateExhausted": 0,
+    "stopOutcomes": "{CSH-012=2, STOPPED=1}",
+    "finalStatus": "STOPPED",
+    "history": "[ACTIVE>STOPPED:OPERATOR_EMERGENCY_STOP]",
+    "monthlyReserved": 24000,
+    "annualReservedDelta": 24000,
+    "pendingRows": 80,
+    "excludedRows": 0,
+    "limitUsedSum": 24000,
+    "walletsWithLimit": 80
+  },
+  "exampleMessages": {
+    "CSH-012": "이미 중단됐거나 마감된 월 예산입니다"
+  }
+}
