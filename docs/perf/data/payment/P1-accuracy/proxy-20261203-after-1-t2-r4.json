@@ -1,0 +1,193 @@
+{
+  "kind" : "diagnose",
+  "tool" : "datasource-proxy",
+  "scenario" : "payment/P1-accuracy",
+  "run" : "20261203-after-1",
+  "label" : "t2-r4",
+  "conditions" : {
+    "threads" : 2
+  },
+  "environment" : {
+    "commit" : "1f466e90",
+    "dirty" : false,
+    "javaVersion" : "25",
+    "cpus" : 10,
+    "executedAt" : "2026-12-03T10:41:26.384620"
+  },
+  "events" : 55,
+  "dropped" : 0,
+  "transactions" : 6,
+  "unfinished" : 0,
+  "paths" : {
+    "(락 없음)" : {
+      "count" : 5,
+      "rollbacks" : 2,
+      "tx_ms" : {
+        "p50" : 2.345,
+        "max" : 7.823,
+        "n" : 5
+      },
+      "stmt_per_req" : {
+        "p50" : 1.0,
+        "max" : 3.0,
+        "n" : 5
+      },
+      "lock_hold_ms" : { },
+      "segment_ms" : {
+        "payment" : {
+          "p50" : 0.839,
+          "max" : 2.859,
+          "n" : 5
+        },
+        "qr_code" : {
+          "p50" : 0.602,
+          "max" : 0.636,
+          "n" : 2
+        },
+        "merchant" : {
+          "p50" : 0.915,
+          "max" : 1.136,
+          "n" : 2
+        },
+        "(commit)" : {
+          "p50" : 1.008,
+          "max" : 2.076,
+          "n" : 5
+        },
+        "(문장 사이 앱 시간)" : {
+          "p50" : 0.498,
+          "max" : 1.371,
+          "n" : 5
+        }
+      }
+    },
+    "payment > qr_code > wallet > cashback_monthly_limit > cashback_annual_budget > cashback_monthly_budget" : {
+      "count" : 1,
+      "rollbacks" : 0,
+      "tx_ms" : {
+        "p50" : 33.08,
+        "max" : 33.08,
+        "n" : 1
+      },
+      "stmt_per_req" : {
+        "p50" : 28.0,
+        "max" : 28.0,
+        "n" : 1
+      },
+      "lock_hold_ms" : {
+        "payment" : {
+          "p50" : 30.169,
+          "max" : 30.169,
+          "n" : 1
+        },
+        "qr_code" : {
+          "p50" : 28.772,
+          "max" : 28.772,
+          "n" : 1
+        },
+        "wallet" : {
+          "p50" : 27.52,
+          "max" : 27.52,
+          "n" : 1
+        },
+        "cashback_monthly_limit" : {
+          "p50" : 15.075,
+          "max" : 15.075,
+          "n" : 1
+        },
+        "cashback_annual_budget" : {
+          "p50" : 9.746,
+          "max" : 9.746,
+          "n" : 1
+        },
+        "cashback_monthly_budget" : {
+          "p50" : 8.57,
+          "max" : 8.57,
+          "n" : 1
+        }
+      },
+      "segment_ms" : {
+        "(none)" : {
+          "p50" : 0.983,
+          "max" : 0.983,
+          "n" : 1
+        },
+        "payment" : {
+          "p50" : 2.315,
+          "max" : 2.315,
+          "n" : 1
+        },
+        "qr_code" : {
+          "p50" : 0.782,
+          "max" : 0.782,
+          "n" : 1
+        },
+        "wallet" : {
+          "p50" : 2.569,
+          "max" : 2.569,
+          "n" : 1
+        },
+        "wallet_transaction" : {
+          "p50" : 1.113,
+          "max" : 1.113,
+          "n" : 1
+        },
+        "merchant" : {
+          "p50" : 1.359,
+          "max" : 1.359,
+          "n" : 1
+        },
+        "operator_setting_schedule" : {
+          "p50" : 0.616,
+          "max" : 0.616,
+          "n" : 1
+        },
+        "operator_setting" : {
+          "p50" : 0.646,
+          "max" : 0.646,
+          "n" : 1
+        },
+        "cashback_earning" : {
+          "p50" : 1.487,
+          "max" : 1.487,
+          "n" : 1
+        },
+        "cashback_policy" : {
+          "p50" : 1.953,
+          "max" : 1.953,
+          "n" : 1
+        },
+        "cashback_monthly_budget" : {
+          "p50" : 4.889,
+          "max" : 4.889,
+          "n" : 1
+        },
+        "cashback_monthly_limit" : {
+          "p50" : 4.3,
+          "max" : 4.3,
+          "n" : 1
+        },
+        "cashback_annual_budget" : {
+          "p50" : 0.956,
+          "max" : 0.956,
+          "n" : 1
+        },
+        "(commit)" : {
+          "p50" : 1.035,
+          "max" : 1.035,
+          "n" : 1
+        },
+        "(문장 사이 앱 시간)" : {
+          "p50" : 8.077,
+          "max" : 8.077,
+          "n" : 1
+        }
+      }
+    }
+  },
+  "pool_acquire_ms" : {
+    "p50" : 0.022,
+    "max" : 0.077,
+    "n" : 6
+  }
+}

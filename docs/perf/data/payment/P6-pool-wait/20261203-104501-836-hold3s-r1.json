@@ -1,0 +1,85 @@
+{
+  "scenario": "payment/P6-pool-wait",
+  "label": "hold3s-r1",
+  "description": "커넥션 풀 2개에서 지갑 락을 3초 쥐고 같은 지갑 결제 3건이 기다릴 때, 락과 무관한 결제 목록 조회 5건이 얼마나 밀리는지 보는 테스트.",
+  "focus": "중점: 락 대기가 커넥션 풀로 번져 무관한 조회까지 느려지는가(reads-only 와 비교).",
+  "environment": {
+    "commit": "1f466e90",
+    "dirty": false,
+    "postgresVersion": "17.12 (Debian 17.12-1.pgdg13+1)",
+    "poolSize": 2,
+    "executedAt": "2026-12-03T10:45:01.836262",
+    "javaVersion": "25",
+    "cpus": 10
+  },
+  "conditions": {
+    "holdMillis": 3000,
+    "payments": 3,
+    "reads": 5,
+    "lockTimeoutMs": 0,
+    "txTimeoutSeconds": -1,
+    "round": 1,
+    "rounds": 3
+  },
+  "wallMs": 3135.66,
+  "counts": {
+    "COMPLETED": 3,
+    "HELD": 1,
+    "OK": 5
+  },
+  "latencyMs": {
+    "n": 9,
+    "min": 2610.67,
+    "p50": 2633.14,
+    "p95": 3012.51,
+    "max": 3012.51
+  },
+  "groups": {
+    "holder": {
+      "counts": {
+        "HELD": 1
+      },
+      "latencyMs": {
+        "n": 1,
+        "min": 3012.51,
+        "p50": 3012.51,
+        "p95": 3012.51,
+        "max": 3012.51
+      }
+    },
+    "pay": {
+      "counts": {
+        "COMPLETED": 3
+      },
+      "latencyMs": {
+        "n": 3,
+        "min": 2872.79,
+        "p50": 2902.29,
+        "p95": 2934.57,
+        "max": 2934.57
+      }
+    },
+    "read": {
+      "counts": {
+        "OK": 5
+      },
+      "latencyMs": {
+        "n": 5,
+        "min": 2610.67,
+        "p50": 2621.99,
+        "p95": 2633.14,
+        "max": 2633.14
+      }
+    }
+  },
+  "checks": {
+    "invariantsOk": true,
+    "readOk": 5,
+    "paymentsCompleted": 3,
+    "paymentsTimedOut": 0,
+    "balance": 0,
+    "readP50Ms": 2621.99,
+    "readMaxMs": 2633.14
+  },
+  "exampleMessages": {}
+}
