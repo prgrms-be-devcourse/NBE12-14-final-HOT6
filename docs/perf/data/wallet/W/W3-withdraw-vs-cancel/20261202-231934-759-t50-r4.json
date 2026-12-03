@@ -1,0 +1,91 @@
+{
+  "scenario": "wallet/W/W3-withdraw-vs-cancel",
+  "label": "t50-r4",
+  "environment": {
+    "commit": "104645f8",
+    "dirty": false,
+    "postgresVersion": "17.11 (Debian 17.11-1.pgdg13+2)",
+    "poolSize": 10,
+    "executedAt": "2026-12-02T23:19:34.759081",
+    "javaVersion": "25.0.2",
+    "cpus": 8
+  },
+  "conditions": {
+    "threads": 50,
+    "amount": 10000,
+    "variant": "",
+    "run": "20261202-w07",
+    "proxy": true,
+    "lock_log": false,
+    "round": 4,
+    "rounds": 5
+  },
+  "wallMs": 128.99,
+  "counts": {
+    "AUTH-004": 24,
+    "OK": 1,
+    "WAL-002": 25
+  },
+  "latencyMs": {
+    "n": 50,
+    "min": 18.41,
+    "p50": 94.71,
+    "p95": 119.01,
+    "max": 128.18
+  },
+  "groups": {
+    "cancel": {
+      "counts": {
+        "WAL-002": 25
+      },
+      "latencyMs": {
+        "n": 25,
+        "min": 20.36,
+        "p50": 75.17,
+        "p95": 123.4,
+        "max": 128.18
+      }
+    },
+    "settle": {
+      "counts": {
+        "AUTH-004": 24,
+        "OK": 1
+      },
+      "latencyMs": {
+        "n": 25,
+        "min": 18.41,
+        "p50": 97.74,
+        "p95": 103.98,
+        "max": 104.08
+      }
+    }
+  },
+  "checks": {
+    "invariantsOk": true,
+    "winner": "settle",
+    "walletBalance": 0,
+    "walletLedgerSum": 0,
+    "cancelLines": 0,
+    "refundLines": 0,
+    "accountBalance": 5000000,
+    "userStatus": "WITHDRAWN",
+    "earningStatus": "CANCELED",
+    "outcomes": "{AUTH-004=24, OK=1, WAL-002=25}",
+    "throughput_rps": 387.63,
+    "ms_per_req": 2.58,
+    "error_rate_pct": 0.0,
+    "pool_pending_max": 34,
+    "pool_active_max": 10,
+    "pool_size": 10,
+    "pool_samples": 3,
+    "lock_wait_ratio_pct": 97.73,
+    "lock_wait_sample_pct": 100.0,
+    "db_samples": 7,
+    "deadlocks": 0,
+    "top_blockers": ["Blocker[pair=select p1_0.id,p1_0.amount,p1_0.applied_policy_id,p1_0.applied_rate,p1_0.canceled_at,p1_0.canceled_b <- select p1_0.id,p1_0.amount,p1_0.applied_policy_id,p1_0.applied_rate,p1_0.canceled_at,p1_0.canceled_b, count=38]", "Blocker[pair=select wt1_0.id,wt1_0.amount,wt1_0.balance_after,wt1_0.charge_id,wt1_0.created_at,wt1_0.payment_id,w <- select p1_0.id,p1_0.amount,p1_0.applied_policy_id,p1_0.applied_rate,p1_0.canceled_at,p1_0.canceled_b, count=3]", "Blocker[pair=select m1_0.status from merchant m1_0 where m1_0.id=$1 <- select p1_0.id,p1_0.amount,p1_0.applied_policy_id,p1_0.applied_rate,p1_0.canceled_at,p1_0.canceled_b, count=2]"]
+  },
+  "exampleMessages": {
+    "WAL-002": "탈퇴한 회원의 지갑입니다",
+    "AUTH-004": "탈퇴한 계정입니다."
+  }
+}

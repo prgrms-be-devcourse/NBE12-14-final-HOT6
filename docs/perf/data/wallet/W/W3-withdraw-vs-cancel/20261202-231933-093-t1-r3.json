@@ -1,0 +1,88 @@
+{
+  "scenario": "wallet/W/W3-withdraw-vs-cancel",
+  "label": "t1-r3",
+  "environment": {
+    "commit": "104645f8",
+    "dirty": false,
+    "postgresVersion": "17.11 (Debian 17.11-1.pgdg13+2)",
+    "poolSize": 10,
+    "executedAt": "2026-12-02T23:19:33.093352",
+    "javaVersion": "25.0.2",
+    "cpus": 8
+  },
+  "conditions": {
+    "threads": 1,
+    "amount": 10000,
+    "variant": "",
+    "run": "20261202-w07",
+    "proxy": true,
+    "lock_log": false,
+    "round": 3,
+    "rounds": 5
+  },
+  "wallMs": 31.47,
+  "counts": {
+    "OK": 1,
+    "WAL-002": 1
+  },
+  "latencyMs": {
+    "n": 2,
+    "min": 27.03,
+    "p50": 27.03,
+    "p95": 31.43,
+    "max": 31.43
+  },
+  "groups": {
+    "cancel": {
+      "counts": {
+        "WAL-002": 1
+      },
+      "latencyMs": {
+        "n": 1,
+        "min": 31.43,
+        "p50": 31.43,
+        "p95": 31.43,
+        "max": 31.43
+      }
+    },
+    "settle": {
+      "counts": {
+        "OK": 1
+      },
+      "latencyMs": {
+        "n": 1,
+        "min": 27.03,
+        "p50": 27.03,
+        "p95": 27.03,
+        "max": 27.03
+      }
+    }
+  },
+  "checks": {
+    "invariantsOk": true,
+    "winner": "settle",
+    "walletBalance": 0,
+    "walletLedgerSum": 0,
+    "cancelLines": 0,
+    "refundLines": 0,
+    "accountBalance": 5000000,
+    "userStatus": "WITHDRAWN",
+    "earningStatus": "CANCELED",
+    "outcomes": "{OK=1, WAL-002=1}",
+    "throughput_rps": 63.55,
+    "ms_per_req": 15.74,
+    "error_rate_pct": 0.0,
+    "pool_pending_max": 0,
+    "pool_active_max": 0,
+    "pool_size": 10,
+    "pool_samples": 1,
+    "lock_wait_ratio_pct": 50.0,
+    "lock_wait_sample_pct": 50.0,
+    "db_samples": 2,
+    "deadlocks": 0,
+    "top_blockers": ["Blocker[pair=select status, role from users where id = $1 for update <- select w1_0.id,w1_0.balance,w1_0.cashback_balance,w1_0.pending_cashback,w1_0.status,w1_0.updated_at,, count=1]"]
+  },
+  "exampleMessages": {
+    "WAL-002": "탈퇴한 회원의 지갑입니다"
+  }
+}

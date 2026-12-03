@@ -1,0 +1,88 @@
+{
+  "scenario": "wallet/W/W3-withdraw-vs-cancel",
+  "label": "t10-r3",
+  "environment": {
+    "commit": "3f79bdac",
+    "dirty": false,
+    "postgresVersion": "17.11 (Debian 17.11-1.pgdg13+2)",
+    "poolSize": 10,
+    "executedAt": "2026-12-02T23:59:03.406489",
+    "javaVersion": "25.0.2",
+    "cpus": 8
+  },
+  "conditions": {
+    "threads": 10,
+    "amount": 10000,
+    "variant": "",
+    "run": "20261202-w09",
+    "proxy": false,
+    "lock_log": false,
+    "round": 3,
+    "rounds": 5
+  },
+  "wallMs": 21.92,
+  "counts": {
+    "AUTH-008": 5,
+    "CANCELED": 5
+  },
+  "latencyMs": {
+    "n": 10,
+    "min": 16.92,
+    "p50": 19.51,
+    "p95": 21.81,
+    "max": 21.81
+  },
+  "groups": {
+    "cancel": {
+      "counts": {
+        "CANCELED": 5
+      },
+      "latencyMs": {
+        "n": 5,
+        "min": 16.92,
+        "p50": 19.51,
+        "p95": 21.81,
+        "max": 21.81
+      }
+    },
+    "settle": {
+      "counts": {
+        "AUTH-008": 5
+      },
+      "latencyMs": {
+        "n": 5,
+        "min": 17.65,
+        "p50": 20.4,
+        "p95": 21.74,
+        "max": 21.74
+      }
+    }
+  },
+  "checks": {
+    "invariantsOk": true,
+    "winner": "cancel",
+    "walletBalance": 10000,
+    "walletLedgerSum": 10000,
+    "cancelLines": 1,
+    "refundLines": 0,
+    "accountBalance": 5000000,
+    "userStatus": "ACTIVE",
+    "earningStatus": "CANCELED",
+    "outcomes": "{AUTH-008=5, CANCELED=5}",
+    "throughput_rps": 456.2,
+    "ms_per_req": 2.19,
+    "error_rate_pct": 0.0,
+    "pool_pending_max": 0,
+    "pool_active_max": 0,
+    "pool_size": 10,
+    "pool_samples": 1,
+    "lock_wait_ratio_pct": null,
+    "lock_wait_sample_pct": null,
+    "db_samples": 1,
+    "deadlocks": 0,
+    "top_blockers": []
+  },
+  "exampleMessages": {
+    "AUTH-008": "환불 금액이 바뀌었습니다. 현재 환불 금액은 10000원입니다. 다시 확인해 주세요"
+  }
+}
