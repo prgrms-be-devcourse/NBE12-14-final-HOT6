@@ -1,0 +1,101 @@
+{
+  "scenario": "cashback/C3/C3-sched",
+  "label": "p25-r1",
+  "environment": {
+    "commit": "28e5967c",
+    "dirty": true,
+    "postgresVersion": "17.12 (Debian 17.12-1.pgdg13+1)",
+    "poolSize": 10,
+    "executedAt": "2026-12-02T20:22:33.442334800",
+    "javaVersion": "25",
+    "cpus": 12
+  },
+  "conditions": {
+    "threads": 60,
+    "amount": 10000,
+    "variant": "",
+    "run": "20261202-c3c4",
+    "proxy": false,
+    "lock_log": false,
+    "n": 60,
+    "stops": 3,
+    "stopAtPercent": 25,
+    "round": 1,
+    "rounds": 5
+  },
+  "wallMs": 368.6,
+  "counts": {
+    "BUDGET_EXHAUSTED": 64,
+    "RESERVED": 16,
+    "stopped=0": 2,
+    "stopped=1": 1
+  },
+  "latencyMs": {
+    "n": 83,
+    "min": 13.61,
+    "p50": 187.68,
+    "p95": 349.61,
+    "max": 368.18
+  },
+  "groups": {
+    "late": {
+      "counts": {
+        "BUDGET_EXHAUSTED": 20
+      },
+      "latencyMs": {
+        "n": 20,
+        "min": 108.43,
+        "p50": 155.88,
+        "p95": 209.99,
+        "max": 241.05
+      }
+    },
+    "reserve": {
+      "counts": {
+        "BUDGET_EXHAUSTED": 44,
+        "RESERVED": 16
+      },
+      "latencyMs": {
+        "n": 60,
+        "min": 13.61,
+        "p50": 232.3,
+        "p95": 354.49,
+        "max": 368.18
+      }
+    },
+    "stop": {
+      "counts": {
+        "stopped=0": 2,
+        "stopped=1": 1
+      },
+      "latencyMs": {
+        "n": 3,
+        "min": 83.73,
+        "p50": 84.86,
+        "p95": 90.58,
+        "max": 90.58
+      }
+    }
+  },
+  "checks": {
+    "invariantsOk": true,
+    "reserved": 16,
+    "exhausted": 44,
+    "midRun": true,
+    "doneWhenStopStarted": 15,
+    "lateRequests": 20,
+    "lateExhausted": 20,
+    "stopOutcomes": "{stopped=0=2, stopped=1=1}",
+    "finalStatus": "STOPPED",
+    "history": "[ACTIVE>NOTICED:OPERATOR_NOTICE_STOP, NOTICED>STOPPED:SCHEDULED_TIME]",
+    "monthlyReserved": 4800,
+    "annualReservedDelta": 4800,
+    "pendingRows": 16,
+    "excludedRows": 64,
+    "limitUsedSum": 4800,
+    "walletsWithLimit": 16,
+    "stopExecP50Ms": 9.04,
+    "stopExecMaxMs": 14.77
+  },
+  "exampleMessages": {}
+}
