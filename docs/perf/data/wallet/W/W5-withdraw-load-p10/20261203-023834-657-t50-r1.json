@@ -1,0 +1,80 @@
+{
+  "scenario": "wallet/W/W5-withdraw-load-p10",
+  "label": "t50-r1",
+  "environment": {
+    "commit": "49617ff8",
+    "dirty": false,
+    "postgresVersion": "17.11 (Debian 17.11-1.pgdg13+2)",
+    "poolSize": 10,
+    "executedAt": "2026-12-03T02:38:34.657712",
+    "javaVersion": "25.0.2",
+    "cpus": 8
+  },
+  "conditions": {
+    "threads": 50,
+    "amount": 10000,
+    "pendingPerWallet": 10,
+    "variant": "",
+    "run": "w5-m03",
+    "proxy": false,
+    "lock_log": false,
+    "round": 1,
+    "rounds": 5
+  },
+  "wallMs": 861.81,
+  "counts": {
+    "OK": 50
+  },
+  "latencyMs": {
+    "n": 50,
+    "min": 31.94,
+    "p50": 451.82,
+    "p95": 829.09,
+    "max": 861.69
+  },
+  "groups": {
+    "settle": {
+      "counts": {
+        "OK": 50
+      },
+      "latencyMs": {
+        "n": 50,
+        "min": 31.94,
+        "p50": 451.82,
+        "p95": 829.09,
+        "max": 861.69
+      }
+    }
+  },
+  "checks": {
+    "invariantsOk": true,
+    "requests": 50,
+    "succeeded": 50,
+    "lockTimeouts": 0,
+    "processingTimeouts": 0,
+    "withdrawn": 50,
+    "failedButIntact": 0,
+    "inconsistentMembers": 0,
+    "pendingPerWallet": 10,
+    "monthlyReservedBefore": 150000,
+    "monthlyReservedAfter": 0,
+    "annualReservedBefore": 150000,
+    "annualReservedAfter": 0,
+    "canceledAmount": 150000,
+    "budgetOk": true,
+    "outcomes": "{OK=50}",
+    "throughput_rps": 58.02,
+    "ms_per_req": 17.24,
+    "error_rate_pct": 0.0,
+    "pool_pending_max": 39,
+    "pool_active_max": 10,
+    "pool_size": 10,
+    "pool_samples": 18,
+    "lock_wait_ratio_pct": 98.83,
+    "lock_wait_sample_pct": 100.0,
+    "db_samples": 44,
+    "deadlocks": 0,
+    "top_blockers": ["Blocker[pair=update cashback_annual_budget cab1_0 set reserved_amount=(cab1_0.reserved_amount-$1) where cab1_0.bu <- update cashback_annual_budget cab1_0 set reserved_amount=(cab1_0.reserved_amount-$1) where cab1_0.bu, count=112]", "Blocker[pair=update cashback_monthly_budget cmb1_0 set reserved_amount=(cmb1_0.reserved_amount-$1) where cmb1_0.b <- update cashback_annual_budget cab1_0 set reserved_amount=(cab1_0.reserved_amount-$1) where cab1_0.bu, count=64]", "Blocker[pair=select ce1_0.id,ce1_0.amount,ce1_0.applied_policy_id,ce1_0.applied_rate,ce1_0.canceled_at,ce1_0.crea <- update cashback_annual_budget cab1_0 set reserved_amount=(cab1_0.reserved_amount-$1) where cab1_0.bu, count=56]"]
+  },
+  "exampleMessages": {}
+}
