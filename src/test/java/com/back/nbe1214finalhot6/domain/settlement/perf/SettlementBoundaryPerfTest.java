@@ -6,6 +6,8 @@ import com.back.nbe1214finalhot6.domain.merchant.service.MerchantClosureService;
 import com.back.nbe1214finalhot6.domain.merchant.service.MerchantClosureSettlementService;
 import com.back.nbe1214finalhot6.domain.payment.dto.PaymentResponse;
 import com.back.nbe1214finalhot6.domain.payment.service.PaymentIdempotencyService;
+import com.back.nbe1214finalhot6.common.exception.BusinessException;
+import com.back.nbe1214finalhot6.domain.payment.service.PaymentFailureService;
 import com.back.nbe1214finalhot6.domain.payment.service.PaymentTxService;
 import com.back.nbe1214finalhot6.domain.reconciliation.entity.ReconciliationResult;
 import com.back.nbe1214finalhot6.domain.reconciliation.entity.ReconciliationStatus;
@@ -54,13 +56,15 @@ import org.springframework.test.context.TestPropertySource;
  * S9~S11. 자정 경계, 해지와 월 지급이 겹침, 중단된 일 정산 배치의 재개.
  *
  * <ul>
- *   <li>S9-accuracy: 해지 신청 전에 접수한 결제가 자정을 넘겨 완료된다. 결제는 접수(claim)와 본처리(tx) 두 단계라서 시계를 두 단계 사이에서 옮겨 재현한다. 완료된 결제가
- *       해지 정산에서 빠지는지 본다. 이 시나리오는 돈이 청산되지 않는 구멍을 확인하는 것이라 불변 조건 통과 여부가 아니라 빠진 금액과 불일치한 대사 종류를 결과에 기록한다
+ *   <li>S9-accuracy: 해지 신청 전에 접수한 결제가 자정을 넘겨 완료를 시도한다. 결제는 접수(claim)와 본처리(tx) 두 단계라서 시계를 두 단계 사이에서 옮겨 재현한다. 본처리에서
+ *       거절되어(#455) 청산되지 않는 금액이 없고 대사가 모두 일치해야 한다
+ *   <li>S12-accuracy: S9 를 여러 건으로 늘린 전후 비교용이다. 해지 신청 전에 접수한 결제 중 절반(n건)은 자정 전에, 나머지 n건은 자정 뒤에 동시에 완료를 시도한다. 통과 조건은 처리 방식과
+ *       상관없이 "완료된 결제 금액 = 점주 입금액, 대사 모두 일치, 자정 전 결제는 모두 완료" 라서 #455 수정 전에는 실패한다
  *   <li>S10-accuracy: 해지 정산과 월 지급이 같은 가맹점의 지급 대기 건을 동시에 지급한다. 입금은 건당 한 번이어야 한다
  *   <li>S11-accuracy: 일 정산이 일부 가맹점만 처리된 채 중단된 뒤, 재실행이 동시에 여러 번 들어온다. 처리된 가맹점은 건너뛰고 나머지만 만들어야 한다
  * </ul>
  *
- * <p>S9 는 청산되지 않은 돈을 일부러 만들어서 해지 대사(11번)가 이후 모든 대사를 오염시킨다. 그래서 라운드가 끝나면 해지 기록을 지우고 가맹점을 영업 중으로 되돌린다.
+ * <p>S9 는 수정이 깨지면 청산되지 않은 돈이 남아 해지 대사(11번)가 이후 모든 대사에 영향을 준다. 그래서 라운드가 끝나면 해지 기록을 지우고 가맹점을 영업 중으로 되돌린다.
  *
  * <p>커넥션 풀은 운영 기본값과 같은 10 으로 고정한다. 진단 실행의 지연·처리량은 측정값으로 쓰지 않는다.
  */
@@ -83,6 +87,7 @@ class SettlementBoundaryPerfTest {
   @Autowired SettlementPerfFixture fixture;
   @Autowired PaymentIdempotencyService idempotencyService;
   @Autowired PaymentTxService txService;
+  @Autowired PaymentFailureService failureService;
   @Autowired MerchantClosureService closureService;
   @Autowired MerchantClosureSettlementService closureSettlementService;
   @Autowired DailySettlementService dailyService;
@@ -99,7 +104,7 @@ class SettlementBoundaryPerfTest {
   }
 
   @Test
-  @DisplayName("S9-accuracy 해지 신청 전 접수·자정 뒤 완료된 결제: 해지 정산에서 빠진 금액과 불일치 대사 기록")
+  @DisplayName("S9-accuracy 해지 신청 전 접수·자정 뒤 완료 시도한 결제: 거절되고 미청산 금액 0원, 대사 11종 일치")
   void S9_자정을_넘긴_결제와_해지() {
     String base = "S9-accuracy";
     PerfObserver observer = new PerfObserver(dataSource, "settlement/S9");
@@ -116,6 +121,28 @@ class SettlementBoundaryPerfTest {
             TIMEOUT,
             env,
             () -> midnightRound(observer, base)));
+    assertThat(violations).as("불변 조건 위반").isEmpty();
+  }
+
+  @Test
+  @DisplayName("S12-accuracy 자정 전·후에 완료되는 결제 여러 건과 해지: 미청산 금액 0원, 자정 전 결제는 모두 완료, 대사 일치")
+  void S12_자정_전후_결제_여러_건과_해지() {
+    String base = "S12-accuracy";
+    PerfObserver observer = new PerfObserver(dataSource, "settlement/S12");
+    List<String> violations = new ArrayList<>();
+    observer.reset();
+    for (int n : PerfRounds.threads()) {
+      violations.addAll(
+          PerfRounds.measure(
+              observer.scenario(base),
+              "t" + n,
+              PerfObserver.conditions(n),
+              PerfRounds.rounds(),
+              true,
+              TIMEOUT,
+              env,
+              () -> midnightManyRound(observer, base, n)));
+    }
     assertThat(violations).as("불변 조건 위반").isEmpty();
   }
 
@@ -187,6 +214,10 @@ class SettlementBoundaryPerfTest {
               fixture.at(date.plusDays(1).atTime(0, 0, 30));
               try {
                 observed.put("lateStatus", txService.tx(claimed.paymentId()).status().name());
+              } catch (BusinessException e) {
+                // 실제 흐름(PaymentFacade)처럼 실패를 기록한다
+                failureService.failure(claimed.paymentId(), e.getErrorCode().getCode());
+                observed.put("lateStatus", "REJECTED:" + e.getErrorCode().getCode());
               } catch (RuntimeException e) {
                 observed.put("lateStatus", "ERROR:" + e.getClass().getSimpleName());
               }
@@ -215,7 +246,14 @@ class SettlementBoundaryPerfTest {
             boolean lateRow =
                 fixture.settlements(date.plusDays(1)).stream()
                     .anyMatch(row -> row.merchantId() == merchantId);
-            boolean ok = matched == 1 && closed && "COMPLETED".equals(observed.get("lateStatus"));
+            boolean ok =
+                matched == 1
+                    && closed
+                    && "REJECTED:MER-003".equals(observed.get("lateStatus"))
+                    && completed.total() == EARLY_SALES
+                    && ownerBalance == EARLY_SALES
+                    && ((List<?>) observed.get("notMatchedAtClosureDate")).isEmpty()
+                    && ((List<?>) observed.get("notMatchedNextDay")).isEmpty();
             Map<String, Object> checks =
                 new LinkedHashMap<>(
                     PerfRounds.checks(
@@ -235,6 +273,96 @@ class SettlementBoundaryPerfTest {
             fixture.undoClosure(merchantId);
           }
         });
+  }
+
+  private Round midnightManyRound(PerfObserver observer, String base, int n) {
+    LocalDate date = fixture.startDay();
+    Long ownerId = fixture.newOwnerId();
+    fixture.openAccount(ownerId);
+    Long merchantId = fixture.newMerchant(ownerId, 1);
+
+    fixture.at(date.atTime(23, 58));
+    List<PayTicket> tickets = new ArrayList<>();
+    for (int i = 0; i < n * 2; i++) {
+      tickets.add(fixture.ticket(merchantId, LATE_PAYMENT));
+    }
+    fixture.at(date.atTime(23, 59));
+    List<Long> claimed = new ArrayList<>();
+    for (PayTicket ticket : tickets) {
+      claimed.add(
+          idempotencyService
+              .claim(UUID.randomUUID().toString(), fixture.request(ticket))
+              .paymentId());
+    }
+    closureService.request(merchantId);
+
+    // 앞의 n건은 자정 전에 완료한다(대조군)
+    long beforeMidnightCompleted =
+        claimed.subList(0, n).stream().filter(id -> "COMPLETED".equals(complete(id))).count();
+    fixture.at(date.plusDays(1).atTime(0, 0, 30));
+
+    List<Task> tasks = new ArrayList<>();
+    for (Long paymentId : claimed.subList(n, n * 2)) {
+      tasks.add(Task.of("late", () -> complete(paymentId)));
+    }
+
+    PerfObserver.Session session = observer.begin();
+
+    return Round.of(
+        tasks,
+        result -> {
+          try {
+            Map<String, Long> late = result.counts("late");
+            long lateCompleted = late.getOrDefault("COMPLETED", 0L);
+            long lateRejected = late.getOrDefault("REJECTED", 0L);
+            Map<String, Object> common = session.finish(base, n, result, lateCompleted + lateRejected);
+
+            fixture.moveToNextDay(date);
+            dailyService.settle(date);
+            closureSettlementService.run();
+            List<String> atClosureDate = notMatched(reconciliationService.run(date));
+            fixture.moveToNextDay(date.plusDays(1));
+            dailyService.settle(date.plusDays(1));
+            List<String> nextDay = notMatched(reconciliationService.run(date.plusDays(1)));
+
+            Completed completed = fixture.completedPayments(merchantId);
+            long ownerBalance = fixture.accountBalance(ownerId);
+            long uncleared = completed.total() - ownerBalance;
+            boolean ok =
+                beforeMidnightCompleted == n
+                    && lateCompleted + lateRejected == n
+                    && uncleared == 0
+                    && atClosureDate.isEmpty()
+                    && nextDay.isEmpty();
+            Map<String, Object> checks =
+                new LinkedHashMap<>(
+                    PerfRounds.checks(
+                        ok,
+                        "beforeMidnightCompleted", beforeMidnightCompleted,
+                        "lateAttempts", n,
+                        "lateCompleted", lateCompleted,
+                        "lateRejected", lateRejected,
+                        "completedTotal", completed.total(),
+                        "ownerBalance", ownerBalance,
+                        "unclearedAmount", uncleared,
+                        "notMatchedAtClosureDate", atClosureDate,
+                        "notMatchedNextDay", nextDay));
+            checks.putAll(common);
+            return checks;
+          } finally {
+            fixture.undoClosure(merchantId);
+          }
+        });
+  }
+
+  // 실제 흐름(PaymentFacade)처럼 거절되면 실패를 기록한다
+  private String complete(Long paymentId) {
+    try {
+      return txService.tx(paymentId).status().name();
+    } catch (BusinessException e) {
+      failureService.failure(paymentId, e.getErrorCode().getCode());
+      return "REJECTED";
+    }
   }
 
   private Round closurePayoutRound(PerfObserver observer, String base, int n) {

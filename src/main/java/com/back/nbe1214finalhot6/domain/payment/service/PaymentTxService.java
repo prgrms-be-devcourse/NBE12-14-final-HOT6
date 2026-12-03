@@ -43,6 +43,10 @@ public class PaymentTxService {
     if (payment.getStatus() != PaymentStatus.PROCESSING) {
       throw new BusinessException(IDEMPOTENCY_IN_PROGRESS);   // 이미 다른 요청이 처리함 → 진행하지 않음
     }
+    // 해지 신청일이 지난 뒤에는 완료시키지 않는다. 검사한 시각을 그대로 완료 시각으로 쓴다
+    LocalDateTime completedAt = LocalDateTime.now(clock);
+    merchantService.assertCompletableOn(payment.getMerchantId(), completedAt.toLocalDate());
+
     // 락 순서: 결제 > 큐알 > 지갑 > 예산
     qrService.markUsed(payment.getQrToken(), payment.getRequestedAt());
 
@@ -70,7 +74,7 @@ public class PaymentTxService {
         reserve.earnedAmount(),
         reserve.payableAt(),
         reserve.exclusionReason().name(),
-        LocalDateTime.now(clock));
+        completedAt);
 
     return PaymentResponse.of(payment);
   }

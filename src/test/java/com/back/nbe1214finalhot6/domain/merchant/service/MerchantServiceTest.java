@@ -7,14 +7,18 @@ import com.back.nbe1214finalhot6.domain.merchant.dto.MerchantRegisterResponse;
 import com.back.nbe1214finalhot6.domain.merchant.dto.MerchantResponse;
 import com.back.nbe1214finalhot6.domain.merchant.dto.MerchantUpdateRequest;
 import com.back.nbe1214finalhot6.domain.merchant.entity.Merchant;
+import com.back.nbe1214finalhot6.domain.merchant.entity.MerchantClosure;
 import com.back.nbe1214finalhot6.domain.merchant.entity.MerchantStatus;
 import com.back.nbe1214finalhot6.domain.merchant.exception.MerchantErrorCode;
 import com.back.nbe1214finalhot6.domain.merchant.geocoding.Location;
 import com.back.nbe1214finalhot6.domain.merchant.geocoding.LocationChange;
+import com.back.nbe1214finalhot6.domain.merchant.repository.MerchantClosureRepository;
 import com.back.nbe1214finalhot6.domain.merchant.repository.MerchantRepository;
 import com.back.nbe1214finalhot6.support.IntegrationTest;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -24,6 +28,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.tuple;
 
@@ -41,7 +46,54 @@ class MerchantServiceTest {
 
   @Autowired private MerchantService merchantService;
   @Autowired private MerchantRepository merchantRepository;
+  @Autowired private MerchantClosureRepository closureRepository;
   @PersistenceContext private EntityManager entityManager;
+
+  private Long closingMerchant(LocalDateTime requestedAt) {
+    Long merchantId =
+        merchantService
+            .register(OWNER_ID, new MerchantRegisterRequest("해지 가맹점", "인천", null), null)
+            .merchantId();
+    merchantRepository.updateStatusIfCurrent(
+        merchantId, MerchantStatus.ACTIVE, MerchantStatus.CLOSING);
+    closureRepository.save(MerchantClosure.create(merchantId, requestedAt));
+    return merchantId;
+  }
+
+  @Test
+  @DisplayName("해지 신청 당일에는 결제를 완료할 수 있다")
+  void 해지신청당일은완료가능() {
+    LocalDate requestDate = LocalDate.of(2026, 12, 1);
+    Long merchantId = closingMerchant(requestDate.atTime(23, 59));
+
+    assertThatCode(() -> merchantService.assertCompletableOn(merchantId, requestDate))
+        .doesNotThrowAnyException();
+  }
+
+  @Test
+  @DisplayName("해지 신청 다음 날부터는 결제를 완료할 수 없다")
+  void 해지신청다음날은완료불가() {
+    LocalDate requestDate = LocalDate.of(2026, 12, 1);
+    Long merchantId = closingMerchant(requestDate.atTime(23, 59));
+
+    assertThatThrownBy(
+            () -> merchantService.assertCompletableOn(merchantId, requestDate.plusDays(1)))
+        .isInstanceOf(BusinessException.class)
+        .extracting("errorCode")
+        .isEqualTo(MerchantErrorCode.MERCHANT_CLOSING);
+  }
+
+  @Test
+  @DisplayName("해지를 신청하지 않은 가맹점은 날짜와 상관없이 완료할 수 있다")
+  void 해지신청없으면완료가능() {
+    Long merchantId =
+        merchantService
+            .register(OWNER_ID, new MerchantRegisterRequest("영업 가맹점", "인천", null), null)
+            .merchantId();
+
+    assertThatCode(() -> merchantService.assertCompletableOn(merchantId, LocalDate.of(2030, 1, 1)))
+        .doesNotThrowAnyException();
+  }
 
   @Test
   @DisplayName("가맹점을 등록하면 요청한 값으로 저장된다")
