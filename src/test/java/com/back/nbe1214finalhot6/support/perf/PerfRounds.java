@@ -1,6 +1,7 @@
 package com.back.nbe1214finalhot6.support.perf;
 
 import com.back.nbe1214finalhot6.support.perf.ConcurrentRunner.Task;
+import com.back.nbe1214finalhot6.support.perf.PerfReport.About;
 import com.back.nbe1214finalhot6.support.perf.PerfReport.Environment;
 import java.time.Duration;
 import java.util.ArrayList;
@@ -60,6 +61,7 @@ public final class PerfRounds {
    * @param label 조건 라벨(예: t10). 라운드 번호가 뒤에 붙는다
    * @param conditions 기록할 실행 조건
    * @param warmup 첫 라운드를 버릴지
+   * @param about 결과 파일 맨 위에 적을 설명(어떤 테스트인지, 중점이 무엇인지)
    * @param prepare 라운드마다 데이터를 새로 만들고 Round 를 돌려준다
    * @return 불변 조건이 깨진 라운드 설명(없으면 빈 목록)
    */
@@ -71,6 +73,7 @@ public final class PerfRounds {
       boolean warmup,
       Duration timeout,
       Environment env,
+      About about,
       Supplier<Round> prepare) {
     List<String> violations = new ArrayList<>();
     int total = rounds + (warmup ? 1 : 0);
@@ -87,12 +90,25 @@ public final class PerfRounds {
       cond.put("round", roundNo);
       cond.put("rounds", rounds);
       PerfReport.save(
-          scenario, label + "-r" + roundNo, cond, result, checks, withNow(env));
+          scenario, label + "-r" + roundNo, cond, result, checks, withNow(env), about);
       if (!Boolean.TRUE.equals(checks.get("invariantsOk"))) {
         violations.add(scenario + " " + label + "-r" + roundNo + " " + checks);
       }
     }
     return violations;
+  }
+
+  /** 설명(About) 없이 측정한다. 설명은 선택이라, 이 메서드로 만든 결과 파일에는 description·focus 가 나오지 않는다. */
+  public static List<String> measure(
+      String scenario,
+      String label,
+      Map<String, ?> conditions,
+      int rounds,
+      boolean warmup,
+      Duration timeout,
+      Environment env,
+      Supplier<Round> prepare) {
+    return measure(scenario, label, conditions, rounds, warmup, timeout, env, About.NONE, prepare);
   }
 
   // ---------- 실행 조건(perfTest 가 -P 값으로 넘긴다) ----------
