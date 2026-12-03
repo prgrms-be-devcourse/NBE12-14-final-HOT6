@@ -1,0 +1,80 @@
+{
+  "scenario": "cashback/C19-2/A-exp-noclamp-C19-2b-same-wallet",
+  "label": "same-wallet-conc-r1",
+  "environment": {
+    "commit": "c0fa5506",
+    "dirty": true,
+    "postgresVersion": "17.12 (Debian 17.12-1.pgdg13+1)",
+    "poolSize": 10,
+    "executedAt": "2026-12-03T10:28:18.074769400",
+    "javaVersion": "25",
+    "cpus": 12
+  },
+  "conditions": {
+    "threads": 8,
+    "amount": 450000,
+    "variant": "exp-noclamp",
+    "run": "20261203-102801",
+    "proxy": false,
+    "lock_log": false,
+    "walletFund": 2000000,
+    "round": 1,
+    "rounds": 1
+  },
+  "wallMs": 146.46,
+  "counts": {
+    "OK": 8
+  },
+  "latencyMs": {
+    "n": 8,
+    "min": 42.29,
+    "p50": 128.86,
+    "p95": 145.89,
+    "max": 145.89
+  },
+  "groups": {
+    "pay": {
+      "counts": {
+        "OK": 8
+      },
+      "latencyMs": {
+        "n": 8,
+        "min": 42.29,
+        "p50": 128.86,
+        "p95": 145.89,
+        "max": 145.89
+      }
+    }
+  },
+  "checks": {
+    "invariantsOk": false,
+    "completed": 4,
+    "notCompleted": 4,
+    "expectedCompleted": 4,
+    "completedPaymentRows": 4,
+    "walletBalance": 200000,
+    "monthlyLimit": 50000,
+    "earningAmountSum": 54000,
+    "expectedEarningAmount": 50000,
+    "pendingEarningRows": 4,
+    "expectedEarningRows": 4,
+    "maxEarning": 13500,
+    "limitUsed": 0,
+    "monthlyReservedDelta": 54000,
+    "annualReservedDelta": 54000,
+    "usedQr": 4,
+    "throughput_rps": 54.62,
+    "ms_per_req": 18.31,
+    "error_rate_pct": 0.0,
+    "pool_pending_max": 2,
+    "pool_active_max": 6,
+    "pool_size": 10,
+    "pool_samples": 4,
+    "lock_wait_ratio_pct": 84.85,
+    "lock_wait_sample_pct": 85.71,
+    "db_samples": 8,
+    "deadlocks": 0,
+    "top_blockers": ["Blocker[pair=select w1_0.id,w1_0.balance,w1_0.cashback_balance,w1_0.pending_cashback,w1_0.status,w1_0.updated_at, <- select w1_0.id,w1_0.balance,w1_0.cashback_balance,w1_0.pending_cashback,w1_0.status,w1_0.updated_at,, count=20]", "Blocker[pair=SELECT c.oid, a.attnum, a.attname, c.relname, n.nspname, a.attnotnull OR (t.typtype = 'd' AND t.typn <- select w1_0.id,w1_0.balance,w1_0.cashback_balance,w1_0.pending_cashback,w1_0.status,w1_0.updated_at,, count=2]", "Blocker[pair=insert into cashback_earning (amount,applied_policy_id,applied_rate,canceled_at,created_at,exclusion <- select w1_0.id,w1_0.balance,w1_0.cashback_balance,w1_0.pending_cashback,w1_0.status,w1_0.updated_at,, count=2]"]
+  },
+  "exampleMessages": {}
+}
