@@ -7,10 +7,14 @@ import com.back.nbe1214finalhot6.common.response.CommonErrorCode;
 import com.back.nbe1214finalhot6.domain.payment.dto.PaymentRequest;
 import com.back.nbe1214finalhot6.domain.payment.dto.PaymentResponse;
 import com.back.nbe1214finalhot6.domain.payment.entity.PaymentStatus;
+import com.back.nbe1214finalhot6.domain.payment.exception.PaymentTimeouts;
+import java.util.Optional;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 
+@Slf4j
 @RequiredArgsConstructor
 @Service
 public class PaymentFacade {
@@ -56,7 +60,18 @@ public class PaymentFacade {
         paymentFailureService.failure(claimed.paymentId(), e.getErrorCode().getCode());
       }
       throw e;
-    } catch (RuntimeException e) { // 예상 못 한 실패 (코드 없음 → COM-010)
+    } catch (RuntimeException e) {
+      // 시간 제한에 걸린 실패: 락 대기 2초 초과 → PAY-005(503), 트랜잭션 3초 초과 → PAY-004(408)
+      // T2 는 이미 롤백돼 돈은 움직이지 않았다. FAILED 로 기록하고, 다시 결제하려면 새 멱등키로 요청한다
+      Optional<BusinessException> timeout = PaymentTimeouts.toBusiness(e);
+      if (timeout.isPresent()) {
+        log.warn("결제 T2 시간 제한 초과 paymentId={} code={}",
+            claimed.paymentId(), timeout.get().getErrorCode().getCode());
+        paymentFailureService.failure(
+            claimed.paymentId(), timeout.get().getErrorCode().getCode());
+        throw timeout.get();
+      }
+      // 예상 못 한 실패 (코드 없음 → COM-010)
       paymentFailureService.failure(
           claimed.paymentId(), CommonErrorCode.INTERNAL_SERVER_ERROR.getCode());
       throw e;

@@ -6,6 +6,7 @@ import com.back.nbe1214finalhot6.domain.payment.entity.PaymentStatus;
 import jakarta.persistence.LockModeType;
 import java.time.LocalDateTime;
 import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -32,6 +33,16 @@ public interface PaymentRepository extends JpaRepository<Payment, Long> {
   @Lock(LockModeType.PESSIMISTIC_WRITE)
   @Query("SELECT p FROM Payment p WHERE p.id = :id")
   Optional<Payment> findByIdWithLock(@Param("id") Long id);
+
+  // 멈춘 PROCESSING 정리 대상: 접수 시각이 cutoff 보다 오래된 처리 중 결제의 id (오래된 것부터). 한 번에 pageable 크기만큼만 가져온다
+  // schema.sql 의 부분 인덱스(idx_payment_processing_requested)를 타서 결제가 많아도 PROCESSING 건만 훑는다
+  @Query(
+      "select p.id from Payment p where p.status = :status and p.requestedAt < :cutoff "
+          + "order by p.requestedAt, p.id")
+  List<Long> findIdsByStatusAndRequestedAtBefore(
+      @Param("status") PaymentStatus status,
+      @Param("cutoff") LocalDateTime cutoff,
+      Pageable pageable);
 
   // ---- 사장님 결제 내역 (구간은 start 이상, end 미만) ----
 

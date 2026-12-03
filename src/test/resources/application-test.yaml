@@ -38,6 +38,9 @@ demo:
     enabled: false
 
 # 테스트에서는 스케줄러를 끄고 배치 메서드를 직접 호출한다.
+payment:
+  stale-cleanup:
+    cron: "-" # 멈춘 PROCESSING 정리가 테스트 도중 다른 테스트의 PROCESSING 건을 바꾸지 않게 한다
 cashback:
   scheduler:
     enabled: false
