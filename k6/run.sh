@@ -26,6 +26,7 @@ mkdir -p build/k6-practice/M1-payment build/k6-practice/C1-payment-cashback buil
 mkdir -p docs/perf/data/wallet/WK/WK3-wallet-home/measure docs/perf/data/wallet/WK/WK3-wallet-home/stress docs/perf/data/wallet/WK/WK3-wallet-home/limit
 mkdir -p docs/perf/data/auth/AU/AU1-login/measure docs/perf/data/auth/AU/AU1-login/stress docs/perf/data/auth/AU/AU1-login/limit
 mkdir -p build/k6-practice/AU2-mail-slow docs/perf/data/auth/AU/AU2-mail-slow/measure
+mkdir -p build/k6-practice/D1-deploy-payment build/k6-practice/D2-deploy-read build/k6-practice/D3-deploy-sse
 mkdir -p docs/perf/data/qr/Q1/Q1-qr/measure docs/perf/data/qr/Q1/Q1-qr/stress docs/perf/data/reconciliation/R4/R4-consistency/after
 
 exec k6 run \

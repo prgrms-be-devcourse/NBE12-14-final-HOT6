@@ -32,6 +32,11 @@ demo = _load("seed", os.path.join(HERE, "..", "demo-seed", "seed.py"))
 load = _load("load_seed", os.path.join(HERE, "seed.py"))
 
 
+# 배포 서버에 만들 때의 상한(서버 담당자와 합의한 규모: 점주 2명)과 시험용으로 드러나는 가맹점 이름
+REMOTE_MAX_OWNERS = 5
+REMOTE_NAME_PREFIX = "부하테스트점"
+
+
 def cb_owner_email(i):
     return f"load-cb-owner{i}@load.local"
 
@@ -40,7 +45,7 @@ def cb_owner_phone(i):
     return f"01097{i:06d}"
 
 
-def seed_eligible_owners(api, count, password, pin, pool_skip, start=1):
+def seed_eligible_owners(api, count, password, pin, pool_skip, start=1, name_prefix=None):
     pool = load.candidate_pool()[pool_skip:]
     ready = 0
     for i in range(start, start + count):
@@ -55,7 +60,8 @@ def seed_eligible_owners(api, count, password, pin, pool_skip, start=1):
         registered = False
         while pool and not registered:
             cand = pool.pop(0)
-            body = {"name": cand["name"], "address": cand["address"], "revenueProof": "load-test"}
+            name = f"{name_prefix}{i}" if name_prefix else cand["name"]
+            body = {"name": name, "address": cand["address"], "revenueProof": "load-test"}
             status, res = api.call("POST", "/api/merchants", body, token=token)
             if status in (200, 201):
                 registered = True
@@ -86,24 +92,40 @@ def put_budget(api, admin_token, year, month, annual, monthly, base_rate):
 
 def main():
     parser = argparse.ArgumentParser(description="캐시백 부하 측정 준비(적립 대상 점주·예산). 로컬 DB에서만 실행한다.")
-    parser.add_argument("--owners", type=int, default=20, help="적립 대상 점주 수")
+    parser.add_argument("--owners", type=int, default=None, help="적립 대상 점주 수(로컬 기본 20, 배포는 직접 지정)")
     parser.add_argument("--owner-start", type=int, default=1, help="점주 시작 번호(load-cb-owner<번호>)")
     parser.add_argument("--pool-skip", type=int, default=50, help="가맹점 후보 목록에서 건너뛸 수(기존 load-seed 점주와 겹치지 않게)")
     parser.add_argument("--annual", type=int, help="연 예산 총액(원). 주면 예산도 맞춘다")
     parser.add_argument("--monthly", type=int, help="이번 달 월 배정(원). 연 예산 총액 이하여야 한다")
     parser.add_argument("--base-rate", type=float, default=0.05, help="이번 달 기본 요율(소수 비율, 5%% = 0.05)")
     parser.add_argument("--owners-only", action="store_true", help="예산은 건드리지 않고 점주만 만든다")
+    parser.add_argument("--allow-remote", metavar="HOST", help="배포 서버에 실행할 때만. 접속 호스트와 같은 값을 줘야 한다")
     parser.add_argument("--base-url", default=os.environ.get("SEED_BASE_URL", "http://localhost:8080"))
     args = parser.parse_args()
 
-    if "localhost" not in args.base_url and "127.0.0.1" not in args.base_url:
-        print("캐시백 부하 준비는 로컬 서버에만 실행합니다.")
-        sys.exit(1)
+    remote = load.check_target(args.base_url, args.allow_remote)
+    name_prefix = None
+    owners = args.owners
+    if remote:
+        # 배포 서버: 점주만, 개수는 직접 지정, 예산은 건드리지 않는다, 가맹점 이름은 시험용으로
+        if owners is None:
+            print("배포 서버에서는 --owners 를 직접 지정해야 합니다(기본값을 쓰지 않습니다).")
+            sys.exit(1)
+        if not args.owners_only or args.annual is not None or args.monthly is not None:
+            print("배포 서버에서는 --owners-only 만 허용하고 예산 옵션(--annual, --monthly)은 쓰지 않습니다.")
+            sys.exit(1)
+        if owners > REMOTE_MAX_OWNERS:
+            print(f"배포 서버 상한을 넘었습니다(점주 {REMOTE_MAX_OWNERS}명). 담당자와 다시 상의하세요.")
+            sys.exit(1)
+        name_prefix = REMOTE_NAME_PREFIX
+    elif owners is None:
+        owners = 20
 
     api = demo.Api(args.base_url)
     password = demo.need("SEED_PASSWORD")
     pin = demo.need("SEED_PIN")
-    seed_eligible_owners(api, args.owners, password, pin, args.pool_skip, args.owner_start)
+    print(f"대상 {args.base_url}: 적립 대상 점주 {owners}명({args.owner_start}번부터)" + (f", 가맹점 이름 {name_prefix}N" if name_prefix else ""))
+    seed_eligible_owners(api, owners, password, pin, args.pool_skip, args.owner_start, name_prefix)
 
     if args.owners_only or (args.annual is None and args.monthly is None):
         return
