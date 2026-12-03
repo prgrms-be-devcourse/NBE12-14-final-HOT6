@@ -1,0 +1,93 @@
+{
+  "scenario": "C1-payment-cashback",
+  "label": "u100x30-r2",
+  "description": "적립 대상 가맹점에서 QR 생성 후 결제하는 흐름을 이용자 N명이 각자 연속 반복하는 테스트(적립·예산 갱신 포함).",
+  "focus": "중점: 적립 구간(연·월 예산 행 잠금)을 거칠 때의 응답 시간(p50·p95·p99)과 지속 처리량, 시스템 실패 0건.",
+  "environment": {
+    "commit": "71980dc",
+    "dirty": false,
+    "postgresVersion": "17.12 (Debian 17.12-1.pgdg13+1)",
+    "poolSize": 10,
+    "executedAt": "2026-12-02T16:33:14.326",
+    "javaVersion": "21.0.12.1",
+    "cpus": 12
+  },
+  "conditions": {
+    "users": 100,
+    "iterations": 30,
+    "amount": "1000/2000/3000/5000",
+    "variant": "",
+    "round": 2,
+    "rounds": 3
+  },
+  "wallMs": 40206.91,
+  "counts": {
+    "COMPLETED": 3000,
+    "BUSINESS_FAIL": 0,
+    "SYSTEM_FAIL": 0
+  },
+  "latencyMs": {
+    "n": 3000,
+    "min": 116.38,
+    "p50": 666.26,
+    "p95": 927.98,
+    "p99": 1510.71,
+    "max": 1918.84
+  },
+  "groups": {
+    "qr_create": {
+      "counts": {
+        "COMPLETED": 3000,
+        "BUSINESS_FAIL": 0,
+        "SYSTEM_FAIL": 0
+      },
+      "latencyMs": {
+        "n": 3000,
+        "min": 9.14,
+        "p50": 560.55,
+        "p95": 805.24,
+        "p99": 1289.11,
+        "max": 2053.83
+      },
+      "throughputRps": 74.61,
+      "systemFailRatePct": 0,
+      "businessFailRatePct": 0,
+      "verdict": {
+        "latencyBasis": "p99",
+        "latencyOk": true,
+        "systemFailOk": true
+      }
+    },
+    "pay": {
+      "counts": {
+        "COMPLETED": 3000,
+        "BUSINESS_FAIL": 0,
+        "SYSTEM_FAIL": 0
+      },
+      "latencyMs": {
+        "n": 3000,
+        "min": 116.38,
+        "p50": 666.26,
+        "p95": 927.98,
+        "p99": 1510.71,
+        "max": 1918.84
+      },
+      "throughputRps": 74.61,
+      "systemFailRatePct": 0,
+      "businessFailRatePct": 0,
+      "verdict": {
+        "latencyBasis": "p99",
+        "latencyOk": true,
+        "systemFailOk": true
+      }
+    }
+  },
+  "checks": {
+    "invariantsOk": "측정하지 않음 (k6는 실행 뒤 사후 SQL과 대사로 점검)",
+    "cashbackEarned": {
+      "earned": 3000,
+      "notEarned": 0,
+      "earnedRatePct": 100
+    }
+  }
+}

@@ -1,0 +1,88 @@
+{
+  "scenario": "R1-payment",
+  "label": "u100x30-r1",
+  "description": "점주가 QR을 만들고 이용자가 결제하는 흐름을 이용자 N명이 각자 연속 반복하는 테스트.",
+  "focus": "중점: 동시 이용자 수를 고정했을 때의 응답 시간(p50·p95·p99)과 지속 처리량, 시스템 실패 0건.",
+  "environment": {
+    "commit": "71980dc",
+    "dirty": false,
+    "postgresVersion": "17.12 (Debian 17.12-1.pgdg13+1)",
+    "poolSize": 10,
+    "executedAt": "2026-12-02T16:29:56.001",
+    "javaVersion": "21.0.12.1",
+    "cpus": 12
+  },
+  "conditions": {
+    "users": 100,
+    "iterations": 30,
+    "amount": "1000/2000/3000/5000",
+    "variant": "",
+    "round": 1,
+    "rounds": 3
+  },
+  "wallMs": 36304.32,
+  "counts": {
+    "COMPLETED": 3000,
+    "BUSINESS_FAIL": 0,
+    "SYSTEM_FAIL": 0
+  },
+  "latencyMs": {
+    "n": 3000,
+    "min": 93.03,
+    "p50": 604.23,
+    "p95": 880.65,
+    "p99": 1013.32,
+    "max": 1579.04
+  },
+  "groups": {
+    "qr_create": {
+      "counts": {
+        "COMPLETED": 3000,
+        "BUSINESS_FAIL": 0,
+        "SYSTEM_FAIL": 0
+      },
+      "latencyMs": {
+        "n": 3000,
+        "min": 25.37,
+        "p50": 505.43,
+        "p95": 773.24,
+        "p99": 916.09,
+        "max": 1300.95
+      },
+      "throughputRps": 82.63,
+      "systemFailRatePct": 0,
+      "businessFailRatePct": 0,
+      "verdict": {
+        "latencyBasis": "p99",
+        "latencyOk": true,
+        "systemFailOk": true
+      }
+    },
+    "pay": {
+      "counts": {
+        "COMPLETED": 3000,
+        "BUSINESS_FAIL": 0,
+        "SYSTEM_FAIL": 0
+      },
+      "latencyMs": {
+        "n": 3000,
+        "min": 93.03,
+        "p50": 604.23,
+        "p95": 880.65,
+        "p99": 1013.32,
+        "max": 1579.04
+      },
+      "throughputRps": 82.63,
+      "systemFailRatePct": 0,
+      "businessFailRatePct": 0,
+      "verdict": {
+        "latencyBasis": "p99",
+        "latencyOk": true,
+        "systemFailOk": true
+      }
+    }
+  },
+  "checks": {
+    "invariantsOk": "측정하지 않음 (k6는 실행 뒤 사후 SQL과 대사로 점검)"
+  }
+}
