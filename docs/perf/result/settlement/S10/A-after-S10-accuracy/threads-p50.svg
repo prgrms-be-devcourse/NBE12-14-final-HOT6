@@ -18,10 +18,10 @@
 <text x="360.0" y="304" font-size="12" fill="#1f2430" text-anchor="middle" font-weight="400">10개</text>
 <text x="553.3" y="304" font-size="12" fill="#1f2430" text-anchor="middle" font-weight="400">50개</text>
 <text x="360" y="330" font-size="11" fill="#6b7280" text-anchor="middle" font-weight="400">동시 요청 수 (스레드)</text>
-<polyline points="166.7,244.8 360.0,226.0 553.3,159.7" fill="none" stroke="#dc2626" stroke-width="2.5" />
-<circle cx="166.7" cy="244.8" r="4" fill="#dc2626"/>
-<circle cx="360.0" cy="226.0" r="4" fill="#dc2626"/>
-<circle cx="553.3" cy="159.7" r="4" fill="#dc2626"/>
+<polyline points="166.7,241.0 360.0,225.4 553.3,166.6" fill="none" stroke="#dc2626" stroke-width="2.5" />
+<circle cx="166.7" cy="241.0" r="4" fill="#dc2626"/>
+<circle cx="360.0" cy="225.4" r="4" fill="#dc2626"/>
+<circle cx="553.3" cy="166.6" r="4" fill="#dc2626"/>
 <line x1="86" x2="108" y1="70" y2="70" stroke="#dc2626" stroke-width="2.5" />
-<text x="114" y="74" font-size="12" fill="#1f2430" text-anchor="start" font-weight="400">A-after-S10-accuracy  (50개: 27)</text>
+<text x="114" y="74" font-size="12" fill="#1f2430" text-anchor="start" font-weight="400">A-after-S10-accuracy  (50개: 26)</text>
 </svg>

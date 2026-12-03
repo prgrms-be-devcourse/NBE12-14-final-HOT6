@@ -6,6 +6,10 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Consumer;
 import java.util.stream.IntStream;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -22,6 +26,32 @@ class SettlementBatchExecutorTest {
     new SettlementBatchExecutor(4).forEach(items, done::add);
 
     assertThat(done).containsExactlyInAnyOrderElementsOf(items);
+  }
+
+  @Test
+  @DisplayName("여러 배치가 겹쳐도 동시에 처리하는 항목은 스레드 수를 넘지 않는다")
+  void 겹친_배치도_동시_처리_수_제한() throws Exception {
+    SettlementBatchExecutor executor = new SettlementBatchExecutor(4);
+    AtomicInteger running = new AtomicInteger();
+    AtomicInteger max = new AtomicInteger();
+    Consumer<Integer> work =
+        item -> {
+          max.accumulateAndGet(running.incrementAndGet(), Math::max);
+          try {
+            Thread.sleep(2);
+          } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+          }
+          running.decrementAndGet();
+        };
+
+    try (ExecutorService callers = Executors.newFixedThreadPool(3)) {
+      for (int i = 0; i < 3; i++) {
+        callers.submit(() -> executor.forEach(items, work));
+      }
+    }
+
+    assertThat(max.get()).isLessThanOrEqualTo(4);
   }
 
   @Test
