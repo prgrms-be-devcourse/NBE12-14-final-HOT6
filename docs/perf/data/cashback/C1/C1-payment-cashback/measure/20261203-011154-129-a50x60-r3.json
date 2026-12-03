@@ -1,0 +1,107 @@
+{
+  "scenario": "C1-payment-cashback",
+  "label": "a50x60-r3",
+  "description": "결제 도착률을 고정하고(QR 생성 후 결제) 응답과 상관없이 새 요청을 계속 보내는 측정 실행.",
+  "focus": "중점: 정해진 사용량에서 p99 3초 이하, 목표 건수를 모두 시작함(시작하지 못한 요청 0건), 시스템 실패 0건.",
+  "environment": {
+    "commit": "8629f985",
+    "dirty": false,
+    "postgresVersion": "17.12 (Debian 17.12-1.pgdg13+1)",
+    "poolSize": 10,
+    "executedAt": "2026-12-03T01:11:54.129",
+    "javaVersion": "21.0.12.1",
+    "cpus": 12
+  },
+  "conditions": {
+    "users": 100,
+    "requests": 3000,
+    "targetRps": 50,
+    "durationSec": 60,
+    "amount": 3000,
+    "variant": "",
+    "round": 3,
+    "rounds": 3
+  },
+  "wallMs": 61917.97,
+  "counts": {
+    "COMPLETED": 3000,
+    "BUSINESS_FAIL": 0,
+    "SYSTEM_FAIL": 0
+  },
+  "latencyMs": {
+    "n": 3000,
+    "min": 85.52,
+    "p50": 91.66,
+    "p95": 108.3,
+    "p99": 138.07,
+    "max": 293.73
+  },
+  "groups": {
+    "qr_create": {
+      "counts": {
+        "COMPLETED": 3000,
+        "BUSINESS_FAIL": 0,
+        "SYSTEM_FAIL": 0
+      },
+      "latencyMs": {
+        "n": 3000,
+        "min": 3.83,
+        "p50": 5.63,
+        "p95": 8.16,
+        "p99": 15.31,
+        "max": 110.31
+      },
+      "throughputRps": 48.45,
+      "systemFailRatePct": 0,
+      "businessFailRatePct": 0,
+      "verdict": {
+        "latencyBasis": "p99",
+        "latencyOk": true,
+        "systemFailOk": true
+      }
+    },
+    "pay": {
+      "counts": {
+        "COMPLETED": 3000,
+        "BUSINESS_FAIL": 0,
+        "SYSTEM_FAIL": 0
+      },
+      "latencyMs": {
+        "n": 3000,
+        "min": 85.52,
+        "p50": 91.66,
+        "p95": 108.3,
+        "p99": 138.07,
+        "max": 293.73
+      },
+      "throughputRps": 48.45,
+      "systemFailRatePct": 0,
+      "businessFailRatePct": 0,
+      "verdict": {
+        "latencyBasis": "p99",
+        "latencyOk": true,
+        "systemFailOk": true
+      }
+    }
+  },
+  "load": {
+    "executor": "constant-arrival-rate",
+    "targetRps": 50,
+    "durationSec": 60,
+    "plannedRequests": 3000,
+    "startedIterations": 3000,
+    "droppedIterations": 0,
+    "targetMet": true
+  },
+  "verdict": {
+    "passed": true
+  },
+  "checks": {
+    "invariantsOk": "측정하지 않음 (k6는 실행 뒤 사후 SQL과 대사로 점검)",
+    "cashbackEarned": {
+      "earned": 3000,
+      "notEarned": 0,
+      "earnedRatePct": 100
+    }
+  }
+}

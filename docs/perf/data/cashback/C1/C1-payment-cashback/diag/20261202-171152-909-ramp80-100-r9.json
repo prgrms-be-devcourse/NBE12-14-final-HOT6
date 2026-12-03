@@ -1,0 +1,150 @@
+{
+  "scenario": "C1-payment-cashback",
+  "label": "ramp80-100-r9",
+  "description": "적립 대상 가맹점의 결제 도착률을 20/s부터 단계적으로 올려 한계 TPS를 찾는 테스트(적립·예산 갱신 포함).",
+  "focus": "중점: 단계별 p99 3초, 시스템 실패 0건, 계획 도착 건수의 95% 시작을 처음 넘기는 단계. 적립 건수 병기.",
+  "environment": {
+    "commit": "71980dc",
+    "dirty": false,
+    "postgresVersion": "17.12 (Debian 17.12-1.pgdg13+1)",
+    "poolSize": 10,
+    "executedAt": "2026-12-02T17:11:52.909",
+    "javaVersion": "21.0.12.1",
+    "cpus": 12
+  },
+  "conditions": {
+    "users": 300,
+    "amount": 1000,
+    "variant": "",
+    "rates": [
+      80,
+      100
+    ],
+    "stepSec": 60,
+    "round": 9,
+    "rounds": 3
+  },
+  "wallMs": 135104.26,
+  "counts": {
+    "COMPLETED": 9772,
+    "BUSINESS_FAIL": 0,
+    "SYSTEM_FAIL": 0
+  },
+  "groups": {
+    "qr_create": {
+      "counts": {
+        "COMPLETED": 9772,
+        "BUSINESS_FAIL": 0,
+        "SYSTEM_FAIL": 0
+      }
+    },
+    "pay": {
+      "counts": {
+        "COMPLETED": 9772,
+        "BUSINESS_FAIL": 0,
+        "SYSTEM_FAIL": 0
+      }
+    }
+  },
+  "limit": {
+    "status": "reached",
+    "limitTps": 80,
+    "limitAchievedRps": 78.33,
+    "firstFailedTargetRps": 100,
+    "note": "100/s 단계에서 처음 기준 초과 (p99 3000ms, 시스템 실패 0건, 도착 대비 시작 95% 이상)",
+    "valid": true,
+    "businessFailTotal": 0
+  },
+  "steps": [
+    {
+      "step": 0,
+      "targetRps": 80,
+      "plannedRequests": 4800,
+      "achievedRps": 78.33,
+      "passed": true,
+      "apis": {
+        "qr_create": {
+          "counts": {
+            "COMPLETED": 4700,
+            "BUSINESS_FAIL": 0,
+            "SYSTEM_FAIL": 0
+          },
+          "latencyMs": {
+            "n": 4700,
+            "p99": 2032.88,
+            "max": 2635.2
+          },
+          "latencyBasis": "p99",
+          "latencyOk": true,
+          "systemFailOk": true,
+          "arrivalOk": true
+        },
+        "pay": {
+          "counts": {
+            "COMPLETED": 4700,
+            "BUSINESS_FAIL": 0,
+            "SYSTEM_FAIL": 0
+          },
+          "latencyMs": {
+            "n": 4700,
+            "p99": 2197.95,
+            "max": 3298.32
+          },
+          "latencyBasis": "p99",
+          "latencyOk": true,
+          "systemFailOk": true,
+          "arrivalOk": true
+        }
+      }
+    },
+    {
+      "step": 1,
+      "targetRps": 100,
+      "plannedRequests": 6000,
+      "achievedRps": 84.53,
+      "passed": false,
+      "apis": {
+        "qr_create": {
+          "counts": {
+            "COMPLETED": 5072,
+            "BUSINESS_FAIL": 0,
+            "SYSTEM_FAIL": 0
+          },
+          "latencyMs": {
+            "n": 5072,
+            "p99": 5474.86,
+            "max": 6155.66
+          },
+          "latencyBasis": "p99",
+          "latencyOk": false,
+          "systemFailOk": true,
+          "arrivalOk": false
+        },
+        "pay": {
+          "counts": {
+            "COMPLETED": 5072,
+            "BUSINESS_FAIL": 0,
+            "SYSTEM_FAIL": 0
+          },
+          "latencyMs": {
+            "n": 5072,
+            "p99": 5577.38,
+            "max": 6403.41
+          },
+          "latencyBasis": "p99",
+          "latencyOk": false,
+          "systemFailOk": true,
+          "arrivalOk": false
+        }
+      }
+    }
+  ],
+  "checks": {
+    "invariantsOk": "측정하지 않음 (k6는 실행 뒤 사후 SQL과 대사로 점검)",
+    "cashbackEarned": {
+      "earned": 9772,
+      "notEarned": 0,
+      "earnedRatePct": 100
+    }
+  }
+}
