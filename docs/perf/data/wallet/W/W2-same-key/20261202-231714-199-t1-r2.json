@@ -1,0 +1,73 @@
+{
+  "scenario": "wallet/W/W2-same-key",
+  "label": "t1-r2",
+  "environment": {
+    "commit": "104645f8",
+    "dirty": false,
+    "postgresVersion": "17.11 (Debian 17.11-1.pgdg13+2)",
+    "poolSize": 10,
+    "executedAt": "2026-12-02T23:17:14.199967",
+    "javaVersion": "25.0.2",
+    "cpus": 8
+  },
+  "conditions": {
+    "threads": 1,
+    "amount": 10000,
+    "variant": "",
+    "run": "20261202-w07",
+    "proxy": false,
+    "lock_log": false,
+    "round": 2,
+    "rounds": 5
+  },
+  "wallMs": 6.0,
+  "counts": {
+    "OK": 1
+  },
+  "latencyMs": {
+    "n": 1,
+    "min": 5.99,
+    "p50": 5.99,
+    "p95": 5.99,
+    "max": 5.99
+  },
+  "groups": {
+    "charge": {
+      "counts": {
+        "OK": 1
+      },
+      "latencyMs": {
+        "n": 1,
+        "min": 5.99,
+        "p50": 5.99,
+        "p95": 5.99,
+        "max": 5.99
+      }
+    }
+  },
+  "checks": {
+    "invariantsOk": true,
+    "requests": 1,
+    "succeeded": 1,
+    "chargeRows": 1,
+    "chargeLines": 1,
+    "walletBalance": 10000,
+    "expectedWalletBalance": 10000,
+    "accountBalance": 4990000,
+    "expectedAccountBalance": 4990000,
+    "outcomes": "{OK=1}",
+    "throughput_rps": 166.67,
+    "ms_per_req": 6.0,
+    "error_rate_pct": 0.0,
+    "pool_pending_max": 0,
+    "pool_active_max": 0,
+    "pool_size": 10,
+    "pool_samples": 1,
+    "lock_wait_ratio_pct": null,
+    "lock_wait_sample_pct": null,
+    "db_samples": 1,
+    "deadlocks": 0,
+    "top_blockers": []
+  },
+  "exampleMessages": {}
+}
