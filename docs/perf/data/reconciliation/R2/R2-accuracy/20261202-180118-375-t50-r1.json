@@ -1,0 +1,82 @@
+{
+  "scenario": "reconciliation/R2/R2-accuracy",
+  "label": "t50-r1",
+  "environment": {
+    "commit": "f31b582",
+    "dirty": false,
+    "postgresVersion": "17.12 (Debian 17.12-1.pgdg13+1)",
+    "poolSize": 10,
+    "executedAt": "2026-12-02T18:01:18.375380400",
+    "javaVersion": "25.0.2",
+    "cpus": 16
+  },
+  "conditions": {
+    "threads": 50,
+    "merchants": 5,
+    "variant": "",
+    "run": "20261202-173036-lock",
+    "proxy": false,
+    "lock_log": true,
+    "round": 1,
+    "rounds": 5
+  },
+  "wallMs": 171.29,
+  "counts": {
+    "OK": 50
+  },
+  "latencyMs": {
+    "n": 50,
+    "min": 114.24,
+    "p50": 145.22,
+    "p95": 168.76,
+    "max": 170.58
+  },
+  "groups": {
+    "settle": {
+      "counts": {
+        "OK": 50
+      },
+      "latencyMs": {
+        "n": 50,
+        "min": 114.24,
+        "p50": 145.22,
+        "p95": 168.76,
+        "max": 170.58
+      }
+    }
+  },
+  "checks": {
+    "invariantsOk": true,
+    "settlementRows": 5,
+    "amountsMatch": true,
+    "allPaid": true,
+    "created": 5,
+    "failed": 0,
+    "reconciliationTypes": 11,
+    "reconciliationNotMatched": [],
+    "monthlyPayoutChecked": 5,
+    "expectedMonthlyPayoutChecked": 5,
+    "throughput_rps": 291.9,
+    "ms_per_req": 3.43,
+    "error_rate_pct": 0.0,
+    "pool_pending_max": 40,
+    "pool_active_max": 10,
+    "pool_size": 10,
+    "pool_samples": 7,
+    "lock_wait_ratio_pct": 81.67,
+    "lock_wait_sample_pct": 88.89,
+    "db_samples": 16,
+    "deadlocks": 0,
+    "top_blockers": ["Blocker[pair=select ms1_0.id,ms1_0.created_at,ms1_0.merchant_id,ms1_0.paid_at,ms1_0.payout_amount,ms1_0.settlemen <- select ms1_0.id,ms1_0.created_at,ms1_0.merchant_id,ms1_0.paid_at,ms1_0.payout_amount,ms1_0.settlemen, count=39]", "Blocker[pair=COMMIT <- select ms1_0.id,ms1_0.created_at,ms1_0.merchant_id,ms1_0.paid_at,ms1_0.payout_amount,ms1_0.settlemen, count=4]", "Blocker[pair=(알 수 없음) <- select ms1_0.id,ms1_0.created_at,ms1_0.merchant_id,ms1_0.paid_at,ms1_0.payout_amount,ms1_0.settlemen, count=2]"],
+    "lock_wait_log_n": 67,
+    "lock_wait_log_total_ms": 470.14,
+    "lock_wait_log_p50_ms": 7.07,
+    "lock_wait_log_max_ms": 11.12,
+    "lock_wait_log_by_object": {
+      "transaction": 9,
+      "tuple": 58
+    },
+    "lock_wait_log_threshold_ms": 5.0
+  },
+  "exampleMessages": {}
+}
