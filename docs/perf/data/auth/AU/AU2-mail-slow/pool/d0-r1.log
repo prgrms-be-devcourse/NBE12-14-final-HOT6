@@ -1,0 +1,4 @@
+2026-12-03T13:19:38.681+09:00 DEBUG 41113 --- [NBE12-14-final-HOT6] [l-1:housekeeper] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Pool stats (total=10/10, idle=10/10, active=0, waiting=0)
+2026-12-03T13:20:08.684+09:00 DEBUG 41113 --- [NBE12-14-final-HOT6] [l-1:housekeeper] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Pool stats (total=10/10, idle=10/10, active=0, waiting=0)
+2026-12-03T13:20:38.686+09:00 DEBUG 41113 --- [NBE12-14-final-HOT6] [l-1:housekeeper] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Pool stats (total=10/10, idle=10/10, active=0, waiting=0)
+2026-12-03T13:21:08.688+09:00 DEBUG 41113 --- [NBE12-14-final-HOT6] [l-1:housekeeper] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Pool stats (total=10/10, idle=10/10, active=0, waiting=0)
