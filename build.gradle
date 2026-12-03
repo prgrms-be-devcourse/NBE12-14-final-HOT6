@@ -1,5 +1,6 @@
 plugins {
     id 'java'
+    id 'jacoco'
     id 'org.springframework.boot' version '4.1.2'
     id 'io.spring.dependency-management' version '1.1.7'
 }
@@ -52,6 +53,20 @@ tasks.named('test') {
         // 성능 측정(@Tag("perf"))은 느리고 시간에 따라 결과가 흔들려서 일반 테스트에서 뺀다. 측정은 perfTest 로만 돌린다
         excludeTags 'perf'
     }
+    finalizedBy 'jacocoTestReport' // 테스트가 끝나면 커버리지 리포트를 만든다
+}
+
+// 테스트 커버리지 리포트: ./gradlew test → build/reports/jacoco/test/html/index.html
+jacoco {
+    toolVersion = '0.8.14' // Java 25 를 지원하는 버전
+}
+
+tasks.named('jacocoTestReport') {
+    dependsOn tasks.named('test')
+    reports {
+        html.required = true
+        xml.required = true
+    }
 }
 
 // 성능 측정 전용: ./gradlew perfTest (특정 시나리오만: ./gradlew perfTest --tests '*P1*')
@@ -73,6 +88,7 @@ tasks.register('perfTest', Test) {
     }
     maxParallelForks = 1 // 측정끼리 DB·CPU를 나눠 쓰지 않게 한 번에 하나씩
     outputs.upToDateWhen { false } // 코드가 그대로여도 매번 다시 측정한다
+    jacoco { enabled = false } // 커버리지 계측이 붙으면 지연·처리량 측정값이 달라진다
     testLogging {
         showStandardStreams = true // 시나리오별 요약 줄을 콘솔에서 바로 본다
     }
