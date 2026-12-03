@@ -1,0 +1,70 @@
+{
+  "scenario": "settlement/S7/S7-scale",
+  "label": "n10000-r4",
+  "environment": {
+    "commit": "8629f98",
+    "dirty": true,
+    "postgresVersion": "17.12 (Debian 17.12-1.pgdg13+1)",
+    "poolSize": 10,
+    "executedAt": "2026-12-02T22:58:12.534140500",
+    "javaVersion": "25.0.2",
+    "cpus": 16
+  },
+  "conditions": {
+    "merchants": 50,
+    "variant": "",
+    "run": "20261203-020000",
+    "proxy": false,
+    "lock_log": false,
+    "payments": 10000,
+    "round": 4,
+    "rounds": 5
+  },
+  "wallMs": 130.77,
+  "counts": {
+    "OK": 1
+  },
+  "latencyMs": {
+    "n": 1,
+    "min": 130.73,
+    "p50": 130.73,
+    "p95": 130.73,
+    "max": 130.73
+  },
+  "groups": {
+    "settle": {
+      "counts": {
+        "OK": 1
+      },
+      "latencyMs": {
+        "n": 1,
+        "min": 130.73,
+        "p50": 130.73,
+        "p95": 130.73,
+        "max": 130.73
+      }
+    }
+  },
+  "checks": {
+    "invariantsOk": true,
+    "payments": 10000,
+    "settlementRows": 50,
+    "expectedRows": 50,
+    "amountsMatch": true,
+    "created": 50,
+    "failed": 0,
+    "throughput_rps": 7.65,
+    "ms_per_req": 130.77,
+    "error_rate_pct": 0.0,
+    "pool_pending_max": 0,
+    "pool_active_max": 1,
+    "pool_size": 10,
+    "pool_samples": 3,
+    "lock_wait_ratio_pct": 0.0,
+    "lock_wait_sample_pct": 0.0,
+    "db_samples": 7,
+    "deadlocks": 0,
+    "top_blockers": []
+  },
+  "exampleMessages": {}
+}
