@@ -1,6 +1,6 @@
 {
-  "scenario": "R1-payment",
-  "label": "u100x30-r2",
+  "scenario": "M1-payment",
+  "label": "u100x30-r1",
   "description": "점주가 QR을 만들고 이용자가 결제하는 흐름을 이용자 N명이 각자 연속 반복하는 테스트.",
   "focus": "중점: 동시 이용자 수를 고정했을 때의 응답 시간(p50·p95·p99)과 지속 처리량, 시스템 실패 0건.",
   "environment": {
@@ -8,7 +8,7 @@
     "dirty": "미기록",
     "postgresVersion": "17.12 (Debian 17.12-1.pgdg13+1)",
     "poolSize": 10,
-    "executedAt": "2026-12-02T12:41:54.648",
+    "executedAt": "2026-12-02T12:39:46.848",
     "javaVersion": "미기록",
     "cpus": 16
   },
@@ -17,10 +17,10 @@
     "iterations": 30,
     "amount": "1000/2000/3000/5000",
     "variant": "",
-    "round": 2,
+    "round": 1,
     "rounds": 3
   },
-  "wallMs": 29290.0,
+  "wallMs": 29450.0,
   "counts": {
     "COMPLETED": 3000,
     "BUSINESS_FAIL": 0,
@@ -29,10 +29,10 @@
   "latencyMs": {
     "n": 3000,
     "min": "미기록",
-    "p50": 495.15,
-    "p95": 660.15,
-    "p99": 773.2,
-    "max": 917.4
+    "p50": 496.87,
+    "p95": 684.44,
+    "p99": 778.17,
+    "max": 967.45
   },
   "groups": {
     "qr_create": {
@@ -44,12 +44,12 @@
       "latencyMs": {
         "n": 3000,
         "min": "미기록",
-        "p50": 412.88,
-        "p95": 576.35,
-        "p99": 668.38,
-        "max": 1037.53
+        "p50": 412.14,
+        "p95": 584.17,
+        "p99": 667.84,
+        "max": 866.83
       },
-      "throughputRps": 102.42,
+      "throughputRps": 101.87,
       "systemFailRatePct": 0,
       "businessFailRatePct": 0,
       "verdict": {
@@ -67,12 +67,12 @@
       "latencyMs": {
         "n": 3000,
         "min": "미기록",
-        "p50": 495.15,
-        "p95": 660.15,
-        "p99": 773.2,
-        "max": 917.4
+        "p50": 496.87,
+        "p95": 684.44,
+        "p99": 778.17,
+        "max": 967.45
       },
-      "throughputRps": 102.42,
+      "throughputRps": 101.87,
       "systemFailRatePct": 0,
       "businessFailRatePct": 0,
       "verdict": {

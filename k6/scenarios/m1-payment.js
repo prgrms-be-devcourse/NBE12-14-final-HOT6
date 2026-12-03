@@ -7,7 +7,7 @@ import { createResultCounters, record } from '../lib/tags.js';
 import { commonThresholds, TREND_STATS } from '../lib/thresholds.js';
 
 const DOMAIN = 'merchant';
-const RUN = 'R1-payment';
+const RUN = 'M1-payment';
 const APIS = ['qr_create', 'pay'];
 
 // kind 'users': 이용자 수를 고정하고 각자 연속 요청(최대 처리량을 보는 스트레스 실행)

@@ -7,7 +7,7 @@ import { createResultCounters, record } from '../lib/tags.js';
 import { TREND_STATS } from '../lib/thresholds.js';
 
 const DOMAIN = 'merchant';
-const RUN = 'R1-payment';
+const RUN = 'M1-payment';
 const APIS = ['qr_create', 'pay'];
 const AMOUNTS = [1000, 2000, 3000, 5000];
 

@@ -1,6 +1,6 @@
 {
-  "scenario": "R1-payment",
-  "label": "a50x60-r1",
+  "scenario": "M1-payment",
+  "label": "a50x60-r2",
   "description": "결제 도착률을 고정하고(QR 생성 후 결제) 응답과 상관없이 새 요청을 계속 보내는 측정 실행.",
   "focus": "중점: 정해진 사용량에서 p99 3초 이하, 목표 건수를 모두 시작함(시작하지 못한 요청 0건), 시스템 실패 0건.",
   "environment": {
@@ -8,7 +8,7 @@
     "dirty": false,
     "postgresVersion": "17.12 (Debian 17.12-1.pgdg13+1)",
     "poolSize": 10,
-    "executedAt": "2026-12-02T16:26:56.220",
+    "executedAt": "2026-12-02T16:29:21.186",
     "javaVersion": "26.0.2",
     "cpus": 16
   },
@@ -19,10 +19,10 @@
     "durationSec": 60,
     "amount": 10,
     "variant": "",
-    "round": 1,
+    "round": 2,
     "rounds": 3
   },
-  "wallMs": 61961.99,
+  "wallMs": 61911.85,
   "counts": {
     "COMPLETED": 3001,
     "BUSINESS_FAIL": 0,
@@ -30,11 +30,11 @@
   },
   "latencyMs": {
     "n": 3001,
-    "min": 73.84,
-    "p50": 82.65,
-    "p95": 87.75,
-    "p99": 93.41,
-    "max": 107.54
+    "min": 74.33,
+    "p50": 82.76,
+    "p95": 87.46,
+    "p99": 92.4,
+    "max": 122.41
   },
   "groups": {
     "qr_create": {
@@ -45,13 +45,13 @@
       },
       "latencyMs": {
         "n": 3001,
-        "min": 3.22,
-        "p50": 5.2,
-        "p95": 6.39,
-        "p99": 8.41,
-        "max": 27.8
+        "min": 3.13,
+        "p50": 4.78,
+        "p95": 5.9,
+        "p99": 8.33,
+        "max": 12.24
       },
-      "throughputRps": 48.43,
+      "throughputRps": 48.47,
       "systemFailRatePct": 0,
       "businessFailRatePct": 0,
       "verdict": {
@@ -68,13 +68,13 @@
       },
       "latencyMs": {
         "n": 3001,
-        "min": 73.84,
-        "p50": 82.65,
-        "p95": 87.75,
-        "p99": 93.41,
-        "max": 107.54
+        "min": 74.33,
+        "p50": 82.76,
+        "p95": 87.46,
+        "p99": 92.4,
+        "max": 122.41
       },
-      "throughputRps": 48.43,
+      "throughputRps": 48.47,
       "systemFailRatePct": 0,
       "businessFailRatePct": 0,
       "verdict": {

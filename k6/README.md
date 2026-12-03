@@ -1,6 +1,6 @@
 # k6 부하 측정
 
-팀 공통 측정 구조에 맞춘 k6 세팅이다. 결제 시나리오(`R1-payment`)로 값이 나오는지 먼저 확인한다.
+팀 공통 측정 구조에 맞춘 k6 세팅이다. 결제 시나리오(`M1-payment`)로 값이 나오는지 먼저 확인한다.
 
 ## 구조
 
@@ -12,7 +12,7 @@
 | `lib/thresholds.js` | 팀 공통 합격 기준과 표본 수 기준 |
 | `lib/summary.js` | 측정·스트레스 결과 JSON 작성과 콘솔 요약 |
 | `lib/limit.js` | 한계 TPS 측정용 단계 구성, 단계별 판정, 결과 JSON 작성 |
-| `scenarios/` | 시나리오. 파일 이름은 run 번호(`r1-payment.js`, 한계 TPS는 `r1-payment-limit.js`) |
+| `scenarios/` | 시나리오. 파일 이름은 run 번호(`m1-payment.js`, 한계 TPS는 `m1-payment-limit.js`) |
 
 측정(도착률 고정) 결과는 `docs/perf/data/<도메인>/<run>/measure/`, 스트레스(이용자 수 고정) 결과는 `stress/`, 한계 TPS 결과는 `limit/`에 JSON으로 저장된다(도메인은 담당 영역 이름이며 이 시나리오는 `merchant`). 표와 그래프는 그 JSON으로 `docs/perf/result/<도메인>/<run>/`에 정리한다.
 
@@ -57,7 +57,7 @@ python3 scripts/load-seed/seed.py --users 100 --owners 20
 ```bash
 read -rsp "비밀번호: " LOAD_PASSWORD; echo; export LOAD_PASSWORD
 read -rsp "PIN(숫자 6자리): " LOAD_PIN; echo; export LOAD_PIN
-bash k6/run.sh k6/scenarios/r1-payment.js -e PROFILE=smoke
+bash k6/run.sh k6/scenarios/m1-payment.js -e PROFILE=smoke
 ```
 
 | PROFILE | 이용자 x 반복 | 용도 |
@@ -75,14 +75,14 @@ bash k6/run.sh k6/scenarios/r1-payment.js -e PROFILE=smoke
 같은 조건을 3회 이상 반복하고 `-e ROUND=2`처럼 회차를 지정한다. 다른 값은 `BASE_URL`(기본 `http://localhost:8080`), `OWNERS`(기본 20), `USER_START`(이용자 시작 번호, 기본 1), `AMOUNT`(결제 금액 고정, 기본은 1,000~5,000원 순환)로 바꾼다.
 
 ```bash
-bash k6/run.sh k6/scenarios/r1-payment.js -e PROFILE=measure -e AMOUNT=10 -e USER_START=601 -e ROUND=1
+bash k6/run.sh k6/scenarios/m1-payment.js -e PROFILE=measure -e AMOUNT=10 -e USER_START=601 -e ROUND=1
 ```
 
 3,000건 결제가 나가므로 이용자는 회차마다 잔액이 줄어든다. 반복 측정은 `AMOUNT=10`처럼 작은 금액으로 고정하고, 잔액이 부족해지면 `seed.py --user-start`로 새 이용자를 만들어 `USER_START`를 바꾼다.
 
 ## QR API 측정 (`q1-qr.js`)
 
-QR 생성 → 스캔 → 상태 조회(기본 3회)를 결제 없이 보낸다. 프로필과 판정은 `r1-payment.js`와 같고, `-e POLLS=`로 상태 조회 횟수, `-e RATE=`로 도착률을 바꾼다. 결과는 `docs/perf/data/qr/Q1/Q1-qr/`에 저장된다(`<도메인>/<번호>/<이름>` 구성, 도메인은 qr).
+QR 생성 → 스캔 → 상태 조회(기본 3회)를 결제 없이 보낸다. 프로필과 판정은 `m1-payment.js`와 같고, `-e POLLS=`로 상태 조회 횟수, `-e RATE=`로 도착률을 바꾼다. 결과는 `docs/perf/data/qr/Q1/Q1-qr/`에 저장된다(`<도메인>/<번호>/<이름>` 구성, 도메인은 qr).
 
 ```bash
 bash k6/run.sh k6/scenarios/q1-qr.js -e PROFILE=measure -e ROUND=1
@@ -90,9 +90,9 @@ bash k6/run.sh k6/scenarios/q1-qr.js -e PROFILE=measure -e ROUND=1
 
 ## 부하 뒤 정합성 확인 (`r4-verify.js`, 대사 R4)
 
-`r1-payment.js` 부하를 건 직후에 아래 순서로 실행한다. 이용자 잔액·캐시백·점주 계좌 잔액이 원장과 맞는지는 대사 1~3번이 확인한다.
+`m1-payment.js` 부하를 건 직후에 아래 순서로 실행한다. 이용자 잔액·캐시백·점주 계좌 잔액이 원장과 맞는지는 대사 1~3번이 확인한다.
 
-1. 부하: `bash k6/run.sh k6/scenarios/r1-payment.js -e PROFILE=measure -e ROUND=1`
+1. 부하: `bash k6/run.sh k6/scenarios/m1-payment.js -e PROFILE=measure -e ROUND=1`
 2. 오늘 만든 부하용 결제를 어제 매출로 당긴다. 일 정산이 어제까지만 실행되기 때문이다. 어제 정산이 이미 있으면 중단한다.
 3. 운영자로 어제까지 일 정산을 실행하고 어제를 대사해, 11종이 모두 일치하는지 결과 JSON(`docs/perf/data/reconciliation/R4/R4-consistency/after/`)으로 남긴다.
 
@@ -104,7 +104,7 @@ bash k6/run.sh k6/scenarios/r4-verify.js -e ROUND=1
 
 운영자 이메일은 기본 `admin@devpay.local`이고 `-e ADMIN_EMAIL=`로 바꾼다. 다시 측정하려면 어제의 일 정산(`daily_settlement`)을 먼저 지운다.
 
-## 한계 TPS 측정 (`r1-payment-limit.js`)
+## 한계 TPS 측정 (`m1-payment-limit.js`)
 
 도착률(초당 요청 수)을 20/s부터 20/s씩, 단계당 30초로 올린다. 기본값은 20~200/s 10단계이며 결제는 약 33,000건이 나가므로 이용자 계정을 따로 만든다(본 측정용 1~100번과 분리).
 
@@ -112,7 +112,7 @@ bash k6/run.sh k6/scenarios/r4-verify.js -e ROUND=1
 python3 scripts/load-seed/seed.py --users 500 --user-start 101 --owners 20
 read -rsp "비밀번호: " LOAD_PASSWORD; echo; export LOAD_PASSWORD
 read -rsp "PIN(숫자 6자리): " LOAD_PIN; echo; export LOAD_PIN
-bash k6/run.sh k6/scenarios/r1-payment-limit.js
+bash k6/run.sh k6/scenarios/m1-payment-limit.js
 ```
 
 - 한계 TPS는 아래 기준을 처음 넘는 단계의 바로 앞 단계의 목표 도착률이다.
@@ -133,7 +133,7 @@ bash k6/run.sh k6/scenarios/r1-payment-limit.js
 
 ## 캐시백(적립 대상) 결제 측정 (`c1-payment-cashback*.js`)
 
-`r1-payment`의 점주(`load-owner*`)는 증빙 없이 등록한 가맹점이라 적립 대상이 아니다. 결제해도 적립과 예산 갱신(연·월 예산 행 잠금)을 거치지 않으므로, 적립을 포함한 값을 재려면 아래 준비를 한 뒤 `c1-payment-cashback.js`(본 측정), `c1-payment-cashback-limit.js`(한계 TPS)를 쓴다. 기존 파일은 바꾸지 않고, 흐름·옵션·합격 기준은 r1과 같다.
+`m1-payment`의 점주(`load-owner*`)는 증빙 없이 등록한 가맹점이라 적립 대상이 아니다. 결제해도 적립과 예산 갱신(연·월 예산 행 잠금)을 거치지 않으므로, 적립을 포함한 값을 재려면 아래 준비를 한 뒤 `c1-payment-cashback.js`(본 측정), `c1-payment-cashback-limit.js`(한계 TPS)를 쓴다. 기존 파일은 바꾸지 않고, 흐름·옵션·합격 기준은 m1과 같다.
 
 ```bash
 read -rsp "비밀번호: " SEED_PASSWORD; echo; export SEED_PASSWORD
@@ -145,8 +145,8 @@ python3 scripts/load-seed/cashback_seed.py --owners 20 --annual 100000000000 --m
 
 - 이용자는 기존 `load-user*`를 쓴다(`seed.py`로 먼저 만든다). 점주는 `load-cb-owner1~20@load.local`이며 증빙을 넣어 등록하므로 적립 대상이다.
 - 예산은 이번 달 월 배정과 기본 요율을 맞춘다(`--annual`, `--monthly`, `--base-rate`를 함께 줄 때만). 이미 있는 값은 이 값으로 바뀌므로 로컬 DB에서만 쓴다. 한계 TPS는 중간에 예산이 바닥나지 않게 넉넉히 두고, 소진 경계는 이 시나리오로 재지 않는다(하네스 C2).
-- 실행은 r1과 같고 프로필도 같다(`smoke`, `small`, `measure`, `stress`): `bash k6/run.sh k6/scenarios/c1-payment-cashback.js -e PROFILE=measure -e ROUND=1`. `measure`는 이용자 100명이 3회(회차)에 쓸 잔액이 필요해서, 금액이 번호별로 고정되는 점을 감안해 `-e AMOUNT=3000`처럼 고정 금액과 이용자 시작 번호(`-e USER_START=`)를 같이 쓴다. 점주를 새로 만들었다면 `cashback_seed.py --owner-start N`과 `-e OWNER_START=N`으로 번호를 맞춘다.
+- 실행은 m1과 같고 프로필도 같다(`smoke`, `small`, `measure`, `stress`): `bash k6/run.sh k6/scenarios/c1-payment-cashback.js -e PROFILE=measure -e ROUND=1`. `measure`는 이용자 100명이 3회(회차)에 쓸 잔액이 필요해서, 금액이 번호별로 고정되는 점을 감안해 `-e AMOUNT=3000`처럼 고정 금액과 이용자 시작 번호(`-e USER_START=`)를 같이 쓴다. 점주를 새로 만들었다면 `cashback_seed.py --owner-start N`과 `-e OWNER_START=N`으로 번호를 맞춘다.
 - 이번 달 월 예산에 이미 예약이 있으면 월 배정을 바꿀 수 없다(CSH-008). 소진되거나 중단된 달에서는 적립이 0건이 되니, 측정 전에 로컬 DB의 그 달 예산을 확인한다.
 - 결과 JSON의 `checks.cashbackEarned`에 적립한 결제와 적립 없는 결제 건수가 남는다. 적립이 0건이면 콘솔에 경고가 나오며, 그 결과는 예산 행을 거치지 않은 측정이므로 쓰지 않는다.
-- 결과는 `docs/perf/data/cashback/C1/C1-payment-cashback/measure|limit/`에 저장된다. 요약은 `node scripts/perf/summarize-k6.js cashback/C1/C1-payment-cashback`로 `docs/perf/result/cashback/C1/C1-payment-cashback/summary.md`에 만든다(r1 결과도 `merchant/R1-payment`로 같이 만들 수 있다).
+- 결과는 `docs/perf/data/cashback/C1/C1-payment-cashback/measure|limit/`에 저장된다. 요약은 `node scripts/perf/summarize-k6.js cashback/C1/C1-payment-cashback`로 `docs/perf/result/cashback/C1/C1-payment-cashback/summary.md`에 만든다(m1 결과도 `merchant/M1-payment`로 같이 만들 수 있다).
 - 락 대기·풀 대기·구간별 시간·락 보유 같은 지표는 k6가 재지 않는다. 같은 조건의 하네스 진단 실행(`-PperfProxy`, `-PperfLockLog`)으로 따로 재며, k6 결과와 숫자를 섞지 않는다. 진단 결과는 하네스 규칙대로 `docs/perf/data/cashback/<묶음>/<시나리오>/`에 둔다.

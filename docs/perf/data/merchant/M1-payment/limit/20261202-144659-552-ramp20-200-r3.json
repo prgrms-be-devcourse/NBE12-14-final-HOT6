@@ -1,6 +1,6 @@
 {
-  "scenario": "R1-payment",
-  "label": "ramp20-200-r2",
+  "scenario": "M1-payment",
+  "label": "ramp20-200-r3",
   "description": "결제 도착률을 20/s부터 단계적으로 올려 가며 한계 TPS를 찾는 테스트(QR 생성 후 결제).",
   "focus": "중점: 단계별 p99 3초, 시스템 실패 0건, 계획 도착 건수의 95% 시작을 처음 넘기는 단계.",
   "environment": {
@@ -8,7 +8,7 @@
     "dirty": "미기록",
     "postgresVersion": "17.12 (Debian 17.12-1.pgdg13+1)",
     "poolSize": 10,
-    "executedAt": "2026-12-02T14:40:44.027",
+    "executedAt": "2026-12-02T14:46:59.552",
     "javaVersion": "미기록",
     "cpus": 16
   },
@@ -29,26 +29,26 @@
       200
     ],
     "stepSec": 30,
-    "round": 2,
+    "round": 3,
     "rounds": 3
   },
-  "wallMs": 314910.0,
+  "wallMs": 315030.0,
   "counts": {
-    "COMPLETED": 25839,
+    "COMPLETED": 25559,
     "BUSINESS_FAIL": 0,
     "SYSTEM_FAIL": 0
   },
   "groups": {
     "qr_create": {
       "counts": {
-        "COMPLETED": 25839,
+        "COMPLETED": 25559,
         "BUSINESS_FAIL": 0,
         "SYSTEM_FAIL": 0
       }
     },
     "pay": {
       "counts": {
-        "COMPLETED": 25839,
+        "COMPLETED": 25559,
         "BUSINESS_FAIL": 0,
         "SYSTEM_FAIL": 0
       }
@@ -57,7 +57,7 @@
   "limit": {
     "status": "reached",
     "limitTps": 120,
-    "limitAchievedRps": 116.57,
+    "limitAchievedRps": 115.37,
     "firstFailedTargetRps": 140,
     "note": "140/s 단계에서 처음 기준 초과 (p99 3000ms, 시스템 실패 0건, 도착 대비 시작 95% 이상)",
     "valid": true,
@@ -80,7 +80,7 @@
           "latencyMs": {
             "n": 599,
             "p99": "측정하지 않음 (표본 부족, n=599)",
-            "max": 20.9
+            "max": 14
           },
           "latencyBasis": "max",
           "latencyOk": true,
@@ -96,7 +96,7 @@
           "latencyMs": {
             "n": 599,
             "p99": "측정하지 않음 (표본 부족, n=599)",
-            "max": 104.33
+            "max": 93.28
           },
           "latencyBasis": "max",
           "latencyOk": true,
@@ -120,8 +120,8 @@
           },
           "latencyMs": {
             "n": 1190,
-            "p99": 8.53,
-            "max": 11.56
+            "p99": 8.43,
+            "max": 10.59
           },
           "latencyBasis": "p99",
           "latencyOk": true,
@@ -136,8 +136,8 @@
           },
           "latencyMs": {
             "n": 1190,
-            "p99": 88.97,
-            "max": 95.25
+            "p99": 91.03,
+            "max": 95.53
           },
           "latencyBasis": "p99",
           "latencyOk": true,
@@ -161,8 +161,8 @@
           },
           "latencyMs": {
             "n": 1790,
-            "p99": 8.03,
-            "max": 23.25
+            "p99": 8.87,
+            "max": 22.26
           },
           "latencyBasis": "p99",
           "latencyOk": true,
@@ -177,8 +177,8 @@
           },
           "latencyMs": {
             "n": 1790,
-            "p99": 90.73,
-            "max": 106.41
+            "p99": 94.97,
+            "max": 103.97
           },
           "latencyBasis": "p99",
           "latencyOk": true,
@@ -202,8 +202,8 @@
           },
           "latencyMs": {
             "n": 2390,
-            "p99": 8.17,
-            "max": 12.12
+            "p99": 8.49,
+            "max": 12.45
           },
           "latencyBasis": "p99",
           "latencyOk": true,
@@ -218,8 +218,8 @@
           },
           "latencyMs": {
             "n": 2390,
-            "p99": 93.35,
-            "max": 102.54
+            "p99": 94.95,
+            "max": 108.75
           },
           "latencyBasis": "p99",
           "latencyOk": true,
@@ -243,8 +243,8 @@
           },
           "latencyMs": {
             "n": 2990,
-            "p99": 10.64,
-            "max": 26.11
+            "p99": 22.89,
+            "max": 48.21
           },
           "latencyBasis": "p99",
           "latencyOk": true,
@@ -259,8 +259,8 @@
           },
           "latencyMs": {
             "n": 2990,
-            "p99": 100.25,
-            "max": 113.97
+            "p99": 110.22,
+            "max": 139.19
           },
           "latencyBasis": "p99",
           "latencyOk": true,
@@ -273,19 +273,19 @@
       "step": 5,
       "targetRps": 120,
       "plannedRequests": 3600,
-      "achievedRps": 116.57,
+      "achievedRps": 115.37,
       "passed": true,
       "apis": {
         "qr_create": {
           "counts": {
-            "COMPLETED": 3497,
+            "COMPLETED": 3461,
             "BUSINESS_FAIL": 0,
             "SYSTEM_FAIL": 0
           },
           "latencyMs": {
-            "n": 3497,
-            "p99": 1347.98,
-            "max": 1725.89
+            "n": 3461,
+            "p99": 1593.16,
+            "max": 1910.19
           },
           "latencyBasis": "p99",
           "latencyOk": true,
@@ -294,14 +294,14 @@
         },
         "pay": {
           "counts": {
-            "COMPLETED": 3497,
+            "COMPLETED": 3461,
             "BUSINESS_FAIL": 0,
             "SYSTEM_FAIL": 0
           },
           "latencyMs": {
-            "n": 3497,
-            "p99": 1478.97,
-            "max": 1879.48
+            "n": 3461,
+            "p99": 1676.31,
+            "max": 2085.16
           },
           "latencyBasis": "p99",
           "latencyOk": true,
@@ -314,19 +314,19 @@
       "step": 6,
       "targetRps": 140,
       "plannedRequests": 4200,
-      "achievedRps": 123.3,
+      "achievedRps": 118.77,
       "passed": false,
       "apis": {
         "qr_create": {
           "counts": {
-            "COMPLETED": 3699,
+            "COMPLETED": 3563,
             "BUSINESS_FAIL": 0,
             "SYSTEM_FAIL": 0
           },
           "latencyMs": {
-            "n": 3699,
-            "p99": 3447.15,
-            "max": 4098.17
+            "n": 3563,
+            "p99": 3940.99,
+            "max": 4372.36
           },
           "latencyBasis": "p99",
           "latencyOk": false,
@@ -335,14 +335,14 @@
         },
         "pay": {
           "counts": {
-            "COMPLETED": 3699,
+            "COMPLETED": 3563,
             "BUSINESS_FAIL": 0,
             "SYSTEM_FAIL": 0
           },
           "latencyMs": {
-            "n": 3699,
-            "p99": 3834.52,
-            "max": 4330.5
+            "n": 3563,
+            "p99": 4056.53,
+            "max": 4839.15
           },
           "latencyBasis": "p99",
           "latencyOk": false,
@@ -355,19 +355,19 @@
       "step": 7,
       "targetRps": 160,
       "plannedRequests": 4800,
-      "achievedRps": 108.1,
+      "achievedRps": 106.23,
       "passed": false,
       "apis": {
         "qr_create": {
           "counts": {
-            "COMPLETED": 3243,
+            "COMPLETED": 3187,
             "BUSINESS_FAIL": 0,
             "SYSTEM_FAIL": 0
           },
           "latencyMs": {
-            "n": 3243,
-            "p99": 4042.02,
-            "max": 4583.69
+            "n": 3187,
+            "p99": 4156.77,
+            "max": 4342.16
           },
           "latencyBasis": "p99",
           "latencyOk": false,
@@ -376,14 +376,14 @@
         },
         "pay": {
           "counts": {
-            "COMPLETED": 3243,
+            "COMPLETED": 3187,
             "BUSINESS_FAIL": 0,
             "SYSTEM_FAIL": 0
           },
           "latencyMs": {
-            "n": 3243,
-            "p99": 4041.88,
-            "max": 4376.98
+            "n": 3187,
+            "p99": 4331.79,
+            "max": 4787.07
           },
           "latencyBasis": "p99",
           "latencyOk": false,
@@ -396,19 +396,19 @@
       "step": 8,
       "targetRps": 180,
       "plannedRequests": 5400,
-      "achievedRps": 107.5,
+      "achievedRps": 106,
       "passed": false,
       "apis": {
         "qr_create": {
           "counts": {
-            "COMPLETED": 3225,
+            "COMPLETED": 3180,
             "BUSINESS_FAIL": 0,
             "SYSTEM_FAIL": 0
           },
           "latencyMs": {
-            "n": 3225,
-            "p99": 4046.74,
-            "max": 4257.15
+            "n": 3180,
+            "p99": 4145.87,
+            "max": 4714.3
           },
           "latencyBasis": "p99",
           "latencyOk": false,
@@ -417,14 +417,14 @@
         },
         "pay": {
           "counts": {
-            "COMPLETED": 3225,
+            "COMPLETED": 3180,
             "BUSINESS_FAIL": 0,
             "SYSTEM_FAIL": 0
           },
           "latencyMs": {
-            "n": 3225,
-            "p99": 4195.63,
-            "max": 4716.87
+            "n": 3180,
+            "p99": 4188.14,
+            "max": 4520.02
           },
           "latencyBasis": "p99",
           "latencyOk": false,
@@ -437,19 +437,19 @@
       "step": 9,
       "targetRps": 200,
       "plannedRequests": 6000,
-      "achievedRps": 107.2,
+      "achievedRps": 106.97,
       "passed": false,
       "apis": {
         "qr_create": {
           "counts": {
-            "COMPLETED": 3216,
+            "COMPLETED": 3209,
             "BUSINESS_FAIL": 0,
             "SYSTEM_FAIL": 0
           },
           "latencyMs": {
-            "n": 3216,
-            "p99": 4117.71,
-            "max": 4244.51
+            "n": 3209,
+            "p99": 4102.27,
+            "max": 4325.02
           },
           "latencyBasis": "p99",
           "latencyOk": false,
@@ -458,14 +458,14 @@
         },
         "pay": {
           "counts": {
-            "COMPLETED": 3216,
+            "COMPLETED": 3209,
             "BUSINESS_FAIL": 0,
             "SYSTEM_FAIL": 0
           },
           "latencyMs": {
-            "n": 3216,
-            "p99": 4123.72,
-            "max": 4694.4
+            "n": 3209,
+            "p99": 4210.11,
+            "max": 4603.35
           },
           "latencyBasis": "p99",
           "latencyOk": false,

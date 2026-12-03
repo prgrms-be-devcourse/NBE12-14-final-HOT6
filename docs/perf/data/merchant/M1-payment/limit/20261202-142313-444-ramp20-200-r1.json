@@ -1,5 +1,5 @@
 {
-  "scenario": "R1-payment",
+  "scenario": "M1-payment",
   "label": "ramp20-200-r1",
   "description": "결제 도착률을 20/s부터 단계적으로 올려 가며 한계 TPS를 찾는 테스트(QR 생성 후 결제).",
   "focus": "중점: 단계별 p99 3초, 시스템 실패 0건, 계획 도착 건수의 95% 시작을 처음 넘기는 단계.",
