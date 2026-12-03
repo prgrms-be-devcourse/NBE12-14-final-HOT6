@@ -36,7 +36,8 @@ class DailySettlementCatchUpTest {
   private final Clock clock =
       Clock.fixed(Instant.parse("2026-11-18T00:00:00Z"), ZoneId.of("Asia/Seoul"));
   private final DailySettlementService service =
-      new DailySettlementService(salesRepository, settlementRepository, processor, clock);
+      new DailySettlementService(
+          salesRepository, settlementRepository, processor, new SettlementBatchExecutor(1), clock);
 
   @Test
   @DisplayName("한 날짜에서 가맹점 정산이 실패하면 이후 날짜는 정산하지 않고 멈춘다")

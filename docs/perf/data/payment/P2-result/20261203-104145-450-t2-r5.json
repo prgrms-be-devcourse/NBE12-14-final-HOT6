@@ -1,0 +1,83 @@
+{
+  "scenario": "payment/P2-result",
+  "label": "t2-r5",
+  "description": "같은 QR을 서로 다른 지갑 2개가 동시에 결제하는 테스트.",
+  "focus": "중점: QR이 한 번만 쓰이는가. 1건만 완료되고 나머지는 QR-003, 전체 차감 1회, QR 상태 USED.",
+  "environment": {
+    "commit": "1f466e90",
+    "dirty": false,
+    "postgresVersion": "17.12 (Debian 17.12-1.pgdg13+1)",
+    "poolSize": 10,
+    "executedAt": "2026-12-03T10:41:45.450149",
+    "javaVersion": "25",
+    "cpus": 10
+  },
+  "conditions": {
+    "threads": 2,
+    "amount": 10000,
+    "lockTimeoutMs": 0,
+    "txTimeoutSeconds": -1,
+    "variant": "",
+    "run": "20261203-before-2",
+    "proxy": false,
+    "lock_log": true,
+    "round": 5,
+    "rounds": 5
+  },
+  "wallMs": 52.25,
+  "counts": {
+    "COMPLETED": 1,
+    "QR-003": 1
+  },
+  "latencyMs": {
+    "n": 2,
+    "min": 47.19,
+    "p50": 47.19,
+    "p95": 52.21,
+    "max": 52.21
+  },
+  "groups": {
+    "pay": {
+      "counts": {
+        "COMPLETED": 1,
+        "QR-003": 1
+      },
+      "latencyMs": {
+        "n": 2,
+        "min": 47.19,
+        "p50": 47.19,
+        "p95": 52.21,
+        "max": 52.21
+      }
+    }
+  },
+  "checks": {
+    "invariantsOk": true,
+    "completedByQr": 1,
+    "debitLinesAllWallets": 1,
+    "qrStatus": "USED",
+    "throughput_rps": 38.28,
+    "ms_per_req": 26.13,
+    "error_rate_pct": 0.0,
+    "pool_pending_max": 0,
+    "pool_active_max": 2,
+    "pool_size": 10,
+    "pool_samples": 3,
+    "lock_wait_ratio_pct": 100.0,
+    "lock_wait_sample_pct": 100.0,
+    "db_samples": 7,
+    "deadlocks": 0,
+    "top_blockers": ["Blocker[pair=select cml1_0.used_amount from cashback_monthly_limit cml1_0 where cml1_0.wallet_id=$1 and cml1_0.li <- update qr_code qc1_0 set status='USED',used_at=$1 where qc1_0.token=$2 and qc1_0.status='WAITING' an, count=1]", "Blocker[pair=select cmb1_0.id,cmb1_0.allocated_amount,cmb1_0.base_rate,cmb1_0.budget_month,cmb1_0.budget_year,cmb <- update qr_code qc1_0 set status='USED',used_at=$1 where qc1_0.token=$2 and qc1_0.status='WAITING' an, count=1]"],
+    "lock_wait_log_n": 1,
+    "lock_wait_log_total_ms": 36.83,
+    "lock_wait_log_p50_ms": 36.83,
+    "lock_wait_log_max_ms": 36.83,
+    "lock_wait_log_by_object": {
+      "transaction": 1
+    },
+    "lock_wait_log_threshold_ms": 5.0
+  },
+  "exampleMessages": {
+    "QR-003": "이미 사용된 QR 코드입니다"
+  }
+}

@@ -1,0 +1,81 @@
+{
+  "scenario": "settlement/S13/A-before-S13-overlap",
+  "label": "b1-r4",
+  "environment": {
+    "commit": "981a8e7f",
+    "dirty": true,
+    "postgresVersion": "17.12 (Debian 17.12-1.pgdg13+1)",
+    "poolSize": 10,
+    "executedAt": "2026-12-03T10:51:20.160568100",
+    "javaVersion": "25.0.2",
+    "cpus": 16
+  },
+  "conditions": {
+    "threads": 1,
+    "variant": "before",
+    "run": "20261203-105058",
+    "proxy": false,
+    "lock_log": false,
+    "round": 4,
+    "rounds": 5
+  },
+  "wallMs": 1003.55,
+  "counts": {
+    "OK": 9
+  },
+  "latencyMs": {
+    "n": 9,
+    "min": 489.03,
+    "p50": 500.02,
+    "p95": 1003.5,
+    "max": 1003.5
+  },
+  "groups": {
+    "batch": {
+      "counts": {
+        "OK": 1
+      },
+      "latencyMs": {
+        "n": 1,
+        "min": 1003.5,
+        "p50": 1003.5,
+        "p95": 1003.5,
+        "max": 1003.5
+      }
+    },
+    "pay": {
+      "counts": {
+        "OK": 8
+      },
+      "latencyMs": {
+        "n": 8,
+        "min": 489.03,
+        "p50": 499.52,
+        "p95": 516.17,
+        "max": 516.17
+      }
+    }
+  },
+  "checks": {
+    "invariantsOk": true,
+    "paidMerchants": 500,
+    "payments": 200,
+    "payP50Ms": 15.8325,
+    "payP95Ms": 18.8258,
+    "payMaxMs": 23.1572,
+    "batchMaxMs": 1003,
+    "throughput_rps": 1.0,
+    "ms_per_req": 1003.55,
+    "error_rate_pct": 0.0,
+    "pool_pending_max": 2,
+    "pool_active_max": 10,
+    "pool_size": 10,
+    "pool_samples": 21,
+    "lock_wait_ratio_pct": 0.0,
+    "lock_wait_sample_pct": 0.0,
+    "db_samples": 51,
+    "deadlocks": 0,
+    "top_blockers": []
+  },
+  "exampleMessages": {}
+}
