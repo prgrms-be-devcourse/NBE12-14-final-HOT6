@@ -1,0 +1,86 @@
+{
+  "scenario": "cashback/C12/C12-1-withdraw",
+  "label": "cross-year-r4",
+  "environment": {
+    "commit": "7820ee42",
+    "dirty": true,
+    "postgresVersion": "17.12 (Debian 17.12-1.pgdg13+1)",
+    "poolSize": 10,
+    "executedAt": "2026-12-02T22:17:03.362344600",
+    "javaVersion": "25",
+    "cpus": 12
+  },
+  "conditions": {
+    "threads": 1,
+    "earnings": 320,
+    "variant": "",
+    "run": "c12-base",
+    "proxy": false,
+    "lock_log": false,
+    "crossYear": true,
+    "wallets": 8,
+    "perMonth": 20,
+    "round": 4,
+    "rounds": 5
+  },
+  "wallMs": 3129.47,
+  "counts": {
+    "CannotAcquireLockException": 7,
+    "OK": 1
+  },
+  "latencyMs": {
+    "n": 8,
+    "min": 1008.36,
+    "p50": 1065.25,
+    "p95": 3129.38,
+    "max": 3129.38
+  },
+  "groups": {
+    "withdraw": {
+      "counts": {
+        "CannotAcquireLockException": 7,
+        "OK": 1
+      },
+      "latencyMs": {
+        "n": 8,
+        "min": 1008.36,
+        "p50": 1065.25,
+        "p95": 3129.38,
+        "max": 3129.38
+      }
+    }
+  },
+  "checks": {
+    "invariantsOk": false,
+    "withdrawOk": 1,
+    "withdrawn": 1,
+    "pendingLeft": 280,
+    "errors": {
+      "CannotAcquireLockException": "PSQLException: ERROR: deadlock detected\n  세부 정보: Process 5199 waits for ShareLock on transaction 1498591; blocked by process 5200.\nProcess 5200 waits for ExclusiveLock on tuple (2,8) of relation 505142 of database 16385; blocked by process 5197.\nProcess 5197 waits for ShareLock on transaction 149859"
+    },
+    "ok": true,
+    "budgetOk": true,
+    "pendingSum": 84000,
+    "paidSum": 0,
+    "clawedBackSum": 0,
+    "limitMismatchRows": 0,
+    "walletCashbackSum": 0,
+    "ledgerMismatchWallets": 0,
+    "duplicateEarnLines": 0,
+    "throughput_rps": 2.56,
+    "ms_per_req": 391.18,
+    "error_rate_pct": 87.5,
+    "pool_pending_max": 0,
+    "pool_active_max": 8,
+    "pool_size": 10,
+    "pool_samples": 63,
+    "lock_wait_ratio_pct": 99.86,
+    "lock_wait_sample_pct": 100.0,
+    "db_samples": 157,
+    "deadlocks": 7,
+    "top_blockers": ["Blocker[pair=update cashback_annual_budget cab1_0 set reserved_amount=(cab1_0.reserved_amount-$1) where cab1_0.bu <- update cashback_annual_budget cab1_0 set reserved_amount=(cab1_0.reserved_amount-$1) where cab1_0.bu, count=688]", "Blocker[pair=select ce1_0.id,ce1_0.amount,ce1_0.applied_policy_id,ce1_0.applied_rate,ce1_0.canceled_at,ce1_0.crea <- update cashback_annual_budget cab1_0 set reserved_amount=(cab1_0.reserved_amount-$1) where cab1_0.bu, count=5]", "Blocker[pair=update cashback_monthly_budget cmb1_0 set reserved_amount=(cmb1_0.reserved_amount-$1) where cmb1_0.b <- update cashback_annual_budget cab1_0 set reserved_amount=(cab1_0.reserved_amount-$1) where cab1_0.bu, count=4]"]
+  },
+  "exampleMessages": {
+    "CannotAcquireLockException": "PSQLException: ERROR: deadlock detected\n  세부 정보: Process 5199 waits for ShareLock on transaction 1498591; blocked by process 5200.\nProcess 5200 waits for ExclusiveLock on tuple (2,8) of relation 505142 of database 16385; blocked by process 5197.\nProcess 5197 waits for ShareLock on transaction 149859"
+  }
+}

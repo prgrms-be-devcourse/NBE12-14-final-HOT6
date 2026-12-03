@@ -1,0 +1,93 @@
+{
+  "scenario": "cashback/C12/A-A-release-month-first-C12-2-close",
+  "label": "same-year-r1",
+  "environment": {
+    "commit": "7820ee42",
+    "dirty": true,
+    "postgresVersion": "17.12 (Debian 17.12-1.pgdg13+1)",
+    "poolSize": 10,
+    "executedAt": "2026-12-02T22:18:24.350672900",
+    "javaVersion": "25",
+    "cpus": 12
+  },
+  "conditions": {
+    "threads": 1,
+    "earnings": 240,
+    "variant": "A-release-month-first",
+    "run": "c12-exp",
+    "proxy": false,
+    "lock_log": false,
+    "crossYear": false,
+    "wallets": 6,
+    "perMonth": 20,
+    "round": 1,
+    "rounds": 3
+  },
+  "wallMs": 185.52,
+  "counts": {
+    "OK": 10
+  },
+  "latencyMs": {
+    "n": 10,
+    "min": 17.04,
+    "p50": 122.94,
+    "p95": 185.38,
+    "max": 185.38
+  },
+  "groups": {
+    "cancel": {
+      "counts": {
+        "OK": 8
+      },
+      "latencyMs": {
+        "n": 8,
+        "min": 86.65,
+        "p50": 146.43,
+        "p95": 185.38,
+        "max": 185.38
+      }
+    },
+    "close": {
+      "counts": {
+        "OK": 2
+      },
+      "latencyMs": {
+        "n": 2,
+        "min": 17.04,
+        "p50": 17.04,
+        "p95": 18.3,
+        "max": 18.3
+      }
+    }
+  },
+  "checks": {
+    "invariantsOk": true,
+    "tasksOk": 10,
+    "closed": 1,
+    "skipped": 1,
+    "transferRows": 1,
+    "errors": {},
+    "ok": true,
+    "budgetOk": true,
+    "pendingSum": 48000,
+    "paidSum": 0,
+    "clawedBackSum": 0,
+    "limitMismatchRows": 0,
+    "walletCashbackSum": 0,
+    "ledgerMismatchWallets": 0,
+    "duplicateEarnLines": 0,
+    "throughput_rps": 53.9,
+    "ms_per_req": 18.55,
+    "error_rate_pct": 0.0,
+    "pool_pending_max": 0,
+    "pool_active_max": 8,
+    "pool_size": 10,
+    "pool_samples": 4,
+    "lock_wait_ratio_pct": 87.18,
+    "lock_wait_sample_pct": 100.0,
+    "db_samples": 10,
+    "deadlocks": 0,
+    "top_blockers": ["Blocker[pair=select w1_0.id,w1_0.balance,w1_0.cashback_balance,w1_0.pending_cashback,w1_0.status,w1_0.updated_at, <- select w1_0.id,w1_0.balance,w1_0.cashback_balance,w1_0.pending_cashback,w1_0.status,w1_0.updated_at,, count=17]", "Blocker[pair=update cashback_annual_budget cab1_0 set reserved_amount=(cab1_0.reserved_amount-$1) where cab1_0.bu <- select w1_0.id,w1_0.balance,w1_0.cashback_balance,w1_0.pending_cashback,w1_0.status,w1_0.updated_at,, count=5]", "Blocker[pair=select ce1_0.id,ce1_0.amount,ce1_0.applied_policy_id,ce1_0.applied_rate,ce1_0.canceled_at,ce1_0.crea <- select w1_0.id,w1_0.balance,w1_0.cashback_balance,w1_0.pending_cashback,w1_0.status,w1_0.updated_at,, count=2]"]
+  },
+  "exampleMessages": {}
+}
