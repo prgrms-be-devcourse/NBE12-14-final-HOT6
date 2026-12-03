@@ -1,0 +1,81 @@
+{
+  "scenario": "reconciliation/R2/R2-accuracy",
+  "label": "t50-r4",
+  "environment": {
+    "commit": "0ecf6d0",
+    "dirty": false,
+    "postgresVersion": "17.12 (Debian 17.12-1.pgdg13+1)",
+    "poolSize": 10,
+    "executedAt": "2026-12-03T01:01:40.854537300",
+    "javaVersion": "25.0.2",
+    "cpus": 16
+  },
+  "conditions": {
+    "threads": 50,
+    "merchants": 5,
+    "variant": "",
+    "run": "20261203-050000",
+    "proxy": false,
+    "lock_log": true,
+    "round": 4,
+    "rounds": 5
+  },
+  "wallMs": 204.55,
+  "counts": {
+    "OK": 50
+  },
+  "latencyMs": {
+    "n": 50,
+    "min": 155.54,
+    "p50": 178.86,
+    "p95": 202.29,
+    "max": 204.4
+  },
+  "groups": {
+    "settle": {
+      "counts": {
+        "OK": 50
+      },
+      "latencyMs": {
+        "n": 50,
+        "min": 155.54,
+        "p50": 178.86,
+        "p95": 202.29,
+        "max": 204.4
+      }
+    }
+  },
+  "checks": {
+    "invariantsOk": true,
+    "settlementRows": 5,
+    "amountsMatch": true,
+    "allPaid": true,
+    "created": 5,
+    "failed": 0,
+    "reconciliationTypes": 11,
+    "reconciliationNotMatched": [],
+    "monthlyPayoutChecked": 5,
+    "expectedMonthlyPayoutChecked": 5,
+    "throughput_rps": 244.44,
+    "ms_per_req": 4.09,
+    "error_rate_pct": 0.0,
+    "pool_pending_max": 40,
+    "pool_active_max": 10,
+    "pool_size": 10,
+    "pool_samples": 8,
+    "lock_wait_ratio_pct": 93.22,
+    "lock_wait_sample_pct": 87.5,
+    "db_samples": 18,
+    "deadlocks": 0,
+    "top_blockers": ["Blocker[pair=select ms1_0.id,ms1_0.created_at,ms1_0.merchant_id,ms1_0.paid_at,ms1_0.payout_amount,ms1_0.settlemen <- select ms1_0.id,ms1_0.created_at,ms1_0.merchant_id,ms1_0.paid_at,ms1_0.payout_amount,ms1_0.settlemen, count=49]", "Blocker[pair=COMMIT <- select ms1_0.id,ms1_0.created_at,ms1_0.merchant_id,ms1_0.paid_at,ms1_0.payout_amount,ms1_0.settlemen, count=4]", "Blocker[pair=(알 수 없음) <- select ms1_0.id,ms1_0.created_at,ms1_0.merchant_id,ms1_0.paid_at,ms1_0.payout_amount,ms1_0.settlemen, count=2]"],
+    "lock_wait_log_n": 115,
+    "lock_wait_log_total_ms": 817.59,
+    "lock_wait_log_p50_ms": 7.31,
+    "lock_wait_log_max_ms": 10.28,
+    "lock_wait_log_by_object": {
+      "tuple": 115
+    },
+    "lock_wait_log_threshold_ms": 5.0
+  },
+  "exampleMessages": {}
+}

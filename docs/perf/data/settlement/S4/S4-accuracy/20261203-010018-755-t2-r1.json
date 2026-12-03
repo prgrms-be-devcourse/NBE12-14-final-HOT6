@@ -1,0 +1,85 @@
+{
+  "scenario": "settlement/S4/S4-accuracy",
+  "label": "t2-r1",
+  "environment": {
+    "commit": "0ecf6d0",
+    "dirty": false,
+    "postgresVersion": "17.12 (Debian 17.12-1.pgdg13+1)",
+    "poolSize": 10,
+    "executedAt": "2026-12-03T01:00:18.755068200",
+    "javaVersion": "25.0.2",
+    "cpus": 16
+  },
+  "conditions": {
+    "threads": 2,
+    "merchants": 5,
+    "variant": "",
+    "run": "20261203-040000",
+    "proxy": true,
+    "lock_log": false,
+    "round": 1,
+    "rounds": 5
+  },
+  "wallMs": 27.36,
+  "counts": {
+    "CANCELED": 5,
+    "OK": 2
+  },
+  "latencyMs": {
+    "n": 7,
+    "min": 7.59,
+    "p50": 8.15,
+    "p95": 27.33,
+    "max": 27.33
+  },
+  "groups": {
+    "cancel": {
+      "counts": {
+        "CANCELED": 5
+      },
+      "latencyMs": {
+        "n": 5,
+        "min": 7.59,
+        "p50": 8.15,
+        "p95": 8.15,
+        "max": 8.15
+      }
+    },
+    "pay": {
+      "counts": {
+        "OK": 2
+      },
+      "latencyMs": {
+        "n": 2,
+        "min": 26.49,
+        "p50": 26.49,
+        "p95": 27.33,
+        "max": 27.33
+      }
+    }
+  },
+  "checks": {
+    "invariantsOk": true,
+    "payoutAmountsMatch": true,
+    "allPaid": true,
+    "paidOnce": true,
+    "canceled": 5,
+    "cancelsSettledNextMonth": true,
+    "reconciliationNotMatched": [],
+    "monthlyPayoutChecked": 5,
+    "expectedMonthlyPayoutChecked": 5,
+    "throughput_rps": 73.1,
+    "ms_per_req": 13.68,
+    "error_rate_pct": -250.0,
+    "pool_pending_max": 0,
+    "pool_active_max": 0,
+    "pool_size": 10,
+    "pool_samples": 1,
+    "lock_wait_ratio_pct": 100.0,
+    "lock_wait_sample_pct": 100.0,
+    "db_samples": 2,
+    "deadlocks": 0,
+    "top_blockers": ["Blocker[pair=(알 수 없음) <- select ms1_0.id,ms1_0.created_at,ms1_0.merchant_id,ms1_0.paid_at,ms1_0.payout_amount,ms1_0.settlemen, count=1]"]
+  },
+  "exampleMessages": {}
+}

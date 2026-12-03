@@ -1,0 +1,76 @@
+{
+  "scenario": "settlement/S6/S6-accuracy",
+  "label": "t10-r1",
+  "environment": {
+    "commit": "0ecf6d0",
+    "dirty": false,
+    "postgresVersion": "17.12 (Debian 17.12-1.pgdg13+1)",
+    "poolSize": 10,
+    "executedAt": "2026-12-03T01:02:55.183629900",
+    "javaVersion": "25.0.2",
+    "cpus": 16
+  },
+  "conditions": {
+    "threads": 10,
+    "merchants": 5,
+    "variant": "",
+    "run": "20261203-050000",
+    "proxy": false,
+    "lock_log": true,
+    "withoutAccount": 2,
+    "round": 1,
+    "rounds": 5
+  },
+  "wallMs": 36.65,
+  "counts": {
+    "OK": 10
+  },
+  "latencyMs": {
+    "n": 10,
+    "min": 22.11,
+    "p50": 28.57,
+    "p95": 36.6,
+    "max": 36.6
+  },
+  "groups": {
+    "pay": {
+      "counts": {
+        "OK": 10
+      },
+      "latencyMs": {
+        "n": 10,
+        "min": 22.11,
+        "p50": 28.57,
+        "p95": 36.6,
+        "max": 36.6
+      }
+    }
+  },
+  "checks": {
+    "invariantsOk": true,
+    "healthyPaidOnce": true,
+    "failedStayPending": true,
+    "retriedAllPaidOnce": true,
+    "throughput_rps": 272.85,
+    "ms_per_req": 3.67,
+    "error_rate_pct": 0.0,
+    "pool_pending_max": 0,
+    "pool_active_max": 10,
+    "pool_size": 10,
+    "pool_samples": 5,
+    "lock_wait_ratio_pct": 92.31,
+    "lock_wait_sample_pct": 100.0,
+    "db_samples": 11,
+    "deadlocks": 0,
+    "top_blockers": ["Blocker[pair=select ms1_0.id,ms1_0.created_at,ms1_0.merchant_id,ms1_0.paid_at,ms1_0.payout_amount,ms1_0.settlemen <- select ms1_0.id,ms1_0.created_at,ms1_0.merchant_id,ms1_0.paid_at,ms1_0.payout_amount,ms1_0.settlemen, count=9]", "Blocker[pair=(알 수 없음) <- select ms1_0.id,ms1_0.created_at,ms1_0.merchant_id,ms1_0.paid_at,ms1_0.payout_amount,ms1_0.settlemen, count=3]", "Blocker[pair=COMMIT <- select ms1_0.id,ms1_0.created_at,ms1_0.merchant_id,ms1_0.paid_at,ms1_0.payout_amount,ms1_0.settlemen, count=1]"],
+    "lock_wait_log_n": 3,
+    "lock_wait_log_total_ms": 19.04,
+    "lock_wait_log_p50_ms": 6.31,
+    "lock_wait_log_max_ms": 7.45,
+    "lock_wait_log_by_object": {
+      "tuple": 3
+    },
+    "lock_wait_log_threshold_ms": 5.0
+  },
+  "exampleMessages": {}
+}

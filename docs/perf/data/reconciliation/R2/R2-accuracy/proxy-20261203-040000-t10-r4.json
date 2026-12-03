@@ -1,0 +1,161 @@
+{
+  "kind" : "diagnose",
+  "tool" : "datasource-proxy",
+  "scenario" : "reconciliation/R2/R2-accuracy",
+  "run" : "20261203-040000",
+  "label" : "t10-r4",
+  "conditions" : {
+    "threads" : 10
+  },
+  "environment" : {
+    "commit" : "0ecf6d0",
+    "dirty" : false,
+    "javaVersion" : "25.0.2",
+    "cpus" : 16,
+    "executedAt" : "2026-12-03T00:59:36.110269600"
+  },
+  "events" : 534,
+  "dropped" : 0,
+  "transactions" : 138,
+  "unfinished" : 0,
+  "paths" : {
+    "(락 없음)" : {
+      "count" : 88,
+      "rollbacks" : 18,
+      "tx_ms" : {
+        "p50" : 1.49,
+        "max" : 4.98,
+        "n" : 88
+      },
+      "stmt_per_req" : {
+        "p50" : 1.0,
+        "max" : 2.0,
+        "n" : 88
+      },
+      "lock_hold_ms" : { },
+      "segment_ms" : {
+        "daily_settlement" : {
+          "p50" : 1.187,
+          "max" : 1.763,
+          "n" : 10
+        },
+        "monthly_settlement" : {
+          "p50" : 0.787,
+          "max" : 3.02,
+          "n" : 78
+        },
+        "(commit)" : {
+          "p50" : 0.653,
+          "max" : 1.325,
+          "n" : 88
+        },
+        "(문장 사이 앱 시간)" : {
+          "p50" : 0.091,
+          "max" : 1.508,
+          "n" : 88
+        }
+      }
+    },
+    "monthly_settlement" : {
+      "count" : 45,
+      "rollbacks" : 0,
+      "tx_ms" : {
+        "p50" : 6.031,
+        "max" : 13.927,
+        "n" : 45
+      },
+      "stmt_per_req" : {
+        "p50" : 1.0,
+        "max" : 1.0,
+        "n" : 45
+      },
+      "lock_hold_ms" : {
+        "monthly_settlement" : {
+          "p50" : 1.036,
+          "max" : 1.515,
+          "n" : 45
+        }
+      },
+      "segment_ms" : {
+        "monthly_settlement" : {
+          "p50" : 4.842,
+          "max" : 12.784,
+          "n" : 45
+        },
+        "(commit)" : {
+          "p50" : 0.977,
+          "max" : 1.454,
+          "n" : 45
+        },
+        "(문장 사이 앱 시간)" : {
+          "p50" : 0.1,
+          "max" : 0.172,
+          "n" : 45
+        }
+      }
+    },
+    "monthly_settlement > account" : {
+      "count" : 5,
+      "rollbacks" : 0,
+      "tx_ms" : {
+        "p50" : 5.988,
+        "max" : 7.15,
+        "n" : 5
+      },
+      "stmt_per_req" : {
+        "p50" : 8.0,
+        "max" : 8.0,
+        "n" : 5
+      },
+      "lock_hold_ms" : {
+        "monthly_settlement" : {
+          "p50" : 5.441,
+          "max" : 6.552,
+          "n" : 5
+        },
+        "account" : {
+          "p50" : 4.128,
+          "max" : 4.292,
+          "n" : 5
+        }
+      },
+      "segment_ms" : {
+        "monthly_settlement" : {
+          "p50" : 0.955,
+          "max" : 1.061,
+          "n" : 5
+        },
+        "merchant" : {
+          "p50" : 0.477,
+          "max" : 1.164,
+          "n" : 5
+        },
+        "account" : {
+          "p50" : 1.314,
+          "max" : 1.798,
+          "n" : 5
+        },
+        "account_transaction" : {
+          "p50" : 0.912,
+          "max" : 1.088,
+          "n" : 5
+        },
+        "(commit)" : {
+          "p50" : 1.224,
+          "max" : 1.349,
+          "n" : 5
+        },
+        "(문장 사이 앱 시간)" : {
+          "p50" : 0.784,
+          "max" : 1.134,
+          "n" : 5
+        }
+      }
+    }
+  },
+  "pool_acquire_ms" : {
+    "p50" : 0.005,
+    "max" : 0.048,
+    "n" : 138
+  }
+}

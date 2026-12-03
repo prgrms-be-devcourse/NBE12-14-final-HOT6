@@ -1,0 +1,96 @@
+{
+  "scenario": "settlement/S5/S5-accuracy",
+  "label": "t50-r5",
+  "environment": {
+    "commit": "0ecf6d0",
+    "dirty": false,
+    "postgresVersion": "17.12 (Debian 17.12-1.pgdg13+1)",
+    "poolSize": 10,
+    "executedAt": "2026-12-03T01:03:22.160467600",
+    "javaVersion": "25.0.2",
+    "cpus": 16
+  },
+  "conditions": {
+    "threads": 50,
+    "merchants": 1,
+    "variant": "",
+    "run": "20261203-050000",
+    "proxy": false,
+    "lock_log": true,
+    "round": 5,
+    "rounds": 5
+  },
+  "wallMs": 68.47,
+  "counts": {
+    "COMPLETED": 39,
+    "OK": 1,
+    "REJECTED": 11
+  },
+  "latencyMs": {
+    "n": 51,
+    "min": 17.42,
+    "p50": 48.88,
+    "p95": 63.1,
+    "max": 68.32
+  },
+  "groups": {
+    "close": {
+      "counts": {
+        "OK": 1
+      },
+      "latencyMs": {
+        "n": 1,
+        "min": 36.39,
+        "p50": 36.39,
+        "p95": 36.39,
+        "max": 36.39
+      }
+    },
+    "pay": {
+      "counts": {
+        "COMPLETED": 39,
+        "REJECTED": 11
+      },
+      "latencyMs": {
+        "n": 50,
+        "min": 17.42,
+        "p50": 48.88,
+        "p95": 63.1,
+        "max": 68.32
+      }
+    }
+  },
+  "checks": {
+    "invariantsOk": true,
+    "closeRequests": 1,
+    "closingAfterRequest": true,
+    "closedAfterSettlement": true,
+    "paidOutEqualsCompleted": true,
+    "completedPayments": 40,
+    "completedTotal": 440000,
+    "completedAfterRequest": 39,
+    "rejectedAfterRequest": 11,
+    "closureHeld": 0,
+    "closureDailyIncomplete": 0,
+    "reconciliationNotMatched": [],
+    "throughput_rps": 730.25,
+    "ms_per_req": 1.37,
+    "error_rate_pct": 20.0,
+    "pool_pending_max": 20,
+    "pool_active_max": 10,
+    "pool_size": 10,
+    "pool_samples": 6,
+    "lock_wait_ratio_pct": 0.0,
+    "lock_wait_sample_pct": 0.0,
+    "db_samples": 14,
+    "deadlocks": 0,
+    "top_blockers": [],
+    "lock_wait_log_n": 0,
+    "lock_wait_log_total_ms": 0.0,
+    "lock_wait_log_p50_ms": 0.0,
+    "lock_wait_log_max_ms": 0.0,
+    "lock_wait_log_by_object": {},
+    "lock_wait_log_threshold_ms": 5.0
+  },
+  "exampleMessages": {}
+}

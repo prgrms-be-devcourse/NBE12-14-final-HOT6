@@ -1,0 +1,88 @@
+{
+  "scenario": "settlement/S10/S10-accuracy",
+  "label": "t50-r1",
+  "environment": {
+    "commit": "0ecf6d0",
+    "dirty": false,
+    "postgresVersion": "17.12 (Debian 17.12-1.pgdg13+1)",
+    "poolSize": 10,
+    "executedAt": "2026-12-03T01:02:22.073958900",
+    "javaVersion": "25.0.2",
+    "cpus": 16
+  },
+  "conditions": {
+    "threads": 50,
+    "variant": "",
+    "run": "20261203-050000",
+    "proxy": false,
+    "lock_log": true,
+    "round": 1,
+    "rounds": 5
+  },
+  "wallMs": 42.06,
+  "counts": {
+    "OK": 51
+  },
+  "latencyMs": {
+    "n": 51,
+    "min": 7.96,
+    "p50": 15.67,
+    "p95": 35.92,
+    "max": 42.02
+  },
+  "groups": {
+    "close": {
+      "counts": {
+        "OK": 1
+      },
+      "latencyMs": {
+        "n": 1,
+        "min": 42.02,
+        "p50": 42.02,
+        "p95": 42.02,
+        "max": 42.02
+      }
+    },
+    "pay": {
+      "counts": {
+        "OK": 50
+      },
+      "latencyMs": {
+        "n": 50,
+        "min": 7.96,
+        "p50": 15.14,
+        "p95": 35.01,
+        "max": 36.72
+      }
+    }
+  },
+  "checks": {
+    "invariantsOk": true,
+    "allPaid": true,
+    "paidOnce": true,
+    "closedAfterSettlement": true,
+    "expectedTotal": 70000,
+    "reconciliationNotMatched": [],
+    "throughput_rps": 1188.78,
+    "ms_per_req": 0.84,
+    "error_rate_pct": -2.0,
+    "pool_pending_max": 18,
+    "pool_active_max": 10,
+    "pool_size": 10,
+    "pool_samples": 5,
+    "lock_wait_ratio_pct": 90.0,
+    "lock_wait_sample_pct": 100.0,
+    "db_samples": 11,
+    "deadlocks": 0,
+    "top_blockers": ["Blocker[pair=select ms1_0.id,ms1_0.created_at,ms1_0.merchant_id,ms1_0.paid_at,ms1_0.payout_amount,ms1_0.settlemen <- select ms1_0.id,ms1_0.created_at,ms1_0.merchant_id,ms1_0.paid_at,ms1_0.payout_amount,ms1_0.settlemen, count=8]"],
+    "lock_wait_log_n": 21,
+    "lock_wait_log_total_ms": 144.68,
+    "lock_wait_log_p50_ms": 7.11,
+    "lock_wait_log_max_ms": 7.57,
+    "lock_wait_log_by_object": {
+      "tuple": 21
+    },
+    "lock_wait_log_threshold_ms": 5.0
+  },
+  "exampleMessages": {}
+}

@@ -1,0 +1,86 @@
+{
+  "scenario": "reconciliation/R1/R1-accuracy",
+  "label": "t10-r5",
+  "environment": {
+    "commit": "0ecf6d0",
+    "dirty": false,
+    "postgresVersion": "17.12 (Debian 17.12-1.pgdg13+1)",
+    "poolSize": 10,
+    "executedAt": "2026-12-03T00:59:42.058700700",
+    "javaVersion": "25.0.2",
+    "cpus": 16
+  },
+  "conditions": {
+    "threads": 10,
+    "merchants": 5,
+    "amount": 10000,
+    "variant": "",
+    "run": "20261203-040000",
+    "proxy": true,
+    "lock_log": false,
+    "round": 5,
+    "rounds": 5
+  },
+  "wallMs": 18.26,
+  "counts": {
+    "CANCELED": 2,
+    "COMPLETED": 8
+  },
+  "latencyMs": {
+    "n": 10,
+    "min": 8.62,
+    "p50": 17.7,
+    "p95": 18.2,
+    "max": 18.2
+  },
+  "groups": {
+    "cancel": {
+      "counts": {
+        "CANCELED": 2
+      },
+      "latencyMs": {
+        "n": 2,
+        "min": 8.62,
+        "p50": 8.62,
+        "p95": 9.16,
+        "max": 9.16
+      }
+    },
+    "pay": {
+      "counts": {
+        "COMPLETED": 8
+      },
+      "latencyMs": {
+        "n": 8,
+        "min": 17.09,
+        "p50": 17.73,
+        "p95": 18.2,
+        "max": 18.2
+      }
+    }
+  },
+  "checks": {
+    "invariantsOk": true,
+    "completedPayments": 8,
+    "expectedCompleted": 8,
+    "canceledPayments": 2,
+    "expectedCanceled": 2,
+    "settlementOk": true,
+    "balancesOk": true,
+    "reconciliationTypes": 11,
+    "reconciliationNotMatched": [],
+    "throughput_rps": 547.65,
+    "ms_per_req": 1.83,
+    "error_rate_pct": 0.0,
+    "pool_pending_max": 0,
+    "pool_active_max": 0,
+    "pool_size": 10,
+    "pool_samples": 1,
+    "lock_wait_ratio_pct": 0.0,
+    "lock_wait_sample_pct": 0.0,
+    "db_samples": 1,
+    "deadlocks": 0,
+    "top_blockers": []
+  },
+  "exampleMessages": {}
+}
