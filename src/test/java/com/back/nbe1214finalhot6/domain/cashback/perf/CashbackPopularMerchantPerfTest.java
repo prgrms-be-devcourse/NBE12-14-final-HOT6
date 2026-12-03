@@ -70,8 +70,15 @@ class CashbackPopularMerchantPerfTest {
   private static final Duration TIMEOUT = Duration.ofMinutes(5);
   private static final String RESULT_DIR = "cashback/C19-2";
 
-  /** 부하 수준: 사용자 수, 한 명당 호출 수, 호출 간격(ms, 0이면 몰아서), p99 한도. */
-  private record Level(String name, int users, int calls, long paceMs, double p99LimitMs) {
+  /**
+   * 부하 수준: 사용자 수, 한 명당 호출 수, 호출 간격(ms, 0이면 몰아서), p99 한도, 도착률(건/초, 0이면 닫힌 루프), p99 한도를 판정에 쓸지. 도착률이 있으면 응답과 상관없이 정해진 간격으로 새 요청이
+   * 들어오고(열린 루프), 호출 k번은 사용자 k % users 의 몫이다. 한계 근처 값을 보려는 경우라 p99 는 판정이 아니라 기록으로만 둔다.
+   */
+  private record Level(String name, int users, int calls, long paceMs, double p99LimitMs, int arrivalRate, boolean enforceP99) {
+    Level(String name, int users, int calls, long paceMs, double p99LimitMs) {
+      this(name, users, calls, paceMs, p99LimitMs, 0, true);
+    }
+
     int total() {
       return users * calls;
     }
@@ -79,6 +86,9 @@ class CashbackPopularMerchantPerfTest {
 
   private static final Level TEAM = new Level("team", 100, 30, 0, 3_000);
   private static final Level REF = new Level("ref", 20, 5, 200, 1_000);
+  // 한계 근처: C1 의 HTTP 한계(80/s)와 하네스의 예산 행 천장(약 170~200/s) 사이와 그 위에서 같은 도착률로 점주 1곳 대 100곳을 비교한다
+  private static final Level ARR100 = new Level("arr100", 200, 10, 0, 3_000, 100, false);
+  private static final Level ARR150 = new Level("arr150", 300, 10, 0, 3_000, 150, false);
 
   private record Case(String label, int merchants, Level level) {}
 
@@ -88,12 +98,19 @@ class CashbackPopularMerchantPerfTest {
           new Case("hot2-team", 2, TEAM),
           new Case("hot3-team", 3, TEAM),
           new Case("spread100-team", 100, TEAM),
-          new Case("hot1-ref", 1, REF));
+          new Case("hot1-ref", 1, REF),
+          new Case("hot1-arr100", 1, ARR100),
+          new Case("spread100-arr100", 100, ARR100),
+          new Case("hot1-arr150", 1, ARR150),
+          new Case("spread100-arr150", 100, ARR150));
 
   private record WalletCase(String label, int threads, int attempts) {}
 
   private static final List<WalletCase> WALLET_CASES =
-      List.of(new WalletCase("same-wallet-seq", 1, 8), new WalletCase("same-wallet-conc", 8, 8));
+      List.of(
+          new WalletCase("same-wallet-seq", 1, 8),
+          new WalletCase("same-wallet-conc", 8, 8),
+          new WalletCase("same-wallet-conc60", 60, 60));
 
   @Autowired PerfFixture fixture;
   @Autowired PaymentFacade paymentFacade;
@@ -131,6 +148,7 @@ class CashbackPopularMerchantPerfTest {
       conditions.put("callsPerUser", c.level().calls());
       conditions.put("paceMs", c.level().paceMs());
       conditions.put("merchants", c.merchants());
+      conditions.put("arrivalRate", c.level().arrivalRate());
       violations.addAll(
           PerfRounds.measure(
               scenario, c.label(), conditions, PerfRounds.rounds(), true, TIMEOUT, env, () -> surgeRound(base, c)));
@@ -189,7 +207,29 @@ class CashbackPopularMerchantPerfTest {
     AtomicInteger notCompleted = new AtomicInteger();
     List<Long> callNanos = Collections.synchronizedList(new ArrayList<>());
     List<Task> tasks = new ArrayList<>();
-    for (int u = 0; u < lv.users(); u++) {
+    if (lv.arrivalRate() > 0) {
+      // 열린 루프: k번째 요청은 응답과 상관없이 k / 도착률 초에 들어온다
+      for (int k = 0; k < lv.total(); k++) {
+        int user = k % lv.users();
+        int j = k / lv.users();
+        tasks.add(
+            Task.delayed(
+                "pay",
+                (long) k * 1000L / lv.arrivalRate(),
+                () -> {
+                  long t0 = System.nanoTime();
+                  try {
+                    PaymentStatus status = paymentFacade.pay(keys[user][j], requests[user][j]).status();
+                    (status == PaymentStatus.COMPLETED ? completed : notCompleted).incrementAndGet();
+                  } catch (RuntimeException e) {
+                    notCompleted.incrementAndGet();
+                  }
+                  callNanos.add(System.nanoTime() - t0);
+                  return "OK";
+                }));
+      }
+    }
+    for (int u = 0; u < (lv.arrivalRate() > 0 ? 0 : lv.users()); u++) {
       int user = u;
       tasks.add(
           Task.of(
@@ -219,6 +259,7 @@ class CashbackPopularMerchantPerfTest {
         result -> {
           Map<String, Object> common = session.finish(base, lv.total(), result, completed.get());
           long total = lv.total();
+          long usersOk = lv.arrivalRate() > 0 ? result.count("OK") : result.count("OK") * lv.calls();
           long payments = count("select count(*) from payment where wallet_id between ? and ? and status = 'COMPLETED'", walletFrom, walletTo);
           long pending = count("select count(*) from cashback_earning where wallet_id between ? and ? and status = 'PENDING' and amount = ?", walletFrom, walletTo, EARN);
           long earningTotal = count("select coalesce(sum(amount), 0) from cashback_earning where wallet_id between ? and ?", walletFrom, walletTo);
@@ -243,7 +284,8 @@ class CashbackPopularMerchantPerfTest {
                   && balances == 0
                   && debitLines == total
                   && usedQr == total
-                  && p99 <= lv.p99LimitMs()
+                  && (!lv.enforceP99() || p99 <= lv.p99LimitMs())
+                  && usersOk == total
                   && deadlocks == 0;
           Map<String, Object> checks =
               new LinkedHashMap<>(
@@ -251,6 +293,7 @@ class CashbackPopularMerchantPerfTest {
                       good,
                       "completed", completed.get(),
                       "notCompleted", notCompleted.get(),
+                      "p99Enforced", lv.enforceP99(),
                       "completedPaymentRows", payments,
                       "pendingEarningRows", pending,
                       "earningAmountSum", earningTotal,
@@ -266,7 +309,8 @@ class CashbackPopularMerchantPerfTest {
                       "callP95Ms", percentileMs(callNanos, 95),
                       "callP99Ms", p99,
                       "callMaxMs", percentileMs(callNanos, 100),
-                      "p99LimitMs", lv.p99LimitMs()));
+                      "p99LimitMs", lv.p99LimitMs(),
+                      "p99WithinLimit", p99 <= lv.p99LimitMs()));
           checks.putAll(common);
           return checks;
         });
