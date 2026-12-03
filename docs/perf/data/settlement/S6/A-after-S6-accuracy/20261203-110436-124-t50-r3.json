@@ -1,0 +1,68 @@
+{
+  "scenario": "settlement/S6/A-after-S6-accuracy",
+  "label": "t50-r3",
+  "environment": {
+    "commit": "981a8e7f",
+    "dirty": true,
+    "postgresVersion": "17.12 (Debian 17.12-1.pgdg13+1)",
+    "poolSize": 10,
+    "executedAt": "2026-12-03T11:04:36.124143500",
+    "javaVersion": "25.0.2",
+    "cpus": 16
+  },
+  "conditions": {
+    "threads": 50,
+    "merchants": 5,
+    "variant": "after",
+    "run": "20261203-110403",
+    "proxy": false,
+    "lock_log": false,
+    "withoutAccount": 2,
+    "round": 3,
+    "rounds": 5
+  },
+  "wallMs": 144.1,
+  "counts": {
+    "OK": 50
+  },
+  "latencyMs": {
+    "n": 50,
+    "min": 18.1,
+    "p50": 81.74,
+    "p95": 139.45,
+    "max": 143.72
+  },
+  "groups": {
+    "pay": {
+      "counts": {
+        "OK": 50
+      },
+      "latencyMs": {
+        "n": 50,
+        "min": 18.1,
+        "p50": 81.74,
+        "p95": 139.45,
+        "max": 143.72
+      }
+    }
+  },
+  "checks": {
+    "invariantsOk": true,
+    "healthyPaidOnce": true,
+    "failedStayPending": true,
+    "retriedAllPaidOnce": true,
+    "throughput_rps": 346.98,
+    "ms_per_req": 2.88,
+    "error_rate_pct": 0.0,
+    "pool_pending_max": 0,
+    "pool_active_max": 4,
+    "pool_size": 10,
+    "pool_samples": 4,
+    "lock_wait_ratio_pct": 36.36,
+    "lock_wait_sample_pct": 66.67,
+    "db_samples": 8,
+    "deadlocks": 0,
+    "top_blockers": ["Blocker[pair=(알 수 없음) <- select ms1_0.id,ms1_0.created_at,ms1_0.merchant_id,ms1_0.paid_at,ms1_0.payout_amount,ms1_0.settlemen, count=1]"]
+  },
+  "exampleMessages": {}
+}

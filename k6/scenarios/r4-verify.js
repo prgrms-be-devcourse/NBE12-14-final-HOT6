@@ -2,7 +2,7 @@ import http from 'k6/http';
 import { jsonField, jsonParams, requiredEnv } from '../lib/request.js';
 import { environmentInfo, timestamp } from '../lib/report.js';
 
-// 부하 측정(R1-payment) 뒤에 k6/sql/r4-shift.sql 로 결제 시각을 하루 앞으로 당긴 다음 실행한다.
+// 부하 측정(M1-payment) 뒤에 k6/sql/r4-shift.sql 로 결제 시각을 하루 앞으로 당긴 다음 실행한다.
 // 운영자로 어제까지 일 정산을 실행하고, 어제를 대사해서 11종이 모두 일치하는지 본다.
 // 부하 속에서 이용자 잔액·캐시백·점주 계좌 잔액이 원장과 맞는지는 대사 1~3번이 확인한다.
 const RUN = 'R4-consistency';

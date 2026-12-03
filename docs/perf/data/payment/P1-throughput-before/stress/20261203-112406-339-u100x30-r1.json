@@ -1,0 +1,104 @@
+{
+  "scenario": "P1-throughput",
+  "label": "u100x30-r1",
+  "description": "점주 1명(가맹점 1곳)이 QR을 만들고 이용자가 결제하는 흐름을 이용자 N명이 각자 연속 반복하는 테스트. 결제 금액 1000원 고정.",
+  "focus": "중점: 부하 속 응답 시간(p50·p95·p99)과 지속 처리량, 시스템 실패 0건, 그리고 끝난 뒤 이용자별 원장 대사(잔액 감소 = 완료 결제 수 × 금액).",
+  "environment": {
+    "commit": "1f466e90",
+    "dirty": false,
+    "postgresVersion": "17.12 (Debian 17.12-1.pgdg13+1)",
+    "poolSize": 10,
+    "executedAt": "2026-12-03T11:24:06.339",
+    "javaVersion": "25",
+    "cpus": 10
+  },
+  "conditions": {
+    "users": 100,
+    "iterations": 30,
+    "amount": 1000,
+    "variant": "",
+    "round": 1,
+    "rounds": 3,
+    "owners": 1,
+    "profile": "stress"
+  },
+  "wallMs": 71166.74,
+  "counts": {
+    "COMPLETED": 3000,
+    "BUSINESS_FAIL": 0,
+    "SYSTEM_FAIL": 0
+  },
+  "latencyMs": {
+    "n": 3000,
+    "min": 113.14,
+    "p50": 1129.39,
+    "p95": 2148.34,
+    "p99": 3089.06,
+    "max": 4402.5
+  },
+  "groups": {
+    "qr_create": {
+      "counts": {
+        "COMPLETED": 3000,
+        "BUSINESS_FAIL": 0,
+        "SYSTEM_FAIL": 0
+      },
+      "latencyMs": {
+        "n": 3000,
+        "min": 4.69,
+        "p50": 928.77,
+        "p95": 1894.5,
+        "p99": 2598.12,
+        "max": 3838.68
+      },
+      "throughputRps": 42.15,
+      "systemFailRatePct": 0,
+      "businessFailRatePct": 0,
+      "verdict": {
+        "latencyBasis": "p99",
+        "latencyOk": true,
+        "systemFailOk": true
+      }
+    },
+    "pay": {
+      "counts": {
+        "COMPLETED": 3000,
+        "BUSINESS_FAIL": 0,
+        "SYSTEM_FAIL": 0
+      },
+      "latencyMs": {
+        "n": 3000,
+        "min": 113.14,
+        "p50": 1129.39,
+        "p95": 2148.34,
+        "p99": 3089.06,
+        "max": 4402.5
+      },
+      "throughputRps": 42.15,
+      "systemFailRatePct": 0,
+      "businessFailRatePct": 0,
+      "verdict": {
+        "latencyBasis": "p99",
+        "latencyOk": false,
+        "systemFailOk": true
+      }
+    }
+  },
+  "verdict": {
+    "passed": false,
+    "latencyOk": false,
+    "systemFailOk": true,
+    "allStartedOk": "해당 없음",
+    "ledgerOk": true
+  },
+  "checks": {
+    "invariantsOk": true,
+    "ledgerMismatchUsers": 0,
+    "serverCompletedTotal": 3000,
+    "clientCompletedTotal": 3000,
+    "payTimeouts": {
+      "lockWaitExceeded503": 0,
+      "txTimeExceeded408": 0
+    }
+  }
+}

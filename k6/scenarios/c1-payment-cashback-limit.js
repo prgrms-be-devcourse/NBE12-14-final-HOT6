@@ -7,7 +7,7 @@ import { jsonField, jsonParams, requiredEnv, uuidv4 } from '../lib/request.js';
 import { createResultCounters, record } from '../lib/tags.js';
 import { TREND_STATS } from '../lib/thresholds.js';
 
-// r1-payment-limit.js 와 같은 단계 구성이고, 적립 대상 점주(load-cb-owner*)와 예산이 준비된 상태에서 건다.
+// m1-payment-limit.js 와 같은 단계 구성이고, 적립 대상 점주(load-cb-owner*)와 예산이 준비된 상태에서 건다.
 // 예산이 중간에 바닥나면 이후 결제는 적립 없이 끝나 한계가 달라 보이므로 월 배정을 넉넉하게 둔다(cashback_seed.py --monthly).
 const DOMAIN = 'cashback';
 const GROUP = 'C1';

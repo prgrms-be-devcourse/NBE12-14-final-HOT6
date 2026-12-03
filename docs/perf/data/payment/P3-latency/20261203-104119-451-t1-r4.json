@@ -1,0 +1,72 @@
+{
+  "scenario": "payment/P3-latency",
+  "label": "t1-r4",
+  "description": "같은 지갑에서 서로 다른 QR 1개를 동시에 결제하는 테스트(잔액은 절반만 낼 만큼).",
+  "focus": "중점: 잔액을 넘겨 쓰지 않는가와 응답 시간. 잔액만큼만 완료되고 나머지는 WAL-004, 잔액 0(음수 없음), 지갑 락 때문에 스레드가 늘수록 느려지는 정도.",
+  "environment": {
+    "commit": "1f466e90",
+    "dirty": false,
+    "postgresVersion": "17.12 (Debian 17.12-1.pgdg13+1)",
+    "poolSize": 10,
+    "executedAt": "2026-12-03T10:41:19.451375",
+    "javaVersion": "25",
+    "cpus": 10
+  },
+  "conditions": {
+    "threads": 1,
+    "amount": 10000,
+    "lockTimeoutMs": 2000,
+    "txTimeoutSeconds": 3,
+    "variant": "",
+    "run": "20261203-after-1",
+    "proxy": true,
+    "lock_log": false,
+    "round": 4,
+    "rounds": 5
+  },
+  "wallMs": 35.32,
+  "counts": {
+    "COMPLETED": 1
+  },
+  "latencyMs": {
+    "n": 1,
+    "min": 35.28,
+    "p50": 35.28,
+    "p95": 35.28,
+    "max": 35.28
+  },
+  "groups": {
+    "pay": {
+      "counts": {
+        "COMPLETED": 1
+      },
+      "latencyMs": {
+        "n": 1,
+        "min": 35.28,
+        "p50": 35.28,
+        "p95": 35.28,
+        "max": 35.28
+      }
+    }
+  },
+  "checks": {
+    "invariantsOk": true,
+    "completed": 1,
+    "expectedCompleted": 1,
+    "debitLines": 1,
+    "balance": 0,
+    "throughput_rps": 28.31,
+    "ms_per_req": 35.32,
+    "error_rate_pct": 0.0,
+    "pool_pending_max": 0,
+    "pool_active_max": 0,
+    "pool_size": 10,
+    "pool_samples": 1,
+    "lock_wait_ratio_pct": null,
+    "lock_wait_sample_pct": null,
+    "db_samples": 2,
+    "deadlocks": 0,
+    "top_blockers": []
+  },
+  "exampleMessages": {}
+}
