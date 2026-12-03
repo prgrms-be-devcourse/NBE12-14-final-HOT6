@@ -17,6 +17,7 @@ import com.back.nbe1214finalhot6.domain.wallet.entity.Wallet;
 import com.back.nbe1214finalhot6.domain.wallet.exception.WalletErrorCode;
 import com.back.nbe1214finalhot6.domain.wallet.repository.WalletRepository;
 import com.back.nbe1214finalhot6.domain.wallet.service.RefundService;
+import com.back.nbe1214finalhot6.domain.wallet.service.WalletLockTimeout;
 import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.time.LocalDateTime;
@@ -48,6 +49,7 @@ public class WithdrawalService {
   private final WalletRepository walletRepository;
   private final CashbackEarningRepository earningRepository;
   private final RefundService refundService;
+  private final WalletLockTimeout lockTimeout;
   private final CashbackService cashbackService;
   private final WithdrawnUserAnonymizer anonymizer;
   private final Clock clock;
@@ -72,11 +74,15 @@ public class WithdrawalService {
    *
    * @param expectedRefundAmount 미리보기에서 확인한 환불 예정액. 실행 시점의 금액이 다르면 AUTH-008(409)로 거절해 다시 확인하게 한다
    * @param idempotencyKey 멱등키. 환불 서비스의 멱등키를 이 값으로 정해서, 같은 요청이 중복으로 환불되지 않게 한다
+   * <p>시간 제한은 충전·환불과 같다(트랜잭션 3초, 락 대기 2초). 환불은 이 트랜잭션에 합류하므로 이 메서드의 제한이 적용된다.
+   *
    * @throws BusinessException 점주·운영자(AUTH-007), 이미 탈퇴(AUTH-004 또는 WAL-002), 금액이 달라짐(AUTH-008)
    */
-  @Transactional
+  @Transactional(timeoutString = "${wallet.tx-timeout-seconds:3}")
   public WithdrawalResult settle(
       Long userId, Long walletId, long expectedRefundAmount, String idempotencyKey) {
+    // 첫 락(지갑 행)을 잡기 전에 건다. 이 트랜잭션에만 적용되고 끝나면 풀린다
+    lockTimeout.applyToCurrentTransaction();
     User user = requireWithdrawable(userId);
 
     // 1. 지갑 행 잠금. 이 트랜잭션에서 지갑을 가장 먼저 읽는 곳이어야 최신 잔액을 본다

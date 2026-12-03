@@ -81,6 +81,9 @@ tasks.register('perfTest', Test) {
     systemProperty 'perf.threads', findProperty('perfThreads') ?: '2,10,50'
     systemProperty 'perf.rounds', findProperty('perfRounds') ?: '5'
     systemProperty 'perf.variant', findProperty('perfVariant') ?: ''
+    // 지갑 시간 제한을 끄고 개선 전 동작으로 재현할 때: -PperfWalletLockTimeoutMs=0 -PperfWalletTxTimeoutSeconds=-1 (-PperfVariant 로 이름도 붙인다)
+    if (findProperty('perfWalletLockTimeoutMs') != null) systemProperty 'wallet.lock-timeout-ms', findProperty('perfWalletLockTimeoutMs')
+    if (findProperty('perfWalletTxTimeoutSeconds') != null) systemProperty 'wallet.tx-timeout-seconds', findProperty('perfWalletTxTimeoutSeconds')
     // 문장 계측(진단 실행 전용): -PperfProxy=true. 지연·TPS 를 재는 실행에서는 켜지 않는다
     systemProperty 'perf.proxy', findProperty('perfProxy') ?: 'false'
     // 락 대기 시간 직접 측정(DB 로그): -PperfLockLog=true. 측정 연결마다 log_lock_waits 를 켜고 임계값을 낮춘다(측정 DB 만 영향). 이 실행의 지연·TPS 는 쓰지 않는다
