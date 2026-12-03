@@ -22,8 +22,9 @@ cpus="${NUMBER_OF_PROCESSORS:-$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/nu
 pool_size="${POOL_SIZE:-10}"
 
 # k6는 결과 파일의 폴더를 만들지 못한다. git에 올리지 않는 연습 실행(smoke, small) 결과 폴더를 미리 만든다.
-mkdir -p build/k6-practice/M1-payment build/k6-practice/C1-payment-cashback build/k6-practice/WK1-wallet-mixed build/k6-practice/WK2-wallet-hot build/k6-practice/WK3-wallet-home build/k6-practice/Q1-qr
+mkdir -p build/k6-practice/M1-payment build/k6-practice/C1-payment-cashback build/k6-practice/WK1-wallet-mixed build/k6-practice/WK2-wallet-hot build/k6-practice/WK3-wallet-home build/k6-practice/AU1-login build/k6-practice/Q1-qr
 mkdir -p docs/perf/data/wallet/WK/WK3-wallet-home/measure docs/perf/data/wallet/WK/WK3-wallet-home/stress docs/perf/data/wallet/WK/WK3-wallet-home/limit
+mkdir -p docs/perf/data/auth/AU/AU1-login/measure docs/perf/data/auth/AU/AU1-login/stress docs/perf/data/auth/AU/AU1-login/limit
 mkdir -p docs/perf/data/qr/Q1/Q1-qr/measure docs/perf/data/qr/Q1/Q1-qr/stress docs/perf/data/reconciliation/R4/R4-consistency/after
 
 exec k6 run \
