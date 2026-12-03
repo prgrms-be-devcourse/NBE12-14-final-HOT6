@@ -1,0 +1,58 @@
+{
+  "scenario": "P2-result",
+  "label": "t50-r5",
+  "description": "같은 QR을 서로 다른 지갑 50개가 동시에 결제하는 테스트.",
+  "focus": "중점: QR이 한 번만 쓰이는가. 1건만 완료되고 나머지는 QR-003, 전체 차감 1회, QR 상태 USED.",
+  "environment": {
+    "commit": "a1c6293",
+    "dirty": false,
+    "postgresVersion": "17.12 (Debian 17.12-1.pgdg13+1)",
+    "poolSize": 10,
+    "executedAt": "2026-12-02T11:32:26.810767",
+    "javaVersion": "25",
+    "cpus": 10
+  },
+  "conditions": {
+    "threads": 50,
+    "amount": 10000,
+    "variant": "",
+    "round": 5,
+    "rounds": 5
+  },
+  "wallMs": 113.93,
+  "counts": {
+    "COMPLETED": 1,
+    "QR-003": 49
+  },
+  "latencyMs": {
+    "n": 50,
+    "min": 36.64,
+    "p50": 97.42,
+    "p95": 113.03,
+    "max": 113.3
+  },
+  "groups": {
+    "pay": {
+      "counts": {
+        "COMPLETED": 1,
+        "QR-003": 49
+      },
+      "latencyMs": {
+        "n": 50,
+        "min": 36.64,
+        "p50": 97.42,
+        "p95": 113.03,
+        "max": 113.3
+      }
+    }
+  },
+  "checks": {
+    "invariantsOk": true,
+    "completedByQr": 1,
+    "debitLinesAllWallets": 1,
+    "qrStatus": "USED"
+  },
+  "exampleMessages": {
+    "QR-003": "이미 사용된 QR 코드입니다"
+  }
+}

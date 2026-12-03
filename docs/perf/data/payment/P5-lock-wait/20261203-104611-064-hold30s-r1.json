@@ -1,0 +1,76 @@
+{
+  "scenario": "payment/P5-lock-wait",
+  "label": "hold30s-r1",
+  "description": "다른 트랜잭션이 지갑 락을 30초 쥐고 있을 때 같은 지갑 결제 5건이 얼마나 기다리는지 보는 테스트.",
+  "focus": "중점: 락 대기 상한(2000ms)이 있어 락을 오래 쥐어도 결제가 상한 근처에서 PAY-005 로 끝나고 돈은 그대로인가(개선 후).",
+  "environment": {
+    "commit": "1f466e90",
+    "dirty": false,
+    "postgresVersion": "17.12 (Debian 17.12-1.pgdg13+1)",
+    "poolSize": 10,
+    "executedAt": "2026-12-03T10:46:11.064903",
+    "javaVersion": "25",
+    "cpus": 10
+  },
+  "conditions": {
+    "holdMillis": 30000,
+    "payments": 5,
+    "payStartDelayMillis": 200,
+    "lockTimeoutMs": 2000,
+    "txTimeoutSeconds": 3,
+    "round": 1,
+    "rounds": 1
+  },
+  "wallMs": 30017.97,
+  "counts": {
+    "HELD": 1,
+    "PAY-005": 5
+  },
+  "latencyMs": {
+    "n": 6,
+    "min": 2072.8,
+    "p50": 2073.26,
+    "p95": 30016.99,
+    "max": 30016.99
+  },
+  "groups": {
+    "holder": {
+      "counts": {
+        "HELD": 1
+      },
+      "latencyMs": {
+        "n": 1,
+        "min": 30016.99,
+        "p50": 30016.99,
+        "p95": 30016.99,
+        "max": 30016.99
+      }
+    },
+    "pay": {
+      "counts": {
+        "PAY-005": 5
+      },
+      "latencyMs": {
+        "n": 5,
+        "min": 2072.8,
+        "p50": 2073.26,
+        "p95": 2074.74,
+        "max": 2074.74
+      }
+    }
+  },
+  "checks": {
+    "invariantsOk": true,
+    "mode": "capped",
+    "completed": 0,
+    "failed": 5,
+    "lockTimeouts": 5,
+    "balance": 50000,
+    "expectedBalance": 50000,
+    "maxPayMs": 2074.74,
+    "expectedMaxWaitMs": 3000
+  },
+  "exampleMessages": {
+    "PAY-005": "요청이 많아 처리하지 못했습니다. 잠시 후 다시 시도해 주세요"
+  }
+}

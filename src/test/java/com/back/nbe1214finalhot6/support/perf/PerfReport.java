@@ -19,7 +19,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
  * 측정 1회(시나리오 1개 × 조건 1개 × 라운드 1개)를 JSON 파일로 남기고 콘솔에 한 줄 요약을 찍는다.
  *
  * <p>파일 위치: {@code <perf.outputDir>/<시나리오>/<실행일시>-<라벨>.json}. {@code perf.outputDir} 은 perfTest 작업이
- * {@code docs/perf/data} 로 넘긴다. 없으면(IDE 에서 바로 실행 등) {@code build/perf-results} 에 저장해 문서 폴더를 어지럽히지 않는다.
+ * {@code docs/perf/data/payment} 로 넘긴다. 없으면(IDE 에서 바로 실행 등) {@code build/perf-results} 에 저장해 문서 폴더를 어지럽히지 않는다.
  *
  * <p>같은 조건으로 다시 재현할 수 있게 커밋 해시, 커밋하지 않은 수정 여부, PostgreSQL 버전, 커넥션 풀 크기, 실행 일시를 함께 남긴다.
  */
@@ -32,6 +32,14 @@ public final class PerfReport {
   /** 측정 환경. 측정 대상 코드·DB·풀을 식별한다. */
   public record Environment(
       String commit, boolean dirty, String postgresVersion, int poolSize, LocalDateTime executedAt) {}
+
+  /**
+   * 파일 맨 위에 적는 설명. description 은 어떤 테스트인지, focus 는 가장 중점이 되는 확인 사항이다. JSON 에는 주석이 없어 필드로 남긴다.
+   */
+  public record About(String description, String focus) {
+
+    public static final About NONE = new About(null, null);
+  }
 
   /** 지금 실행 중인 테스트 컨텍스트의 환경을 읽는다. */
   public static Environment environment(DataSource dataSource) {
@@ -61,6 +69,7 @@ public final class PerfReport {
    * @param label 이 실행을 구분하는 짧은 이름(예: t10-r3 = 스레드 10, 3라운드)
    * @param conditions 실행 조건(스레드 수, 라운드, 예열 여부 등)
    * @param checks 불변 조건 확인 결과(예: paymentRows=1, balanceOk=true)
+   * @param about 파일 맨 위에 적을 설명(없으면 {@link About#NONE})
    * @return 저장한 파일 경로
    */
   public static Path save(
@@ -69,8 +78,20 @@ public final class PerfReport {
       Map<String, ?> conditions,
       RunResult result,
       Map<String, ?> checks,
+      Environment env,
+      About about) {
+    return save(outputDir(), scenario, label, conditions, result, checks, env, about);
+  }
+
+  /** 설명(About) 없이 저장한다. 설명은 선택이라, 이 메서드로 만든 파일에는 description·focus 가 나오지 않는다. */
+  public static Path save(
+      String scenario,
+      String label,
+      Map<String, ?> conditions,
+      RunResult result,
+      Map<String, ?> checks,
       Environment env) {
-    return save(outputDir(), scenario, label, conditions, result, checks, env);
+    return save(scenario, label, conditions, result, checks, env, About.NONE);
   }
 
   static Path save(
@@ -81,7 +102,19 @@ public final class PerfReport {
       RunResult result,
       Map<String, ?> checks,
       Environment env) {
-    Map<String, Object> doc = toDocument(scenario, label, conditions, result, checks, env);
+    return save(baseDir, scenario, label, conditions, result, checks, env, About.NONE);
+  }
+
+  static Path save(
+      Path baseDir,
+      String scenario,
+      String label,
+      Map<String, ?> conditions,
+      RunResult result,
+      Map<String, ?> checks,
+      Environment env,
+      About about) {
+    Map<String, Object> doc = toDocument(scenario, label, conditions, result, checks, env, about);
     Path file = baseDir.resolve(scenario).resolve(FILE_TIME.format(env.executedAt()) + "-" + label + ".json");
     try {
       Files.createDirectories(file.getParent());
@@ -99,7 +132,8 @@ public final class PerfReport {
       Map<String, ?> conditions,
       RunResult result,
       Map<String, ?> checks,
-      Environment env) {
+      Environment env,
+      About about) {
     Map<String, Object> environment = new LinkedHashMap<>();
     environment.put("commit", env.commit());
     environment.put("dirty", env.dirty());
@@ -120,6 +154,12 @@ public final class PerfReport {
     Map<String, Object> doc = new LinkedHashMap<>();
     doc.put("scenario", scenario);
     doc.put("label", label);
+    if (about != null && about.description() != null) {
+      doc.put("description", about.description());
+    }
+    if (about != null && about.focus() != null) {
+      doc.put("focus", about.focus());
+    }
     doc.put("environment", environment);
     doc.put("conditions", conditions);
     doc.put("wallMs", result.wallMillis());

@@ -1,0 +1,68 @@
+{
+  "scenario": "P5-lock-wait",
+  "label": "hold30s-r1",
+  "description": "다른 트랜잭션이 지갑 락을 30초 쥐고 있을 때 같은 지갑 결제 5건이 얼마나 기다리는지 보는 테스트.",
+  "focus": "중점: 락 대기 상한이 없어 결제 응답이 락 보유 시간을 그대로 따라가는가(타임아웃 없음 기준값).",
+  "environment": {
+    "commit": "a1c6293",
+    "dirty": false,
+    "postgresVersion": "17.12 (Debian 17.12-1.pgdg13+1)",
+    "poolSize": 10,
+    "executedAt": "2026-12-02T11:34:06.579671",
+    "javaVersion": "25",
+    "cpus": 10
+  },
+  "conditions": {
+    "holdMillis": 30000,
+    "payments": 5,
+    "payStartDelayMillis": 200,
+    "round": 1,
+    "rounds": 1
+  },
+  "wallMs": 30285.51,
+  "counts": {
+    "COMPLETED": 5,
+    "HELD": 1
+  },
+  "latencyMs": {
+    "n": 6,
+    "min": 29929.58,
+    "p50": 30006.94,
+    "p95": 30084.41,
+    "max": 30084.41
+  },
+  "groups": {
+    "holder": {
+      "counts": {
+        "HELD": 1
+      },
+      "latencyMs": {
+        "n": 1,
+        "min": 30025.24,
+        "p50": 30025.24,
+        "p95": 30025.24,
+        "max": 30025.24
+      }
+    },
+    "pay": {
+      "counts": {
+        "COMPLETED": 5
+      },
+      "latencyMs": {
+        "n": 5,
+        "min": 29929.58,
+        "p50": 30006.94,
+        "p95": 30084.41,
+        "max": 30084.41
+      }
+    }
+  },
+  "checks": {
+    "invariantsOk": true,
+    "completed": 5,
+    "balance": 0,
+    "minPayMs": 29929.58,
+    "expectedMinWaitMs": 29800
+  },
+  "exampleMessages": {}
+}

@@ -1,0 +1,76 @@
+{
+  "scenario": "payment/P3-latency",
+  "label": "t50-r4",
+  "description": "같은 지갑에서 서로 다른 QR 50개를 동시에 결제하는 테스트(잔액은 절반만 낼 만큼).",
+  "focus": "중점: 잔액을 넘겨 쓰지 않는가와 응답 시간. 잔액만큼만 완료되고 나머지는 WAL-004, 잔액 0(음수 없음), 지갑 락 때문에 스레드가 늘수록 느려지는 정도.",
+  "environment": {
+    "commit": "1f466e90",
+    "dirty": false,
+    "postgresVersion": "17.12 (Debian 17.12-1.pgdg13+1)",
+    "poolSize": 10,
+    "executedAt": "2026-12-03T10:40:26.117777",
+    "javaVersion": "25",
+    "cpus": 10
+  },
+  "conditions": {
+    "threads": 50,
+    "amount": 10000,
+    "lockTimeoutMs": 2000,
+    "txTimeoutSeconds": 3,
+    "variant": "",
+    "run": "20261203-after-1",
+    "proxy": false,
+    "lock_log": false,
+    "round": 4,
+    "rounds": 5
+  },
+  "wallMs": 451.18,
+  "counts": {
+    "COMPLETED": 25,
+    "WAL-004": 25
+  },
+  "latencyMs": {
+    "n": 50,
+    "min": 33.07,
+    "p50": 399.76,
+    "p95": 447.51,
+    "max": 450.67
+  },
+  "groups": {
+    "pay": {
+      "counts": {
+        "COMPLETED": 25,
+        "WAL-004": 25
+      },
+      "latencyMs": {
+        "n": 50,
+        "min": 33.07,
+        "p50": 399.76,
+        "p95": 447.51,
+        "max": 450.67
+      }
+    }
+  },
+  "checks": {
+    "invariantsOk": true,
+    "completed": 25,
+    "expectedCompleted": 25,
+    "debitLines": 25,
+    "balance": 0,
+    "throughput_rps": 110.82,
+    "ms_per_req": 9.02,
+    "error_rate_pct": 0.0,
+    "pool_pending_max": 39,
+    "pool_active_max": 10,
+    "pool_size": 10,
+    "pool_samples": 10,
+    "lock_wait_ratio_pct": 94.97,
+    "lock_wait_sample_pct": 100.0,
+    "db_samples": 22,
+    "deadlocks": 0,
+    "top_blockers": ["Blocker[pair=select w1_0.id,w1_0.balance,w1_0.cashback_balance,w1_0.pending_cashback,w1_0.status,w1_0.updated_at, <- select w1_0.id,w1_0.balance,w1_0.cashback_balance,w1_0.pending_cashback,w1_0.status,w1_0.updated_at,, count=142]", "Blocker[pair=select m1_0.id,m1_0.address,m1_0.cashback_eligible,m1_0.created_at,m1_0.latitude,m1_0.longitude,m1_0 <- select w1_0.id,w1_0.balance,w1_0.cashback_balance,w1_0.pending_cashback,w1_0.status,w1_0.updated_at,, count=5]", "Blocker[pair=update cashback_monthly_budget cmb1_0 set status=$1,stop_scheduled_at=$2 where cmb1_0.budget_year=$3 <- select w1_0.id,w1_0.balance,w1_0.cashback_balance,w1_0.pending_cashback,w1_0.status,w1_0.updated_at,, count=3]"]
+  },
+  "exampleMessages": {
+    "WAL-004": "데브머니 잔액이 부족합니다"
+  }
+}

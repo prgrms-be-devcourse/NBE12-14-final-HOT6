@@ -1,0 +1,75 @@
+{
+  "scenario": "payment/P2-result",
+  "label": "t2-r1",
+  "description": "같은 QR을 서로 다른 지갑 2개가 동시에 결제하는 테스트.",
+  "focus": "중점: QR이 한 번만 쓰이는가. 1건만 완료되고 나머지는 QR-003, 전체 차감 1회, QR 상태 USED.",
+  "environment": {
+    "commit": "1f466e90",
+    "dirty": false,
+    "postgresVersion": "17.12 (Debian 17.12-1.pgdg13+1)",
+    "poolSize": 10,
+    "executedAt": "2026-12-03T10:40:13.547832",
+    "javaVersion": "25",
+    "cpus": 10
+  },
+  "conditions": {
+    "threads": 2,
+    "amount": 10000,
+    "lockTimeoutMs": 2000,
+    "txTimeoutSeconds": 3,
+    "variant": "",
+    "run": "20261203-after-1",
+    "proxy": false,
+    "lock_log": false,
+    "round": 1,
+    "rounds": 5
+  },
+  "wallMs": 73.57,
+  "counts": {
+    "COMPLETED": 1,
+    "QR-003": 1
+  },
+  "latencyMs": {
+    "n": 2,
+    "min": 66.95,
+    "p50": 66.95,
+    "p95": 73.51,
+    "max": 73.51
+  },
+  "groups": {
+    "pay": {
+      "counts": {
+        "COMPLETED": 1,
+        "QR-003": 1
+      },
+      "latencyMs": {
+        "n": 2,
+        "min": 66.95,
+        "p50": 66.95,
+        "p95": 73.51,
+        "max": 73.51
+      }
+    }
+  },
+  "checks": {
+    "invariantsOk": true,
+    "completedByQr": 1,
+    "debitLinesAllWallets": 1,
+    "qrStatus": "USED",
+    "throughput_rps": 27.18,
+    "ms_per_req": 36.78,
+    "error_rate_pct": 0.0,
+    "pool_pending_max": 0,
+    "pool_active_max": 2,
+    "pool_size": 10,
+    "pool_samples": 2,
+    "lock_wait_ratio_pct": 100.0,
+    "lock_wait_sample_pct": 100.0,
+    "db_samples": 4,
+    "deadlocks": 0,
+    "top_blockers": ["Blocker[pair=select cml1_0.used_amount from cashback_monthly_limit cml1_0 where cml1_0.wallet_id=$1 and cml1_0.li <- update qr_code qc1_0 set status='USED',used_at=$1 where qc1_0.token=$2 and qc1_0.status='WAITING' an, count=1]", "Blocker[pair=SELECT c.oid, a.attnum, a.attname, c.relname, n.nspname, a.attnotnull OR (t.typtype = 'd' AND t.typn <- update qr_code qc1_0 set status='USED',used_at=$1 where qc1_0.token=$2 and qc1_0.status='WAITING' an, count=1]", "Blocker[pair=update wallet set balance=$1,cashback_balance=$2,pending_cashback=$3,status=$4,updated_at=$5,user_id <- update qr_code qc1_0 set status='USED',used_at=$1 where qc1_0.token=$2 and qc1_0.status='WAITING' an, count=1]"]
+  },
+  "exampleMessages": {
+    "QR-003": "이미 사용된 QR 코드입니다"
+  }
+}

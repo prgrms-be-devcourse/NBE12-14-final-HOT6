@@ -19,6 +19,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.concurrent.atomic.AtomicInteger;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -36,6 +37,7 @@ public class DailySettlementService {
   private final MerchantSalesRepository merchantSalesRepository;
   private final DailySettlementRepository settlementRepository;
   private final DailySettlementProcessor processor;
+  private final SettlementBatchExecutor batchExecutor;
   private final Clock clock;
 
   /**
@@ -108,36 +110,34 @@ public class DailySettlementService {
         .findCarryTargets(date.minusDays(1))
         .forEach(previous -> targets.add(previous.getMerchantId()));
 
-    int created = 0;
-    int skipped = 0;
-    int failed = 0;
-    for (Long merchantId : targets) {
-      try {
-        boolean isNew =
-            processor.settleOne(
-                merchantId,
-                date,
-                payments.getOrDefault(merchantId, 0L),
-                cancels.getOrDefault(merchantId, 0L));
-        if (isNew) {
-          created++;
-        } else {
-          skipped++;
-        }
-      } catch (DataIntegrityViolationException e) {
-        // 동시에 실행되어 이미 저장된 경우만 건너뛰고, 그 밖의 무결성 오류는 실패로 센다
-        if (settlementRepository.existsByMerchantIdAndSettlementDate(merchantId, date)) {
-          skipped++;
-        } else {
-          failed++;
-          log.error("일 정산 무결성 오류 merchantId={}, date={}", merchantId, date, e);
-        }
-      } catch (RuntimeException e) {
-        failed++;
-        log.error("일 정산 실패 merchantId={}, date={}", merchantId, date, e);
-      }
-    }
-    return new SettlementRunResult(date, created, skipped, failed);
+    AtomicInteger created = new AtomicInteger();
+    AtomicInteger skipped = new AtomicInteger();
+    AtomicInteger failed = new AtomicInteger();
+    batchExecutor.forEach(
+        targets,
+        merchantId -> {
+          try {
+            boolean isNew =
+                processor.settleOne(
+                    merchantId,
+                    date,
+                    payments.getOrDefault(merchantId, 0L),
+                    cancels.getOrDefault(merchantId, 0L));
+            (isNew ? created : skipped).incrementAndGet();
+          } catch (DataIntegrityViolationException e) {
+            // 동시에 실행되어 이미 저장된 경우만 건너뛰고, 그 밖의 무결성 오류는 실패로 센다
+            if (settlementRepository.existsByMerchantIdAndSettlementDate(merchantId, date)) {
+              skipped.incrementAndGet();
+            } else {
+              failed.incrementAndGet();
+              log.error("일 정산 무결성 오류 merchantId={}, date={}", merchantId, date, e);
+            }
+          } catch (RuntimeException e) {
+            failed.incrementAndGet();
+            log.error("일 정산 실패 merchantId={}, date={}", merchantId, date, e);
+          }
+        });
+    return new SettlementRunResult(date, created.get(), skipped.get(), failed.get());
   }
 
   private Map<Long, Long> toMap(List<MerchantSales> sales) {
