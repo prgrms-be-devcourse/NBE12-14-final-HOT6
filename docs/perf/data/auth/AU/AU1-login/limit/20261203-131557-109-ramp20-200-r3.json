@@ -1,0 +1,314 @@
+{
+  "scenario": "AU1-login",
+  "label": "ramp20-200-r3",
+  "description": "로그인의 도착률을 단계적으로 올려 가며 한계 TPS 를 찾는 테스트(로컬 백엔드).",
+  "focus": "중점: 단계별 p99 3초, 시스템 실패 0건, 계획 도착 건수의 95% 시작을 처음 넘기는 단계, 서버 CPU.",
+  "environment": {
+    "commit": "a8445c88",
+    "dirty": false,
+    "postgresVersion": "17.11 (Debian 17.11-1.pgdg13+2)",
+    "poolSize": 10,
+    "executedAt": "2026-12-03T13:15:57.108",
+    "javaVersion": "27.0.1.0.3",
+    "cpus": 8
+  },
+  "conditions": {
+    "users": 100,
+    "amount": null,
+    "variant": "",
+    "rates": [
+      20,
+      40,
+      60,
+      80,
+      100,
+      120,
+      140,
+      160,
+      180,
+      200
+    ],
+    "stepSec": 30,
+    "round": 3,
+    "rounds": 3
+  },
+  "wallMs": 113972.68,
+  "counts": {
+    "COMPLETED": 4650,
+    "BUSINESS_FAIL": 0,
+    "SYSTEM_FAIL": 2
+  },
+  "groups": {
+    "login": {
+      "counts": {
+        "COMPLETED": 4650,
+        "BUSINESS_FAIL": 0,
+        "SYSTEM_FAIL": 2
+      }
+    }
+  },
+  "limit": {
+    "status": "reached",
+    "limitTps": 40,
+    "limitAchievedRps": 39.67,
+    "firstFailedTargetRps": 60,
+    "note": "60/s 단계에서 처음 기준 초과 (p99 3000ms, 시스템 실패 0건, 도착 대비 시작 95% 이상)",
+    "valid": true,
+    "businessFailTotal": 0
+  },
+  "steps": [
+    {
+      "step": 0,
+      "targetRps": 20,
+      "plannedRequests": 600,
+      "achievedRps": 19.97,
+      "passed": true,
+      "apis": {
+        "login": {
+          "counts": {
+            "COMPLETED": 599,
+            "BUSINESS_FAIL": 0,
+            "SYSTEM_FAIL": 0
+          },
+          "latencyMs": {
+            "n": 599,
+            "p99": "측정하지 않음 (표본 부족, n=599)",
+            "max": 104.66
+          },
+          "latencyBasis": "max",
+          "latencyOk": true,
+          "systemFailOk": true,
+          "arrivalOk": true
+        }
+      }
+    },
+    {
+      "step": 1,
+      "targetRps": 40,
+      "plannedRequests": 1200,
+      "achievedRps": 39.67,
+      "passed": true,
+      "apis": {
+        "login": {
+          "counts": {
+            "COMPLETED": 1190,
+            "BUSINESS_FAIL": 0,
+            "SYSTEM_FAIL": 0
+          },
+          "latencyMs": {
+            "n": 1190,
+            "p99": 142.79,
+            "max": 340.34
+          },
+          "latencyBasis": "p99",
+          "latencyOk": true,
+          "systemFailOk": true,
+          "arrivalOk": true
+        }
+      }
+    },
+    {
+      "step": 2,
+      "targetRps": 60,
+      "plannedRequests": 1800,
+      "achievedRps": 59.67,
+      "passed": false,
+      "apis": {
+        "login": {
+          "counts": {
+            "COMPLETED": 1790,
+            "BUSINESS_FAIL": 0,
+            "SYSTEM_FAIL": 0
+          },
+          "latencyMs": {
+            "n": 1790,
+            "p99": 3069.58,
+            "max": 5272.6
+          },
+          "latencyBasis": "p99",
+          "latencyOk": false,
+          "systemFailOk": true,
+          "arrivalOk": true
+        }
+      }
+    },
+    {
+      "step": 3,
+      "targetRps": 80,
+      "plannedRequests": 2400,
+      "achievedRps": 35.7,
+      "passed": false,
+      "apis": {
+        "login": {
+          "counts": {
+            "COMPLETED": 1071,
+            "BUSINESS_FAIL": 0,
+            "SYSTEM_FAIL": 2
+          },
+          "latencyMs": {
+            "n": 1073,
+            "p99": 7796.76,
+            "max": 10000.57
+          },
+          "latencyBasis": "p99",
+          "latencyOk": false,
+          "systemFailOk": false,
+          "arrivalOk": false
+        }
+      }
+    },
+    {
+      "step": 4,
+      "targetRps": 100,
+      "plannedRequests": 3000,
+      "achievedRps": 0,
+      "passed": false,
+      "apis": {
+        "login": {
+          "counts": {
+            "COMPLETED": 0,
+            "BUSINESS_FAIL": 0,
+            "SYSTEM_FAIL": 0
+          },
+          "latencyMs": {
+            "n": 0,
+            "p99": "측정하지 않음 (표본 부족, n=0)",
+            "max": 0
+          },
+          "latencyBasis": "max",
+          "latencyOk": true,
+          "systemFailOk": true,
+          "arrivalOk": false
+        }
+      }
+    },
+    {
+      "step": 5,
+      "targetRps": 120,
+      "plannedRequests": 3600,
+      "achievedRps": 0,
+      "passed": false,
+      "apis": {
+        "login": {
+          "counts": {
+            "COMPLETED": 0,
+            "BUSINESS_FAIL": 0,
+            "SYSTEM_FAIL": 0
+          },
+          "latencyMs": {
+            "n": 0,
+            "p99": "측정하지 않음 (표본 부족, n=0)",
+            "max": 0
+          },
+          "latencyBasis": "max",
+          "latencyOk": true,
+          "systemFailOk": true,
+          "arrivalOk": false
+        }
+      }
+    },
+    {
+      "step": 6,
+      "targetRps": 140,
+      "plannedRequests": 4200,
+      "achievedRps": 0,
+      "passed": false,
+      "apis": {
+        "login": {
+          "counts": {
+            "COMPLETED": 0,
+            "BUSINESS_FAIL": 0,
+            "SYSTEM_FAIL": 0
+          },
+          "latencyMs": {
+            "n": 0,
+            "p99": "측정하지 않음 (표본 부족, n=0)",
+            "max": 0
+          },
+          "latencyBasis": "max",
+          "latencyOk": true,
+          "systemFailOk": true,
+          "arrivalOk": false
+        }
+      }
+    },
+    {
+      "step": 7,
+      "targetRps": 160,
+      "plannedRequests": 4800,
+      "achievedRps": 0,
+      "passed": false,
+      "apis": {
+        "login": {
+          "counts": {
+            "COMPLETED": 0,
+            "BUSINESS_FAIL": 0,
+            "SYSTEM_FAIL": 0
+          },
+          "latencyMs": {
+            "n": 0,
+            "p99": "측정하지 않음 (표본 부족, n=0)",
+            "max": 0
+          },
+          "latencyBasis": "max",
+          "latencyOk": true,
+          "systemFailOk": true,
+          "arrivalOk": false
+        }
+      }
+    },
+    {
+      "step": 8,
+      "targetRps": 180,
+      "plannedRequests": 5400,
+      "achievedRps": 0,
+      "passed": false,
+      "apis": {
+        "login": {
+          "counts": {
+            "COMPLETED": 0,
+            "BUSINESS_FAIL": 0,
+            "SYSTEM_FAIL": 0
+          },
+          "latencyMs": {
+            "n": 0,
+            "p99": "측정하지 않음 (표본 부족, n=0)",
+            "max": 0
+          },
+          "latencyBasis": "max",
+          "latencyOk": true,
+          "systemFailOk": true,
+          "arrivalOk": false
+        }
+      }
+    },
+    {
+      "step": 9,
+      "targetRps": 200,
+      "plannedRequests": 6000,
+      "achievedRps": 0,
+      "passed": false,
+      "apis": {
+        "login": {
+          "counts": {
+            "COMPLETED": 0,
+            "BUSINESS_FAIL": 0,
+            "SYSTEM_FAIL": 0
+          },
+          "latencyMs": {
+            "n": 0,
+            "p99": "측정하지 않음 (표본 부족, n=0)",
+            "max": 0
+          },
+          "latencyBasis": "max",
+          "latencyOk": true,
+          "systemFailOk": true,
+          "arrivalOk": false
+        }
+      }
+    }
+  ],
+  "checks": {
+    "invariantsOk": "측정하지 않음 (k6는 실행 뒤 사후 SQL과 대사로 점검)"
+  }
+}
