@@ -1,0 +1,85 @@
+{
+  "scenario": "settlement/S4/S4-accuracy",
+  "label": "t10-r1",
+  "environment": {
+    "commit": "2057cae",
+    "dirty": true,
+    "postgresVersion": "17.12 (Debian 17.12-1.pgdg13+1)",
+    "poolSize": 10,
+    "executedAt": "2026-12-02T22:21:47.169362900",
+    "javaVersion": "25.0.2",
+    "cpus": 16
+  },
+  "conditions": {
+    "threads": 10,
+    "merchants": 5,
+    "variant": "",
+    "run": "20261202-200000",
+    "proxy": false,
+    "lock_log": false,
+    "round": 1,
+    "rounds": 5
+  },
+  "wallMs": 41.62,
+  "counts": {
+    "CANCELED": 5,
+    "OK": 10
+  },
+  "latencyMs": {
+    "n": 15,
+    "min": 8.17,
+    "p50": 34.64,
+    "p95": 41.5,
+    "max": 41.5
+  },
+  "groups": {
+    "cancel": {
+      "counts": {
+        "CANCELED": 5
+      },
+      "latencyMs": {
+        "n": 5,
+        "min": 8.17,
+        "p50": 8.74,
+        "p95": 8.78,
+        "max": 8.78
+      }
+    },
+    "pay": {
+      "counts": {
+        "OK": 10
+      },
+      "latencyMs": {
+        "n": 10,
+        "min": 32.54,
+        "p50": 36.68,
+        "p95": 41.5,
+        "max": 41.5
+      }
+    }
+  },
+  "checks": {
+    "invariantsOk": true,
+    "payoutAmountsMatch": true,
+    "allPaid": true,
+    "paidOnce": true,
+    "canceled": 5,
+    "cancelsSettledNextMonth": true,
+    "reconciliationNotMatched": [],
+    "monthlyPayoutChecked": 5,
+    "expectedMonthlyPayoutChecked": 5,
+    "throughput_rps": 240.27,
+    "ms_per_req": 4.16,
+    "error_rate_pct": -50.0,
+    "pool_pending_max": 0,
+    "pool_active_max": 2,
+    "pool_size": 10,
+    "pool_samples": 2,
+    "lock_wait_ratio_pct": 80.0,
+    "lock_wait_sample_pct": 100.0,
+    "db_samples": 3,
+    "deadlocks": 0,
+    "top_blockers": ["Blocker[pair=select ms1_0.id,ms1_0.created_at,ms1_0.merchant_id,ms1_0.paid_at,ms1_0.payout_amount,ms1_0.settlemen <- select ms1_0.id,ms1_0.created_at,ms1_0.merchant_id,ms1_0.paid_at,ms1_0.payout_amount,ms1_0.settlemen, count=3]", "Blocker[pair=select a1_0.id,a1_0.balance,a1_0.created_at,a1_0.user_id from account a1_0 where a1_0.user_id=$1 for <- select ms1_0.id,ms1_0.created_at,ms1_0.merchant_id,ms1_0.paid_at,ms1_0.payout_amount,ms1_0.settlemen, count=1]", "Blocker[pair=COMMIT <- select ms1_0.id,ms1_0.created_at,ms1_0.merchant_id,ms1_0.paid_at,ms1_0.payout_amount,ms1_0.settlemen, count=1]"]
+  },
+  "exampleMessages": {}
+}
