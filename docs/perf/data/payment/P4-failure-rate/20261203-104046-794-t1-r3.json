@@ -1,0 +1,73 @@
+{
+  "scenario": "payment/P4-failure-rate",
+  "label": "t1-r3",
+  "description": "이미 완료된 같은 결제를 1개가 동시에 취소하는 테스트.",
+  "focus": "중점: 환급이 한 번만 되는가. 모두 CANCELED 응답(실패 0), 환급 1·잔액 원복·적립 취소 1.",
+  "environment": {
+    "commit": "1f466e90",
+    "dirty": false,
+    "postgresVersion": "17.12 (Debian 17.12-1.pgdg13+1)",
+    "poolSize": 10,
+    "executedAt": "2026-12-03T10:40:46.794975",
+    "javaVersion": "25",
+    "cpus": 10
+  },
+  "conditions": {
+    "threads": 1,
+    "amount": 10000,
+    "lockTimeoutMs": 0,
+    "txTimeoutSeconds": -1,
+    "variant": "",
+    "run": "20261203-before-1",
+    "proxy": true,
+    "lock_log": false,
+    "round": 3,
+    "rounds": 5
+  },
+  "wallMs": 22.86,
+  "counts": {
+    "CANCELED": 1
+  },
+  "latencyMs": {
+    "n": 1,
+    "min": 22.81,
+    "p50": 22.81,
+    "p95": 22.81,
+    "max": 22.81
+  },
+  "groups": {
+    "cancel": {
+      "counts": {
+        "CANCELED": 1
+      },
+      "latencyMs": {
+        "n": 1,
+        "min": 22.81,
+        "p50": 22.81,
+        "p95": 22.81,
+        "max": 22.81
+      }
+    }
+  },
+  "checks": {
+    "invariantsOk": true,
+    "refundLines": 1,
+    "balance": 10000,
+    "expectedBalance": 10000,
+    "canceledPayments": 1,
+    "earningStatus": "CANCELED",
+    "throughput_rps": 43.74,
+    "ms_per_req": 22.86,
+    "error_rate_pct": 0.0,
+    "pool_pending_max": 0,
+    "pool_active_max": 0,
+    "pool_size": 10,
+    "pool_samples": 1,
+    "lock_wait_ratio_pct": 0.0,
+    "lock_wait_sample_pct": 0.0,
+    "db_samples": 2,
+    "deadlocks": 0,
+    "top_blockers": []
+  },
+  "exampleMessages": {}
+}
