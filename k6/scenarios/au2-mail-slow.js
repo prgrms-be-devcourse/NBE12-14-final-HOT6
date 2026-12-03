@@ -22,6 +22,7 @@ const PROFILE = __ENV.PROFILE || 'smoke';
 const USER_START = Number(__ENV.USER_START || 1);
 const ROUND = Number(__ENV.ROUND || 1);
 const ROUNDS = Number(__ENV.ROUNDS || 3);
+const VARIANT = __ENV.VARIANT || ''; // 백엔드 설정을 바꿔 재는 비교 실행의 이름(예: osiv-off)
 
 const PROFILES = {
   smoke: { users: 1, walletRate: 1, mailRate: 1, durationSec: 5, dir: null },
@@ -135,12 +136,12 @@ export function handleSummary(data) {
     run: RUN,
     apis: APIS,
     outDir,
-    label: `d${delay}-w${WALLET_RATE}-m${MAIL_RATE}x${DURATION_SEC}-r${ROUND}`,
+    label: `d${delay}${VARIANT ? `-${VARIANT}` : ''}-w${WALLET_RATE}-m${MAIL_RATE}x${DURATION_SEC}-r${ROUND}`,
     description: `메일 한 통에 ${delay}초가 걸리는 가짜 메일 서버에서, 지갑 조회와 가입 인증번호 받기를 함께 보내는 측정 실행.`,
     focus: '중점: 지갑 조회 p99 3초 이하, 두 API 의 시스템 실패 0건. 인증번호 받기의 응답 시간은 메일 지연을 포함해 기록만 한다.',
     conditions: {
       users: profile.users,
-      variant: `메일 지연 ${delay}초`,
+      variant: `메일 지연 ${delay}초${VARIANT ? `, ${VARIANT}` : ''}`,
       walletRps: WALLET_RATE,
       mailRps: MAIL_RATE,
       durationSec: DURATION_SEC,
