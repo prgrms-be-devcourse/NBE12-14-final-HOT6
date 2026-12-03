@@ -1,4 +1,4 @@
--- 부하 측정(R1-payment) 뒤에 오늘 만들어진 부하용 계정의 결제 시각을 하루 앞으로 당겨 "어제 매출"로 만든다.
+-- 부하 측정(M1-payment) 뒤에 오늘 만들어진 부하용 계정의 결제 시각을 하루 앞으로 당겨 "어제 매출"로 만든다.
 -- 일 정산은 어제까지만 실행할 수 있어서, 이 단계 없이는 방금 한 부하를 정산에 넘길 수 없다.
 -- 로컬 DB 전용. 사용: docker exec -i devpay-db psql -U devpay -d devpay -v ON_ERROR_STOP=1 < k6/sql/r4-shift.sql
 --
