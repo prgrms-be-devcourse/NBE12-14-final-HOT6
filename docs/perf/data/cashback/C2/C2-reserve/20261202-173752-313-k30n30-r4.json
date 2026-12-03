@@ -1,0 +1,70 @@
+{
+  "scenario": "cashback/C2/C2-reserve",
+  "label": "k30n30-r4",
+  "environment": {
+    "commit": "82f1731",
+    "dirty": true,
+    "postgresVersion": "17.12 (Debian 17.12-1.pgdg13+1)",
+    "poolSize": 10,
+    "executedAt": "2026-12-02T17:37:52.313653",
+    "javaVersion": "25",
+    "cpus": 12
+  },
+  "conditions": {
+    "threads": 30,
+    "amount": 10000,
+    "variant": "",
+    "run": "20261202-c2",
+    "proxy": false,
+    "lock_log": false,
+    "k": 30,
+    "n": 30,
+    "allocated": 9000,
+    "round": 4,
+    "rounds": 5
+  },
+  "wallMs": 148.83,
+  "counts": {
+    "BUDGET_EXHAUSTED": 1,
+    "RESERVED": 29
+  },
+  "latencyMs": {
+    "n": 30,
+    "min": 12.83,
+    "p50": 79.39,
+    "p95": 144.18,
+    "max": 148.57
+  },
+  "groups": {
+    "reserve": {
+      "counts": {
+        "BUDGET_EXHAUSTED": 1,
+        "RESERVED": 29
+      },
+      "latencyMs": {
+        "n": 30,
+        "min": 12.83,
+        "p50": 79.39,
+        "p95": 144.18,
+        "max": 148.57
+      }
+    }
+  },
+  "checks": {
+    "invariantsOk": true,
+    "expectedReserved": 29,
+    "nominalK": 30,
+    "contingency": 900,
+    "reserved": 29,
+    "exhausted": 1,
+    "otherOutcomes": 0,
+    "monthlyReserved": 8700,
+    "allocated": 9000,
+    "annualReservedDelta": 8700,
+    "pendingRows": 29,
+    "excludedRows": 1,
+    "limitUsedSum": 8700,
+    "walletsWithLimit": 29
+  },
+  "exampleMessages": {}
+}
