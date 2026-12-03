@@ -118,4 +118,37 @@ public class WalletPerfFixture {
         walletId,
         type.name());
   }
+
+  /** 지갑의 캐시백 적립 건 수(상태별). */
+  public long earningCount(Long walletId, String status) {
+    return jdbc.queryForObject(
+        "select count(*) from cashback_earning where wallet_id = ? and status = ?",
+        Long.class,
+        walletId,
+        status);
+  }
+
+  /** 지갑의 캐시백 적립 금액 합(상태별). */
+  public long earningAmount(Long walletId, String status) {
+    return jdbc.queryForObject(
+        "select coalesce(sum(amount), 0) from cashback_earning where wallet_id = ? and status = ?",
+        Long.class,
+        walletId,
+        status);
+  }
+
+  /** 그 달 월 예산에서 확보(예약)해 둔 금액. */
+  public long monthlyReserved(int year, int month) {
+    return jdbc.queryForObject(
+        "select reserved_amount from cashback_monthly_budget where budget_year = ? and budget_month = ?",
+        Long.class,
+        year,
+        month);
+  }
+
+  /** 그 해 연 예산에서 확보(예약)해 둔 금액. */
+  public long annualReserved(int year) {
+    return jdbc.queryForObject(
+        "select reserved_amount from cashback_annual_budget where budget_year = ?", Long.class, year);
+  }
 }

@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 340" width="680" height="340" font-family="Apple SD Gothic Neo, Malgun Gothic, Noto Sans KR, sans-serif">
+<rect width="680" height="340" fill="#ffffff"/>
+<text x="70" y="30" font-size="16" fill="#1f2430" text-anchor="start" font-weight="600">스레드 수별 응답 시간 p50 (라운드 중앙값)</text>
+<line x1="70" x2="650" y1="284.0" y2="284.0" stroke="#e5e7eb"/>
+<text x="62" y="288.0" font-size="11" fill="#6b7280" text-anchor="end" font-weight="400">0</text>
+<line x1="70" x2="650" y1="238.4" y2="238.4" stroke="#e5e7eb"/>
+<text x="62" y="242.4" font-size="11" fill="#6b7280" text-anchor="end" font-weight="400">200</text>
+<line x1="70" x2="650" y1="192.8" y2="192.8" stroke="#e5e7eb"/>
+<text x="62" y="196.8" font-size="11" fill="#6b7280" text-anchor="end" font-weight="400">400</text>
+<line x1="70" x2="650" y1="147.2" y2="147.2" stroke="#e5e7eb"/>
+<text x="62" y="151.2" font-size="11" fill="#6b7280" text-anchor="end" font-weight="400">600</text>
+<line x1="70" x2="650" y1="101.6" y2="101.6" stroke="#e5e7eb"/>
+<text x="62" y="105.6" font-size="11" fill="#6b7280" text-anchor="end" font-weight="400">800</text>
+<line x1="70" x2="650" y1="56.0" y2="56.0" stroke="#e5e7eb"/>
+<text x="62" y="60.0" font-size="11" fill="#6b7280" text-anchor="end" font-weight="400">1,000</text>
+<text x="14" y="46" font-size="11" fill="#6b7280" text-anchor="start" font-weight="400">p50 (ms)</text>
+<text x="142.5" y="304" font-size="12" fill="#1f2430" text-anchor="middle" font-weight="400">1개</text>
+<text x="287.5" y="304" font-size="12" fill="#1f2430" text-anchor="middle" font-weight="400">10개</text>
+<text x="432.5" y="304" font-size="12" fill="#1f2430" text-anchor="middle" font-weight="400">50개</text>
+<text x="577.5" y="304" font-size="12" fill="#1f2430" text-anchor="middle" font-weight="400">100개</text>
+<text x="360" y="330" font-size="11" fill="#6b7280" text-anchor="middle" font-weight="400">동시 요청 수 (스레드)</text>
+<polyline points="142.5,268.1 287.5,256.3 432.5,188.1 577.5,111.6" fill="none" stroke="#dc2626" stroke-width="2.5" />
+<circle cx="142.5" cy="268.1" r="4" fill="#dc2626"/>
+<circle cx="287.5" cy="256.3" r="4" fill="#dc2626"/>
+<circle cx="432.5" cy="188.1" r="4" fill="#dc2626"/>
+<circle cx="577.5" cy="111.6" r="4" fill="#dc2626"/>
+<line x1="86" x2="108" y1="70" y2="70" stroke="#dc2626" stroke-width="2.5" />
+<text x="114" y="74" font-size="12" fill="#1f2430" text-anchor="start" font-weight="400">W5-withdraw-load-p10  (100개: 756)</text>
+<polyline points="142.5,273.1 287.5,256.9 432.5,189.5 577.5,110.0" fill="none" stroke="#2563eb" stroke-width="2.5" />
+<circle cx="142.5" cy="273.1" r="4" fill="#2563eb"/>
+<circle cx="287.5" cy="256.9" r="4" fill="#2563eb"/>
+<circle cx="432.5" cy="189.5" r="4" fill="#2563eb"/>
+<circle cx="577.5" cy="110.0" r="4" fill="#2563eb"/>
+<line x1="86" x2="108" y1="88" y2="88" stroke="#2563eb" stroke-width="2.5" />
+<text x="114" y="92" font-size="12" fill="#1f2430" text-anchor="start" font-weight="400">A-limit-off-W5-withdraw-load-p10  (100개: 763)</text>
+</svg>

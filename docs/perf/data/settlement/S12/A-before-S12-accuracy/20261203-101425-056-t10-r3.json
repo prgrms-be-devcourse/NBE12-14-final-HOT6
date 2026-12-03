@@ -1,0 +1,72 @@
+{
+  "scenario": "settlement/S12/A-before-S12-accuracy",
+  "label": "t10-r3",
+  "environment": {
+    "commit": "6fb4d8e7",
+    "dirty": true,
+    "postgresVersion": "17.12 (Debian 17.12-1.pgdg13+1)",
+    "poolSize": 10,
+    "executedAt": "2026-12-03T10:14:25.056777600",
+    "javaVersion": "25.0.2",
+    "cpus": 16
+  },
+  "conditions": {
+    "threads": 10,
+    "variant": "before",
+    "run": "20261203-101409",
+    "proxy": false,
+    "lock_log": false,
+    "round": 3,
+    "rounds": 5
+  },
+  "wallMs": 43.03,
+  "counts": {
+    "COMPLETED": 10
+  },
+  "latencyMs": {
+    "n": 10,
+    "min": 15.83,
+    "p50": 17.4,
+    "p95": 42.95,
+    "max": 42.95
+  },
+  "groups": {
+    "late": {
+      "counts": {
+        "COMPLETED": 10
+      },
+      "latencyMs": {
+        "n": 10,
+        "min": 15.83,
+        "p50": 17.4,
+        "p95": 42.95,
+        "max": 42.95
+      }
+    }
+  },
+  "checks": {
+    "invariantsOk": false,
+    "beforeMidnightCompleted": 10,
+    "lateAttempts": 10,
+    "lateCompleted": 10,
+    "lateRejected": 0,
+    "completedTotal": 200000,
+    "ownerBalance": 100000,
+    "unclearedAmount": 100000,
+    "notMatchedAtClosureDate": [],
+    "notMatchedNextDay": ["MERCHANT_CLOSURE:MISMATCHED"],
+    "throughput_rps": 232.4,
+    "ms_per_req": 4.3,
+    "error_rate_pct": 0.0,
+    "pool_pending_max": 0,
+    "pool_active_max": 4,
+    "pool_size": 10,
+    "pool_samples": 2,
+    "lock_wait_ratio_pct": 0.0,
+    "lock_wait_sample_pct": 0.0,
+    "db_samples": 3,
+    "deadlocks": 0,
+    "top_blockers": []
+  },
+  "exampleMessages": {}
+}
