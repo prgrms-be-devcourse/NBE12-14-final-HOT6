@@ -6,6 +6,7 @@ import com.back.nbe1214finalhot6.common.exception.BusinessException;
 import com.back.nbe1214finalhot6.common.response.CommonErrorCode;
 import com.back.nbe1214finalhot6.support.perf.ConcurrentRunner.Sample;
 import com.back.nbe1214finalhot6.support.perf.ConcurrentRunner.Task;
+import com.back.nbe1214finalhot6.support.perf.PerfReport.About;
 import com.back.nbe1214finalhot6.support.perf.PerfReport.Environment;
 import com.back.nbe1214finalhot6.support.perf.RunResult.Latency;
 import java.nio.file.Files;
@@ -143,9 +144,18 @@ class PerfHarnessTest {
     Environment env =
         new Environment("abc1234", true, "17.0", 10, LocalDateTime.of(2026, 11, 26, 13, 0));
 
+    About about = new About("데모 테스트 설명", "중점: 데모 확인 사항");
+
     Path file =
         PerfReport.save(
-            dir, "S0-demo", "t2-r1", Map.of("threads", 2), result, Map.of("paymentRows", 1), env);
+            dir,
+            "S0-demo",
+            "t2-r1",
+            Map.of("threads", 2),
+            result,
+            Map.of("paymentRows", 1),
+            env,
+            about);
 
     assertThat(file).isEqualTo(dir.resolve("S0-demo").resolve("20261126-130000-000-t2-r1.json"));
     String json = Files.readString(file);
@@ -159,5 +169,26 @@ class PerfHarnessTest {
         .contains("\"p95\": 3.0")
         .contains("\"wallMs\": 5.0")
         .contains("이미 \\\"사용\\\"된 QR\\n"); // 따옴표·줄바꿈 이스케이프
+    // 설명은 시나리오·라벨 바로 아래, 환경보다 위에 적힌다
+    assertThat(json)
+        .contains("\"description\": \"데모 테스트 설명\"")
+        .contains("\"focus\": \"중점: 데모 확인 사항\"");
+    assertThat(json.indexOf("\"label\"")).isLessThan(json.indexOf("\"description\""));
+    assertThat(json.indexOf("\"focus\"")).isLessThan(json.indexOf("\"environment\""));
+  }
+
+  @Test
+  @DisplayName("설명 없이 저장하면(기존 호출 방식) 설명 필드는 파일에 나오지 않는다")
+  void 설명_없는_보고서(@TempDir Path dir) throws Exception {
+    RunResult result =
+        new RunResult(List.of(new Sample("pay", ConcurrentRunner.OK, 2_000_000L, null)), 2_000_000L);
+    Environment env =
+        new Environment("abc1234", false, "17.0", 10, LocalDateTime.of(2026, 11, 26, 13, 0));
+
+    Path file =
+        PerfReport.save(
+            dir, "S0-demo", "t1-r1", Map.of(), result, Map.of("invariantsOk", true), env);
+
+    assertThat(Files.readString(file)).doesNotContain("\"description\"").doesNotContain("\"focus\"");
   }
 }
