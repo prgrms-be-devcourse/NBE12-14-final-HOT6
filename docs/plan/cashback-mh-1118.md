@@ -3,7 +3,7 @@
 | 항목 | 내용 |
 |---|---|
 | 도메인 | 캐시백·예산·정책 (패키지 `cashback`) |
-| 작성 | 문환(B) · 2026-11-18 (최종 수정 2026-12-03, 요율 경계 직후 몰림 시험, C3~C5 측정 결과와 운영자 동작·지급 규칙, 테스트 측정 분담과 락 순서 점검, 소진 예측 기준 통일, 운영자 화면 피드백 반영, 참고 지표의 인천e음 우선, 적립 통계 월별 조회, 지급 배치 실행 기록과 화면, 운영자 한도 설정 화면, 변경 공지와 한도 변경 예약, 홈 공지 API, 운영자 공지 수정과 설정 변경 이력 API, 이용자 공지·운영자 관리 화면 추가, 예약 중 바로 변경 거절과 홈 종료일 규칙 변경, 요율 인하 사유·근거 기록과 예산 관리 화면 정리, 운영자 적립 내역 조회 API와 적립 관리 화면 추가, 소진 예측 저장과 예측 오차 공개, 예약 인하 수정과 인하 공지 작성, 연 예산 표시와 예산 게이지 정리, 소진 예측 선 그래프와 적립 통계, 요율 인하 제안, 월별 예산 집행(연간) 그래프, 지난 해 같은 달 지표, 지난 흐름으로 월 배정 채우기, 로컬 데모 데이터, 테스트 C1 측정 결과와 C2 예산 소진 경계, 인기 가맹점 쏠림 시험, 배포 서버 부하 시험 도구) |
+| 작성 | 문환(B) · 2026-11-18 (최종 수정 2026-12-04, 요율 경계 직후 몰림 시험, C3~C5 측정 결과와 운영자 동작·지급 규칙, 테스트 측정 분담과 락 순서 점검, 소진 예측 기준 통일, 운영자 화면 피드백 반영, 참고 지표의 인천e음 우선, 적립 통계 월별 조회, 지급 배치 실행 기록과 화면, 운영자 한도 설정 화면, 변경 공지와 한도 변경 예약, 홈 공지 API, 운영자 공지 수정과 설정 변경 이력 API, 이용자 공지·운영자 관리 화면 추가, 예약 중 바로 변경 거절과 홈 종료일 규칙 변경, 요율 인하 사유·근거 기록과 예산 관리 화면 정리, 운영자 적립 내역 조회 API와 적립 관리 화면 추가, 소진 예측 저장과 예측 오차 공개, 예약 인하 수정과 인하 공지 작성, 연 예산 표시와 예산 게이지 정리, 소진 예측 선 그래프와 적립 통계, 요율 인하 제안, 월별 예산 집행(연간) 그래프, 지난 해 같은 달 지표, 지난 흐름으로 월 배정 채우기, 로컬 데모 데이터, 테스트 C1 측정 결과와 C2 예산 소진 경계, 인기 가맹점 쏠림 시험, 배포 서버 부하 시험 도구) |
 | 기준 문서 | 커밋된 [기획서](../project-spec.md), [역할 분담](../team-roles.md) |
 | 상태 | 도메인 판단으로 진행 중. 기획서와 달라지는 부분은 [1절](#1-기획서-대비-변경-요약)에 모았다 |
 
@@ -463,7 +463,7 @@ erDiagram
 | `type` | VARCHAR | `AUTO` / `MANUAL`. 수동 이월(#133)과 자동 이월(#136)이 구현돼 있다 |
 | `created_by`, `created_at` | | 자동이면 `created_by`는 null. 인증이 머지되기 전까지 수동 이월도 null |
 
-이월할 때마다 넘기는 달의 `carried_out_amount`와 받는 달의 `carried_in_amount`를 함께 바꾼다. 이월 시점은 `created_at`이라 시계열 조회(T6)가 이월을 날짜별로 되돌려 계산하는 근거가 된다.
+인덱스: `from_monthly_budget_id`. 이월할 때마다 넘기는 달의 `carried_out_amount`와 받는 달의 `carried_in_amount`를 함께 바꾼다. 이월 시점은 `created_at`이라 시계열 조회(T6)가 이월을 날짜별로 되돌려 계산하는 근거가 된다.
 
 **`cashback_monthly_limit`** — 이용자 월 적립 한도 사용량
 
@@ -492,7 +492,7 @@ erDiagram
 | `setting_value` | BIGINT | 값(원) |
 | `updated_by`, `updated_at` | | 인증 머지 전까지 `updated_by`는 null |
 
-행이 없으면 기본값을 쓴다. 운영자는 1원 이상 하드 상한 이하로만 설정할 수 있다(상한과 같은 값은 허용). 지갑 두 한도는 기본값이 상한과 같아서 낮추는 조정만 가능하다. 값을 바꾸면 이후부터 적용하고 이미 기록된 적립·충전은 그대로 둔다. 한도를 현재 사용량보다 낮춰도 회수하지 않고 이후만 제한한다. 변경은 `operator_setting_history`(`setting_key`, `before_value`, `after_value`(null이면 기본값으로 되돌림), `changed_by`, `changed_at`)에 남긴다.
+행이 없으면 기본값을 쓴다. 운영자는 1원 이상 하드 상한 이하로만 설정할 수 있다(상한과 같은 값은 허용). 지갑 두 한도는 기본값이 상한과 같아서 낮추는 조정만 가능하다. 값을 바꾸면 이후부터 적용하고 이미 기록된 적립·충전은 그대로 둔다. 한도를 현재 사용량보다 낮춰도 회수하지 않고 이후만 제한한다. 변경은 `operator_setting_history`(`id`, `setting_key`, `before_value`, `after_value`(null이면 기본값으로 되돌림), `changed_by`, `changed_at`)에 남긴다.
 
 **`operator_setting_schedule`** — 설정 변경 예약 (구현 #265)
 
@@ -518,7 +518,7 @@ erDiagram
 | `applied_policy_id` | BIGINT, null | 적용 정책. 제외 건은 null |
 | `amount` | BIGINT | 적립액. `floor(사용분 × 요율)`, 제외 건은 0 |
 | `status` | VARCHAR | `PENDING`(적립 예정) / `PAID` / `CANCELED` / `CLAWED_BACK`(지급 후 회수) / `EXCLUDED` |
-| `exclusion_reason` | VARCHAR, null | `ExclusionReason`. 제외 건에만. `NOT_ELIGIBLE`(비적립 가맹점), `NO_WALLET_USAGE`(데브머니 사용분 0원), `AMOUNT_TOO_SMALL`(내림해서 0원), `MONTHLY_LIMIT_EXCEEDED`, `BUDGET_EXHAUSTED`. 한 건에 하나만 기록하며 이 순서로 먼저 걸리는 사유를 쓴다 |
+| `exclusion_reason` | VARCHAR(30), null | `CashbackExclusionReason`(`dto` 패키지). 제외 건에만 채우고 적립된 건은 null 이다(값 `NONE`은 저장하지 않는다). `SELF_PAYMENT`(본인 가맹점 결제: 결제한 이용자가 그 가맹점의 점주, 같은 전화번호, #301), `NOT_ELIGIBLE`(비적립 가맹점), `NO_WALLET_USAGE`(데브머니 사용분 0원), `AMOUNT_TOO_SMALL`(내림해서 0원), `MONTHLY_LIMIT_EXCEEDED`, `BUDGET_EXHAUSTED`. 한 건에 하나만 기록하며 이 순서로 먼저 걸리는 사유를 쓴다 |
 | `requested_at` | TIMESTAMP | A가 넘긴 최초 접수 시각 |
 | `payable_at` | TIMESTAMP, null | 지급 예정 시각. 제외 건은 null |
 | `paid_at`, `canceled_at` | TIMESTAMP, null | 지급·취소(회수 포함) 시각 |
@@ -536,13 +536,15 @@ erDiagram
 | `remaining_rate` | 당시 남은 예산 비율(소수 비율) |
 | `operator_id`, `occurred_at` | 자동이면 `operator_id`는 null |
 
+인덱스: `monthly_budget_id`.
+
 **`cashback_notice`** — 공지 (3단계, 구현 #152·#164)
 
 | 컬럼 | 설명 |
 |---|---|
 | `type` | `NoticeType`: `POLICY_CHANGE`(정책 변경 예고), `BUDGET_NOTICE`(소진 예고), `EMERGENCY_STOP`(긴급 중단), `STOP_CANCELED`(중단 예정 취소, 되돌리는 전이가 없어 현재 등록하지 않음), `LIMIT_CHANGE`(한도 변경, #265). 구현은 PR #152 |
 | `title`(null) | 100자. 컬럼이 생기기 전 공지는 null이며 종류별 기본 제목으로 보여 준다(#265) |
-| `content`, `effective_from`, `stop_at`(null) | 문구는 날짜만 쓰고 시각은 쓰지 않는다 |
+| `content`, `effective_from`, `stop_at`(null) | 본문은 500자까지. 문구는 날짜만 쓰고 시각은 쓰지 않는다 |
 | `policy_id`(null) | 정책 변경 예고(`POLICY_CHANGE`)에만 채운다. `(policy_id, type)` 유니크라 같은 정책의 같은 종류 공지는 한 번만 등록된다 |
 | `setting_key`, `previous_value`, `new_value`(null) | 한도 변경 공지(`LIMIT_CHANGE`)에만 채운다(#265) |
 | `status` | `NoticeStatus`: `PUBLISHED`(게시, 기본값), `WITHDRAWN`(예약 취소로 거둠). 거둔 공지는 조회되지 않는다(#265) |
@@ -550,7 +552,7 @@ erDiagram
 | `updated_at`(null) | 운영자가 제목이나 본문을 마지막으로 고친 시각(#265). 예약한 인하를 수정한 시각도 남긴다(#299) |
 | `created_at` | |
 
-`type`에는 체크 제약이 있고 `ddl-auto: update`는 기존 제약을 바꾸지 않는다. 기존 DB에는 `docs/deploy-notice-types.sql`을 한 번 실행한다.
+인덱스: `created_at`. `type`에는 체크 제약이 있고 `ddl-auto: update`는 기존 제약을 바꾸지 않는다. 기존 DB에는 `docs/deploy-notice-types.sql`을 한 번 실행한다.
 
 **`cashback_payout_run`** — 지급 배치 실행 기록 (INSERT only, 구현 #259)
 
@@ -603,6 +605,7 @@ erDiagram
 | 11-26 | `cashback_notice`에 `updated_at` 추가(#265) | 고친 공지를 이용자가 알 수 있게 한다 |
 | 11-27 | `cashback_policy_history`에 `reason`, `basis`(JSONB) 추가(#296) | 요율을 왜, 어떤 상황에서 낮췄는지 나중에 확인한다. 컬럼은 null 을 허용해 기존 DB 에서 그대로 추가된다 |
 | 11-27 | `cashback_forecast_snapshot` 추가(#310) | 예측은 조회할 때마다 계산해 남지 않으므로, 맞았는지 비교하려면 그날의 값을 저장해야 한다 |
+| 12-04 | 데이터 모델을 코드와 대조해 현행화: 제외 사유 열거형 이름을 `CashbackExclusionReason`으로 고치고 `SELF_PAYMENT`(#301)와 "적립된 건은 null"을 반영, 이월 이력·상태 전이 이력·공지의 인덱스와 공지 본문 길이, 설정 이력 `id`를 적음 | 기획서가 코드보다 늦게 갱신된 곳을 바로잡는다. 코드 변경은 없다. 나머지 컬럼·타입·유니크·열거형 값은 일치함을 확인했다 |
 | 11-27 | `cashback_earning`에 인덱스 `(requested_at)` 추가(#310) | 지갑을 가리지 않고 접수 기간으로 합산하는 조회가 쓸 인덱스가 없었다(PR #311 리뷰) |
 
 ## 7. 증명할 불변 조건 (테스트)
