@@ -364,7 +364,7 @@ DB는 PostgreSQL 기준(11/16 결정, 기획서에는 아직 MySQL 표기)이고
 | `cashback_monthly_budget` | 월 예산 | 1~2 | 구현(#42, #49) | 배정·이월 유입·예약·지급 분리, 상태, **대비금**, **월 기본 요율**, 중단 예약 시각 |
 | `cashback_budget_transfer` | 이월 이력 | 2 | 구현(#133, 자동 이월 `AUTO`는 #136) | 신규 |
 | `cashback_monthly_limit` | 이용자 월 적립 한도 사용량 | 1 | 구현(#85) | 신규 |
-| `operator_setting` | 운영자 설정 한도(공용: 캐시백 월 적립 한도, 지갑 보유·월 충전 한도) | 1 | 구현(#77, #78) | 신규 |
+| `operator_setting` | 운영자 설정(공용: 캐시백 월 적립 한도, 지갑 보유·월 충전 한도, 대비금·긴급중단선 비율) | 1 | 구현(#77, #78) | 신규 |
 | `operator_setting_history` | 설정 변경 이력 | 1 | 구현(#77, #78) | 신규 |
 | `operator_setting_schedule` | 설정 변경 예약 | 2 | 구현(#265) | 신규 |
 | `cashback_earning` | 적립 건 | 1 | 구현(#87) | 상태에 제외(`EXCLUDED`)·회수 추가, 제외 사유 코드. 적립 정보의 기준 테이블 |
@@ -389,7 +389,24 @@ erDiagram
   CASHBACK_NOTICE |o--o| OPERATOR_SETTING_SCHEDULE : "예약 공지(notice_id)"
   CASHBACK_PAYOUT_RUN ||--o{ CASHBACK_PAYOUT_RUN_ITEM : "처리 항목(run_id)"
   CASHBACK_EARNING ||--o{ CASHBACK_PAYOUT_RUN_ITEM : "처리 기록(earning_id)"
+  OPERATOR_SETTING ||--o{ OPERATOR_SETTING_HISTORY : "변경 이력(setting_key)"
+  OPERATOR_SETTING |o--o| OPERATOR_SETTING_SCHEDULE : "변경 예약(setting_key)"
+  OPERATOR_SETTING ||--o{ CASHBACK_NOTICE : "한도 변경 공지(setting_key)"
+  OPERATOR_SETTING {
+    string setting_key PK
+    long setting_value
+  }
+  CASHBACK_MONTHLY_LIMIT {
+    long wallet_id
+    date limit_month
+    long used_amount
+  }
+  CASHBACK_FORECAST_SNAPSHOT {
+    date snapshot_date UK
+  }
 ```
+
+그림에서 `OPERATOR_SETTING`과의 선은 `setting_key` 값으로만 이어지는 논리적 관계다(외래키 없음, 설정 행이 없으면 기본값을 쓰므로 이력·예약·공지는 행이 없는 키도 가리킨다). `CASHBACK_MONTHLY_LIMIT`는 `wallet_id`(C의 지갑)로, `CASHBACK_FORECAST_SNAPSHOT`은 날짜로만 다른 테이블과 만나 선이 없다.
 
 적립 건과 월 예산은 외래키나 월 예산 ID 컬럼 없이 `limit_month`(적립 건)와 `budget_month`(월 예산)가 같은 달이라는 규칙으로 이어진다(10절 11-21). 월 예산도 `annual_budget_id` 없이 `budget_year`로 연 예산과 이어진다. 공지는 정책 변경 예고에만 `policy_id`가 있고 소진 예고·긴급 중단 공지는 월 예산 ID 없이 날짜로 구분한다. 한도 변경 공지는 설정 키 이름(`setting_key`)과 이전·새 값을 직접 담는다.
 
@@ -493,11 +510,13 @@ erDiagram
 | `CASHBACK_USER_MONTHLY_LIMIT` | 50,000원 | 팀 회의 후 확정(그때까지 없음) | 이용자 월 적립 한도 |
 | `WALLET_HOLDING_LIMIT` | 2,000,000원 | 2,000,000원 | 지갑 보유 한도. 충전 시 `데브머니 잔액 + 충전액 ≤ 한도` (적용은 C, #69) |
 | `WALLET_MONTHLY_CHARGE_LIMIT` | 1,000,000원 | 1,000,000원 | 월 충전 한도. 충전 시 `이번 달 누적 충전액 + 충전액 ≤ 한도` (적용은 C, #69) |
+| `CASHBACK_CONTINGENCY_PERCENT` | 10% | 30% | 대비금 비율. 월 배정 대비 %, 정수(1~30). 월 배정 때 읽어 그 달 대비금에 저장한다(#499) |
+| `CASHBACK_EMERGENCY_PERCENT` | 50% | 50% | 긴급중단선 비율. 대비금 대비 %, 정수(1~50). 월 배정 때 읽어 그 달 `emergency_percent`에 저장한다(#499) |
 
 | 컬럼 | 타입 | 설명 |
 |---|---|---|
 | `setting_key` | VARCHAR PK | 위 키. 도메인 접두어를 붙인다 |
-| `setting_value` | BIGINT | 값(원) |
+| `setting_value` | BIGINT | 값. 단위는 키마다 다르다(한도는 원, 대비금·긴급중단선 비율은 %) |
 | `updated_by`, `updated_at` | | 인증 머지 전까지 `updated_by`는 null |
 
 행이 없으면 기본값을 쓴다. 운영자는 1원 이상 하드 상한 이하로만 설정할 수 있다(상한과 같은 값은 허용). 지갑 두 한도는 기본값이 상한과 같아서 낮추는 조정만 가능하다. 값을 바꾸면 이후부터 적용하고 이미 기록된 적립·충전은 그대로 둔다. 한도를 현재 사용량보다 낮춰도 회수하지 않고 이후만 제한한다. 변경은 `operator_setting_history`(`id`, `setting_key`, `before_value`, `after_value`(null이면 기본값으로 되돌림), `changed_by`, `changed_at`)에 남긴다.
@@ -512,7 +531,7 @@ erDiagram
 | `notice_id` | 예약을 알린 공지. 취소하면 이 공지를 거둔다 |
 | `created_at` | |
 
-적용일이 지난 예약은 설정 행에 반영한 뒤 지운다.
+적용일이 지난 예약은 설정 행에 반영한 뒤 지운다. 대비금·긴급중단선 비율 키(`SettingKey.schedulable()`이 false)는 예약과 공지를 받지 않아 이 테이블에 행이 생기지 않고, 예약을 시도하면 `SET-001`로 거절한다(#499).
 
 **`cashback_earning`** — 적립 건 (적립 정보의 기준 테이블)
 
@@ -615,6 +634,7 @@ erDiagram
 | 11-27 | `cashback_forecast_snapshot` 추가(#310) | 예측은 조회할 때마다 계산해 남지 않으므로, 맞았는지 비교하려면 그날의 값을 저장해야 한다 |
 | 12-04 | 데이터 모델을 코드와 대조해 현행화: 제외 사유 열거형 이름을 `CashbackExclusionReason`으로 고치고 `SELF_PAYMENT`(#301)와 "적립된 건은 null"을 반영, 이월 이력·상태 전이 이력·공지의 인덱스와 공지 본문 길이, 설정 이력 `id`를 적음 | 기획서가 코드보다 늦게 갱신된 곳을 바로잡는다. 코드 변경은 없다. 나머지 컬럼·타입·유니크·열거형 값은 일치함을 확인했다 |
 | 11-27 | `cashback_earning`에 인덱스 `(requested_at)` 추가(#310) | 지갑을 가리지 않고 접수 기간으로 합산하는 조회가 쓸 인덱스가 없었다(PR #311 리뷰) |
+| 12-04 | 설정 키 `CASHBACK_CONTINGENCY_PERCENT`·`CASHBACK_EMERGENCY_PERCENT` 추가와 6-2 관계도에 `operator_setting` 계열·월 한도·예측 저장 추가(#499) | 새 키는 값 단위가 %이고 예약을 받지 않는다. 관계도가 설정 테이블을 빼고 있었다. 테이블 구조 변경은 없다 |
 | 12-04 | `cashback_monthly_budget`에 `emergency_percent` 추가(#499) | 긴급중단선 비율을 월 배정 때 저장해 월 중 설정 변경이 판정을 바꾸지 않게 한다. 컬럼은 null 을 허용해 기존 DB 에서 그대로 추가되고, 비어 있으면 50 으로 판정한다 |
 
 ## 7. 증명할 불변 조건 (테스트)
