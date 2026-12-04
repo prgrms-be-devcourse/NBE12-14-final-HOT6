@@ -1,0 +1,1160 @@
+{
+  "scenario": "D2-deploy-read",
+  "label": "ramp5-60-r1",
+  "description": "배포 서버 조회 시험(S2): 도착률 5~60건/초, 단계 120초. 요약:월 한도:적립 내역:공지:규칙 = 4:2:2:1:1.",
+  "focus": "중점: 업무 실패·시스템 실패 0건, 단계별 p99 3초. 쓰기 없음.",
+  "environment": {
+    "commit": "0db8bbde",
+    "dirty": false,
+    "postgresVersion": "17.12 (Debian 17.12-1.pgdg13+1)",
+    "poolSize": 10,
+    "executedAt": "2026-12-03T21:32:24.831",
+    "javaVersion": "21.0.12.1",
+    "cpus": 2
+  },
+  "conditions": {
+    "users": 10,
+    "amount": 0,
+    "variant": "",
+    "rates": [
+      5,
+      10,
+      15,
+      20,
+      25,
+      30,
+      35,
+      40,
+      45,
+      50,
+      55,
+      60
+    ],
+    "stepSec": 120,
+    "round": 1,
+    "rounds": 1
+  },
+  "wallMs": 1440883.89,
+  "counts": {
+    "COMPLETED": 18710,
+    "BUSINESS_FAIL": 0,
+    "SYSTEM_FAIL": 0
+  },
+  "groups": {
+    "rules": {
+      "counts": {
+        "COMPLETED": 4677,
+        "BUSINESS_FAIL": 0,
+        "SYSTEM_FAIL": 0
+      }
+    },
+    "notices_home": {
+      "counts": {
+        "COMPLETED": 4677,
+        "BUSINESS_FAIL": 0,
+        "SYSTEM_FAIL": 0
+      }
+    },
+    "earnings": {
+      "counts": {
+        "COMPLETED": 9354,
+        "BUSINESS_FAIL": 0,
+        "SYSTEM_FAIL": 0
+      }
+    },
+    "monthly_limit": {
+      "counts": {
+        "COMPLETED": 9354,
+        "BUSINESS_FAIL": 0,
+        "SYSTEM_FAIL": 0
+      }
+    },
+    "summary": {
+      "counts": {
+        "COMPLETED": 18710,
+        "BUSINESS_FAIL": 0,
+        "SYSTEM_FAIL": 0
+      }
+    }
+  },
+  "limit": {
+    "status": "not_reached",
+    "limitTps": null,
+    "note": "측정 범위 안에서 한계에 도달하지 않음 (최고 60/s까지 통과)",
+    "valid": true,
+    "businessFailTotal": 0
+  },
+  "steps": [
+    {
+      "step": 0,
+      "targetRps": 5,
+      "plannedRequests": 600,
+      "achievedRps": 4.99,
+      "passed": true,
+      "apis": {
+        "rules": {
+          "counts": {
+            "COMPLETED": 59,
+            "BUSINESS_FAIL": 0,
+            "SYSTEM_FAIL": 0
+          },
+          "latencyMs": {
+            "n": 59,
+            "p99": "측정하지 않음 (표본 부족, n=59)",
+            "max": 12.92
+          },
+          "latencyBasis": "max",
+          "latencyOk": true,
+          "systemFailOk": true,
+          "arrivalOk": true
+        },
+        "notices_home": {
+          "counts": {
+            "COMPLETED": 60,
+            "BUSINESS_FAIL": 0,
+            "SYSTEM_FAIL": 0
+          },
+          "latencyMs": {
+            "n": 60,
+            "p99": "측정하지 않음 (표본 부족, n=60)",
+            "max": 31.95
+          },
+          "latencyBasis": "max",
+          "latencyOk": true,
+          "systemFailOk": true,
+          "arrivalOk": true
+        },
+        "earnings": {
+          "counts": {
+            "COMPLETED": 120,
+            "BUSINESS_FAIL": 0,
+            "SYSTEM_FAIL": 0
+          },
+          "latencyMs": {
+            "n": 120,
+            "p99": "측정하지 않음 (표본 부족, n=120)",
+            "max": 79.39
+          },
+          "latencyBasis": "max",
+          "latencyOk": true,
+          "systemFailOk": true,
+          "arrivalOk": true
+        },
+        "monthly_limit": {
+          "counts": {
+            "COMPLETED": 120,
+            "BUSINESS_FAIL": 0,
+            "SYSTEM_FAIL": 0
+          },
+          "latencyMs": {
+            "n": 120,
+            "p99": "측정하지 않음 (표본 부족, n=120)",
+            "max": 27.16
+          },
+          "latencyBasis": "max",
+          "latencyOk": true,
+          "systemFailOk": true,
+          "arrivalOk": true
+        },
+        "summary": {
+          "counts": {
+            "COMPLETED": 240,
+            "BUSINESS_FAIL": 0,
+            "SYSTEM_FAIL": 0
+          },
+          "latencyMs": {
+            "n": 240,
+            "p99": "측정하지 않음 (표본 부족, n=240)",
+            "max": 70.59
+          },
+          "latencyBasis": "max",
+          "latencyOk": true,
+          "systemFailOk": true,
+          "arrivalOk": true
+        }
+      }
+    },
+    {
+      "step": 1,
+      "targetRps": 10,
+      "plannedRequests": 1200,
+      "achievedRps": 9.98,
+      "passed": true,
+      "apis": {
+        "rules": {
+          "counts": {
+            "COMPLETED": 120,
+            "BUSINESS_FAIL": 0,
+            "SYSTEM_FAIL": 0
+          },
+          "latencyMs": {
+            "n": 120,
+            "p99": "측정하지 않음 (표본 부족, n=120)",
+            "max": 21.83
+          },
+          "latencyBasis": "max",
+          "latencyOk": true,
+          "systemFailOk": true,
+          "arrivalOk": true
+        },
+        "notices_home": {
+          "counts": {
+            "COMPLETED": 119,
+            "BUSINESS_FAIL": 0,
+            "SYSTEM_FAIL": 0
+          },
+          "latencyMs": {
+            "n": 119,
+            "p99": "측정하지 않음 (표본 부족, n=119)",
+            "max": 62.86
+          },
+          "latencyBasis": "max",
+          "latencyOk": true,
+          "systemFailOk": true,
+          "arrivalOk": true
+        },
+        "earnings": {
+          "counts": {
+            "COMPLETED": 239,
+            "BUSINESS_FAIL": 0,
+            "SYSTEM_FAIL": 0
+          },
+          "latencyMs": {
+            "n": 239,
+            "p99": "측정하지 않음 (표본 부족, n=239)",
+            "max": 163.92
+          },
+          "latencyBasis": "max",
+          "latencyOk": true,
+          "systemFailOk": true,
+          "arrivalOk": true
+        },
+        "monthly_limit": {
+          "counts": {
+            "COMPLETED": 240,
+            "BUSINESS_FAIL": 0,
+            "SYSTEM_FAIL": 0
+          },
+          "latencyMs": {
+            "n": 240,
+            "p99": "측정하지 않음 (표본 부족, n=240)",
+            "max": 31.48
+          },
+          "latencyBasis": "max",
+          "latencyOk": true,
+          "systemFailOk": true,
+          "arrivalOk": true
+        },
+        "summary": {
+          "counts": {
+            "COMPLETED": 480,
+            "BUSINESS_FAIL": 0,
+            "SYSTEM_FAIL": 0
+          },
+          "latencyMs": {
+            "n": 480,
+            "p99": "측정하지 않음 (표본 부족, n=480)",
+            "max": 34.97
+          },
+          "latencyBasis": "max",
+          "latencyOk": true,
+          "systemFailOk": true,
+          "arrivalOk": true
+        }
+      }
+    },
+    {
+      "step": 2,
+      "targetRps": 15,
+      "plannedRequests": 1800,
+      "achievedRps": 14.98,
+      "passed": true,
+      "apis": {
+        "rules": {
+          "counts": {
+            "COMPLETED": 180,
+            "BUSINESS_FAIL": 0,
+            "SYSTEM_FAIL": 0
+          },
+          "latencyMs": {
+            "n": 180,
+            "p99": "측정하지 않음 (표본 부족, n=180)",
+            "max": 31.05
+          },
+          "latencyBasis": "max",
+          "latencyOk": true,
+          "systemFailOk": true,
+          "arrivalOk": true
+        },
+        "notices_home": {
+          "counts": {
+            "COMPLETED": 180,
+            "BUSINESS_FAIL": 0,
+            "SYSTEM_FAIL": 0
+          },
+          "latencyMs": {
+            "n": 180,
+            "p99": "측정하지 않음 (표본 부족, n=180)",
+            "max": 27.4
+          },
+          "latencyBasis": "max",
+          "latencyOk": true,
+          "systemFailOk": true,
+          "arrivalOk": true
+        },
+        "earnings": {
+          "counts": {
+            "COMPLETED": 359,
+            "BUSINESS_FAIL": 0,
+            "SYSTEM_FAIL": 0
+          },
+          "latencyMs": {
+            "n": 359,
+            "p99": "측정하지 않음 (표본 부족, n=359)",
+            "max": 156.5
+          },
+          "latencyBasis": "max",
+          "latencyOk": true,
+          "systemFailOk": true,
+          "arrivalOk": true
+        },
+        "monthly_limit": {
+          "counts": {
+            "COMPLETED": 358,
+            "BUSINESS_FAIL": 0,
+            "SYSTEM_FAIL": 0
+          },
+          "latencyMs": {
+            "n": 358,
+            "p99": "측정하지 않음 (표본 부족, n=358)",
+            "max": 150.46
+          },
+          "latencyBasis": "max",
+          "latencyOk": true,
+          "systemFailOk": true,
+          "arrivalOk": true
+        },
+        "summary": {
+          "counts": {
+            "COMPLETED": 720,
+            "BUSINESS_FAIL": 0,
+            "SYSTEM_FAIL": 0
+          },
+          "latencyMs": {
+            "n": 720,
+            "p99": "측정하지 않음 (표본 부족, n=720)",
+            "max": 38.3
+          },
+          "latencyBasis": "max",
+          "latencyOk": true,
+          "systemFailOk": true,
+          "arrivalOk": true
+        }
+      }
+    },
+    {
+      "step": 3,
+      "targetRps": 20,
+      "plannedRequests": 2400,
+      "achievedRps": 19.98,
+      "passed": true,
+      "apis": {
+        "rules": {
+          "counts": {
+            "COMPLETED": 240,
+            "BUSINESS_FAIL": 0,
+            "SYSTEM_FAIL": 0
+          },
+          "latencyMs": {
+            "n": 240,
+            "p99": "측정하지 않음 (표본 부족, n=240)",
+            "max": 48.9
+          },
+          "latencyBasis": "max",
+          "latencyOk": true,
+          "systemFailOk": true,
+          "arrivalOk": true
+        },
+        "notices_home": {
+          "counts": {
+            "COMPLETED": 240,
+            "BUSINESS_FAIL": 0,
+            "SYSTEM_FAIL": 0
+          },
+          "latencyMs": {
+            "n": 240,
+            "p99": "측정하지 않음 (표본 부족, n=240)",
+            "max": 34.49
+          },
+          "latencyBasis": "max",
+          "latencyOk": true,
+          "systemFailOk": true,
+          "arrivalOk": true
+        },
+        "earnings": {
+          "counts": {
+            "COMPLETED": 480,
+            "BUSINESS_FAIL": 0,
+            "SYSTEM_FAIL": 0
+          },
+          "latencyMs": {
+            "n": 480,
+            "p99": "측정하지 않음 (표본 부족, n=480)",
+            "max": 66.09
+          },
+          "latencyBasis": "max",
+          "latencyOk": true,
+          "systemFailOk": true,
+          "arrivalOk": true
+        },
+        "monthly_limit": {
+          "counts": {
+            "COMPLETED": 480,
+            "BUSINESS_FAIL": 0,
+            "SYSTEM_FAIL": 0
+          },
+          "latencyMs": {
+            "n": 480,
+            "p99": "측정하지 않음 (표본 부족, n=480)",
+            "max": 150.64
+          },
+          "latencyBasis": "max",
+          "latencyOk": true,
+          "systemFailOk": true,
+          "arrivalOk": true
+        },
+        "summary": {
+          "counts": {
+            "COMPLETED": 958,
+            "BUSINESS_FAIL": 0,
+            "SYSTEM_FAIL": 0
+          },
+          "latencyMs": {
+            "n": 958,
+            "p99": "측정하지 않음 (표본 부족, n=958)",
+            "max": 98.94
+          },
+          "latencyBasis": "max",
+          "latencyOk": true,
+          "systemFailOk": true,
+          "arrivalOk": true
+        }
+      }
+    },
+    {
+      "step": 4,
+      "targetRps": 25,
+      "plannedRequests": 3000,
+      "achievedRps": 24.98,
+      "passed": true,
+      "apis": {
+        "rules": {
+          "counts": {
+            "COMPLETED": 299,
+            "BUSINESS_FAIL": 0,
+            "SYSTEM_FAIL": 0
+          },
+          "latencyMs": {
+            "n": 299,
+            "p99": "측정하지 않음 (표본 부족, n=299)",
+            "max": 131.16
+          },
+          "latencyBasis": "max",
+          "latencyOk": true,
+          "systemFailOk": true,
+          "arrivalOk": true
+        },
+        "notices_home": {
+          "counts": {
+            "COMPLETED": 300,
+            "BUSINESS_FAIL": 0,
+            "SYSTEM_FAIL": 0
+          },
+          "latencyMs": {
+            "n": 300,
+            "p99": "측정하지 않음 (표본 부족, n=300)",
+            "max": 118.19
+          },
+          "latencyBasis": "max",
+          "latencyOk": true,
+          "systemFailOk": true,
+          "arrivalOk": true
+        },
+        "earnings": {
+          "counts": {
+            "COMPLETED": 600,
+            "BUSINESS_FAIL": 0,
+            "SYSTEM_FAIL": 0
+          },
+          "latencyMs": {
+            "n": 600,
+            "p99": "측정하지 않음 (표본 부족, n=600)",
+            "max": 132.16
+          },
+          "latencyBasis": "max",
+          "latencyOk": true,
+          "systemFailOk": true,
+          "arrivalOk": true
+        },
+        "monthly_limit": {
+          "counts": {
+            "COMPLETED": 600,
+            "BUSINESS_FAIL": 0,
+            "SYSTEM_FAIL": 0
+          },
+          "latencyMs": {
+            "n": 600,
+            "p99": "측정하지 않음 (표본 부족, n=600)",
+            "max": 142.13
+          },
+          "latencyBasis": "max",
+          "latencyOk": true,
+          "systemFailOk": true,
+          "arrivalOk": true
+        },
+        "summary": {
+          "counts": {
+            "COMPLETED": 1198,
+            "BUSINESS_FAIL": 0,
+            "SYSTEM_FAIL": 0
+          },
+          "latencyMs": {
+            "n": 1198,
+            "p99": 98.55,
+            "max": 226.54
+          },
+          "latencyBasis": "p99",
+          "latencyOk": true,
+          "systemFailOk": true,
+          "arrivalOk": true
+        }
+      }
+    },
+    {
+      "step": 5,
+      "targetRps": 30,
+      "plannedRequests": 3600,
+      "achievedRps": 29.98,
+      "passed": true,
+      "apis": {
+        "rules": {
+          "counts": {
+            "COMPLETED": 360,
+            "BUSINESS_FAIL": 0,
+            "SYSTEM_FAIL": 0
+          },
+          "latencyMs": {
+            "n": 360,
+            "p99": "측정하지 않음 (표본 부족, n=360)",
+            "max": 46.51
+          },
+          "latencyBasis": "max",
+          "latencyOk": true,
+          "systemFailOk": true,
+          "arrivalOk": true
+        },
+        "notices_home": {
+          "counts": {
+            "COMPLETED": 359,
+            "BUSINESS_FAIL": 0,
+            "SYSTEM_FAIL": 0
+          },
+          "latencyMs": {
+            "n": 359,
+            "p99": "측정하지 않음 (표본 부족, n=359)",
+            "max": 41.6
+          },
+          "latencyBasis": "max",
+          "latencyOk": true,
+          "systemFailOk": true,
+          "arrivalOk": true
+        },
+        "earnings": {
+          "counts": {
+            "COMPLETED": 719,
+            "BUSINESS_FAIL": 0,
+            "SYSTEM_FAIL": 0
+          },
+          "latencyMs": {
+            "n": 719,
+            "p99": "측정하지 않음 (표본 부족, n=719)",
+            "max": 46.33
+          },
+          "latencyBasis": "max",
+          "latencyOk": true,
+          "systemFailOk": true,
+          "arrivalOk": true
+        },
+        "monthly_limit": {
+          "counts": {
+            "COMPLETED": 720,
+            "BUSINESS_FAIL": 0,
+            "SYSTEM_FAIL": 0
+          },
+          "latencyMs": {
+            "n": 720,
+            "p99": "측정하지 않음 (표본 부족, n=720)",
+            "max": 39.36
+          },
+          "latencyBasis": "max",
+          "latencyOk": true,
+          "systemFailOk": true,
+          "arrivalOk": true
+        },
+        "summary": {
+          "counts": {
+            "COMPLETED": 1440,
+            "BUSINESS_FAIL": 0,
+            "SYSTEM_FAIL": 0
+          },
+          "latencyMs": {
+            "n": 1440,
+            "p99": 24.16,
+            "max": 112.05
+          },
+          "latencyBasis": "p99",
+          "latencyOk": true,
+          "systemFailOk": true,
+          "arrivalOk": true
+        }
+      }
+    },
+    {
+      "step": 6,
+      "targetRps": 35,
+      "plannedRequests": 4200,
+      "achievedRps": 34.98,
+      "passed": true,
+      "apis": {
+        "rules": {
+          "counts": {
+            "COMPLETED": 420,
+            "BUSINESS_FAIL": 0,
+            "SYSTEM_FAIL": 0
+          },
+          "latencyMs": {
+            "n": 420,
+            "p99": "측정하지 않음 (표본 부족, n=420)",
+            "max": 62.81
+          },
+          "latencyBasis": "max",
+          "latencyOk": true,
+          "systemFailOk": true,
+          "arrivalOk": true
+        },
+        "notices_home": {
+          "counts": {
+            "COMPLETED": 420,
+            "BUSINESS_FAIL": 0,
+            "SYSTEM_FAIL": 0
+          },
+          "latencyMs": {
+            "n": 420,
+            "p99": "측정하지 않음 (표본 부족, n=420)",
+            "max": 72.21
+          },
+          "latencyBasis": "max",
+          "latencyOk": true,
+          "systemFailOk": true,
+          "arrivalOk": true
+        },
+        "earnings": {
+          "counts": {
+            "COMPLETED": 839,
+            "BUSINESS_FAIL": 0,
+            "SYSTEM_FAIL": 0
+          },
+          "latencyMs": {
+            "n": 839,
+            "p99": "측정하지 않음 (표본 부족, n=839)",
+            "max": 122.13
+          },
+          "latencyBasis": "max",
+          "latencyOk": true,
+          "systemFailOk": true,
+          "arrivalOk": true
+        },
+        "monthly_limit": {
+          "counts": {
+            "COMPLETED": 838,
+            "BUSINESS_FAIL": 0,
+            "SYSTEM_FAIL": 0
+          },
+          "latencyMs": {
+            "n": 838,
+            "p99": "측정하지 않음 (표본 부족, n=838)",
+            "max": 133.97
+          },
+          "latencyBasis": "max",
+          "latencyOk": true,
+          "systemFailOk": true,
+          "arrivalOk": true
+        },
+        "summary": {
+          "counts": {
+            "COMPLETED": 1680,
+            "BUSINESS_FAIL": 0,
+            "SYSTEM_FAIL": 0
+          },
+          "latencyMs": {
+            "n": 1680,
+            "p99": 67.33,
+            "max": 141.46
+          },
+          "latencyBasis": "p99",
+          "latencyOk": true,
+          "systemFailOk": true,
+          "arrivalOk": true
+        }
+      }
+    },
+    {
+      "step": 7,
+      "targetRps": 40,
+      "plannedRequests": 4800,
+      "achievedRps": 39.98,
+      "passed": true,
+      "apis": {
+        "rules": {
+          "counts": {
+            "COMPLETED": 480,
+            "BUSINESS_FAIL": 0,
+            "SYSTEM_FAIL": 0
+          },
+          "latencyMs": {
+            "n": 480,
+            "p99": "측정하지 않음 (표본 부족, n=480)",
+            "max": 35.15
+          },
+          "latencyBasis": "max",
+          "latencyOk": true,
+          "systemFailOk": true,
+          "arrivalOk": true
+        },
+        "notices_home": {
+          "counts": {
+            "COMPLETED": 480,
+            "BUSINESS_FAIL": 0,
+            "SYSTEM_FAIL": 0
+          },
+          "latencyMs": {
+            "n": 480,
+            "p99": "측정하지 않음 (표본 부족, n=480)",
+            "max": 62.45
+          },
+          "latencyBasis": "max",
+          "latencyOk": true,
+          "systemFailOk": true,
+          "arrivalOk": true
+        },
+        "earnings": {
+          "counts": {
+            "COMPLETED": 960,
+            "BUSINESS_FAIL": 0,
+            "SYSTEM_FAIL": 0
+          },
+          "latencyMs": {
+            "n": 960,
+            "p99": "측정하지 않음 (표본 부족, n=960)",
+            "max": 108.72
+          },
+          "latencyBasis": "max",
+          "latencyOk": true,
+          "systemFailOk": true,
+          "arrivalOk": true
+        },
+        "monthly_limit": {
+          "counts": {
+            "COMPLETED": 960,
+            "BUSINESS_FAIL": 0,
+            "SYSTEM_FAIL": 0
+          },
+          "latencyMs": {
+            "n": 960,
+            "p99": "측정하지 않음 (표본 부족, n=960)",
+            "max": 73.31
+          },
+          "latencyBasis": "max",
+          "latencyOk": true,
+          "systemFailOk": true,
+          "arrivalOk": true
+        },
+        "summary": {
+          "counts": {
+            "COMPLETED": 1918,
+            "BUSINESS_FAIL": 0,
+            "SYSTEM_FAIL": 0
+          },
+          "latencyMs": {
+            "n": 1918,
+            "p99": 17.66,
+            "max": 45.11
+          },
+          "latencyBasis": "p99",
+          "latencyOk": true,
+          "systemFailOk": true,
+          "arrivalOk": true
+        }
+      }
+    },
+    {
+      "step": 8,
+      "targetRps": 45,
+      "plannedRequests": 5400,
+      "achievedRps": 44.98,
+      "passed": true,
+      "apis": {
+        "rules": {
+          "counts": {
+            "COMPLETED": 539,
+            "BUSINESS_FAIL": 0,
+            "SYSTEM_FAIL": 0
+          },
+          "latencyMs": {
+            "n": 539,
+            "p99": "측정하지 않음 (표본 부족, n=539)",
+            "max": 80.53
+          },
+          "latencyBasis": "max",
+          "latencyOk": true,
+          "systemFailOk": true,
+          "arrivalOk": true
+        },
+        "notices_home": {
+          "counts": {
+            "COMPLETED": 540,
+            "BUSINESS_FAIL": 0,
+            "SYSTEM_FAIL": 0
+          },
+          "latencyMs": {
+            "n": 540,
+            "p99": "측정하지 않음 (표본 부족, n=540)",
+            "max": 124.86
+          },
+          "latencyBasis": "max",
+          "latencyOk": true,
+          "systemFailOk": true,
+          "arrivalOk": true
+        },
+        "earnings": {
+          "counts": {
+            "COMPLETED": 1080,
+            "BUSINESS_FAIL": 0,
+            "SYSTEM_FAIL": 0
+          },
+          "latencyMs": {
+            "n": 1080,
+            "p99": 50.38,
+            "max": 123.69
+          },
+          "latencyBasis": "p99",
+          "latencyOk": true,
+          "systemFailOk": true,
+          "arrivalOk": true
+        },
+        "monthly_limit": {
+          "counts": {
+            "COMPLETED": 1080,
+            "BUSINESS_FAIL": 0,
+            "SYSTEM_FAIL": 0
+          },
+          "latencyMs": {
+            "n": 1080,
+            "p99": 47.39,
+            "max": 194.54
+          },
+          "latencyBasis": "p99",
+          "latencyOk": true,
+          "systemFailOk": true,
+          "arrivalOk": true
+        },
+        "summary": {
+          "counts": {
+            "COMPLETED": 2158,
+            "BUSINESS_FAIL": 0,
+            "SYSTEM_FAIL": 0
+          },
+          "latencyMs": {
+            "n": 2158,
+            "p99": 47.11,
+            "max": 179.99
+          },
+          "latencyBasis": "p99",
+          "latencyOk": true,
+          "systemFailOk": true,
+          "arrivalOk": true
+        }
+      }
+    },
+    {
+      "step": 9,
+      "targetRps": 50,
+      "plannedRequests": 6000,
+      "achievedRps": 49.98,
+      "passed": true,
+      "apis": {
+        "rules": {
+          "counts": {
+            "COMPLETED": 600,
+            "BUSINESS_FAIL": 0,
+            "SYSTEM_FAIL": 0
+          },
+          "latencyMs": {
+            "n": 600,
+            "p99": "측정하지 않음 (표본 부족, n=600)",
+            "max": 24.99
+          },
+          "latencyBasis": "max",
+          "latencyOk": true,
+          "systemFailOk": true,
+          "arrivalOk": true
+        },
+        "notices_home": {
+          "counts": {
+            "COMPLETED": 599,
+            "BUSINESS_FAIL": 0,
+            "SYSTEM_FAIL": 0
+          },
+          "latencyMs": {
+            "n": 599,
+            "p99": "측정하지 않음 (표본 부족, n=599)",
+            "max": 34.45
+          },
+          "latencyBasis": "max",
+          "latencyOk": true,
+          "systemFailOk": true,
+          "arrivalOk": true
+        },
+        "earnings": {
+          "counts": {
+            "COMPLETED": 1199,
+            "BUSINESS_FAIL": 0,
+            "SYSTEM_FAIL": 0
+          },
+          "latencyMs": {
+            "n": 1199,
+            "p99": 29.07,
+            "max": 72
+          },
+          "latencyBasis": "p99",
+          "latencyOk": true,
+          "systemFailOk": true,
+          "arrivalOk": true
+        },
+        "monthly_limit": {
+          "counts": {
+            "COMPLETED": 1200,
+            "BUSINESS_FAIL": 0,
+            "SYSTEM_FAIL": 0
+          },
+          "latencyMs": {
+            "n": 1200,
+            "p99": 26.07,
+            "max": 81.33
+          },
+          "latencyBasis": "p99",
+          "latencyOk": true,
+          "systemFailOk": true,
+          "arrivalOk": true
+        },
+        "summary": {
+          "counts": {
+            "COMPLETED": 2400,
+            "BUSINESS_FAIL": 0,
+            "SYSTEM_FAIL": 0
+          },
+          "latencyMs": {
+            "n": 2400,
+            "p99": 29.29,
+            "max": 134.56
+          },
+          "latencyBasis": "p99",
+          "latencyOk": true,
+          "systemFailOk": true,
+          "arrivalOk": true
+        }
+      }
+    },
+    {
+      "step": 10,
+      "targetRps": 55,
+      "plannedRequests": 6600,
+      "achievedRps": 54.98,
+      "passed": true,
+      "apis": {
+        "rules": {
+          "counts": {
+            "COMPLETED": 660,
+            "BUSINESS_FAIL": 0,
+            "SYSTEM_FAIL": 0
+          },
+          "latencyMs": {
+            "n": 660,
+            "p99": "측정하지 않음 (표본 부족, n=660)",
+            "max": 48.21
+          },
+          "latencyBasis": "max",
+          "latencyOk": true,
+          "systemFailOk": true,
+          "arrivalOk": true
+        },
+        "notices_home": {
+          "counts": {
+            "COMPLETED": 660,
+            "BUSINESS_FAIL": 0,
+            "SYSTEM_FAIL": 0
+          },
+          "latencyMs": {
+            "n": 660,
+            "p99": "측정하지 않음 (표본 부족, n=660)",
+            "max": 105.78
+          },
+          "latencyBasis": "max",
+          "latencyOk": true,
+          "systemFailOk": true,
+          "arrivalOk": true
+        },
+        "earnings": {
+          "counts": {
+            "COMPLETED": 1319,
+            "BUSINESS_FAIL": 0,
+            "SYSTEM_FAIL": 0
+          },
+          "latencyMs": {
+            "n": 1319,
+            "p99": 27.36,
+            "max": 155.41
+          },
+          "latencyBasis": "p99",
+          "latencyOk": true,
+          "systemFailOk": true,
+          "arrivalOk": true
+        },
+        "monthly_limit": {
+          "counts": {
+            "COMPLETED": 1318,
+            "BUSINESS_FAIL": 0,
+            "SYSTEM_FAIL": 0
+          },
+          "latencyMs": {
+            "n": 1318,
+            "p99": 37.3,
+            "max": 185.25
+          },
+          "latencyBasis": "p99",
+          "latencyOk": true,
+          "systemFailOk": true,
+          "arrivalOk": true
+        },
+        "summary": {
+          "counts": {
+            "COMPLETED": 2640,
+            "BUSINESS_FAIL": 0,
+            "SYSTEM_FAIL": 0
+          },
+          "latencyMs": {
+            "n": 2640,
+            "p99": 33.84,
+            "max": 235.42
+          },
+          "latencyBasis": "p99",
+          "latencyOk": true,
+          "systemFailOk": true,
+          "arrivalOk": true
+        }
+      }
+    },
+    {
+      "step": 11,
+      "targetRps": 60,
+      "plannedRequests": 7200,
+      "achievedRps": 59.98,
+      "passed": true,
+      "apis": {
+        "rules": {
+          "counts": {
+            "COMPLETED": 720,
+            "BUSINESS_FAIL": 0,
+            "SYSTEM_FAIL": 0
+          },
+          "latencyMs": {
+            "n": 720,
+            "p99": "측정하지 않음 (표본 부족, n=720)",
+            "max": 49.97
+          },
+          "latencyBasis": "max",
+          "latencyOk": true,
+          "systemFailOk": true,
+          "arrivalOk": true
+        },
+        "notices_home": {
+          "counts": {
+            "COMPLETED": 720,
+            "BUSINESS_FAIL": 0,
+            "SYSTEM_FAIL": 0
+          },
+          "latencyMs": {
+            "n": 720,
+            "p99": "측정하지 않음 (표본 부족, n=720)",
+            "max": 65.08
+          },
+          "latencyBasis": "max",
+          "latencyOk": true,
+          "systemFailOk": true,
+          "arrivalOk": true
+        },
+        "earnings": {
+          "counts": {
+            "COMPLETED": 1440,
+            "BUSINESS_FAIL": 0,
+            "SYSTEM_FAIL": 0
+          },
+          "latencyMs": {
+            "n": 1440,
+            "p99": 34.33,
+            "max": 229.62
+          },
+          "latencyBasis": "p99",
+          "latencyOk": true,
+          "systemFailOk": true,
+          "arrivalOk": true
+        },
+        "monthly_limit": {
+          "counts": {
+            "COMPLETED": 1440,
+            "BUSINESS_FAIL": 0,
+            "SYSTEM_FAIL": 0
+          },
+          "latencyMs": {
+            "n": 1440,
+            "p99": 24.15,
+            "max": 210.87
+          },
+          "latencyBasis": "p99",
+          "latencyOk": true,
+          "systemFailOk": true,
+          "arrivalOk": true
+        },
+        "summary": {
+          "counts": {
+            "COMPLETED": 2878,
+            "BUSINESS_FAIL": 0,
+            "SYSTEM_FAIL": 0
+          },
+          "latencyMs": {
+            "n": 2878,
+            "p99": 24.56,
+            "max": 173.92
+          },
+          "latencyBasis": "p99",
+          "latencyOk": true,
+          "systemFailOk": true,
+          "arrivalOk": true
+        }
+      }
+    }
+  ],
+  "checks": {
+    "invariantsOk": "측정하지 않음 (k6는 실행 뒤 사후 SQL과 대사로 점검)"
+  }
+}

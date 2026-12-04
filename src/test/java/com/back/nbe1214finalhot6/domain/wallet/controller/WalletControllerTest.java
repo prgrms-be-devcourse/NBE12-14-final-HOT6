@@ -36,6 +36,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.dao.CannotAcquireLockException;
+import org.springframework.dao.DataAccessResourceFailureException;
 import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithAnonymousUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -255,5 +256,23 @@ class WalletControllerTest {
                 .content("{\"amount\":100000}"))
         .andExpect(status().isRequestTimeout())
         .andExpect(jsonPath("$.code").value("WAL-011"));
+  }
+
+  // 목적: 시간 제한과 무관한 DB 실패를 시간 초과(WAL-010·011)로 잘못 알리지 않는지 확인한다.
+  @Test
+  @DisplayName("시간 제한이 아닌 DB 실패는 500 COM-010 으로 응답한다")
+  void 시간제한이_아닌_DB실패() throws Exception {
+    given(chargeService.charge(anyLong(), anyLong(), anyString()))
+        .willThrow(new DataAccessResourceFailureException("DB 연결 실패"));
+
+    mockMvc
+        .perform(
+            post(CHARGES)
+                .header("Idempotency-Key", UUID.randomUUID().toString())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"amount\":100000}"))
+        .andExpect(status().isInternalServerError())
+        .andExpect(jsonPath("$.success").value(false))
+        .andExpect(jsonPath("$.code").value("COM-010"));
   }
 }
