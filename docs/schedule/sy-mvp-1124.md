@@ -5,7 +5,7 @@
 > 하루 기본 틀: 오전 구현 / 오후 구현 / 저녁 테스트·PR / 마무리 후 내일 할 일 읽기
 > 작업 순서: 이슈 → 브랜치 → 코드 → 테스트 → 셀프 리뷰 → PR (PR base는 dev, 머지 전에 다음 작업을 이어서 따지 않기)
 > 큰 흐름: 11/16~11/19 결제 접수·본처리·실패 → 11/20~11/22 재조회·연동 교체·취소 → 11/23 인증·인가와 캐시백 회수 → 11/24 중간보고 → 11/25~12/1 사장님 결제 내역, 동시성, 리질리언스
-> 설계는 [payment-sy-1121](../plan/payment-sy-1121.md)를 따른다. 결제는 **돈이 틀리지 않게** 하는 것이 목표다.
+> 설계는 [payment-sy-1203](../plan/payment-sy-1203.md)를 따른다. 결제는 **돈이 틀리지 않게** 하는 것이 목표다.
 
 ---
 
@@ -62,7 +62,7 @@
 
 - [x] 이슈 #201 작성, 브랜치 `feat/#201-merchant-payments` 생성
 - [x] `GET /api/merchants/me/payments`(OWNER): 결제·취소·순매출. 경로를 `/api/merchants/me/**`에 두어 기존 OWNER 규칙과 `merchantIdOf`를 그대로 사용
-- [x] 집계 기준을 일 정산과 맞춤: 결제는 `completedAt`의 날짜, 취소는 `canceledAt`의 날짜 ([기획서 2-10](../plan/payment-sy-1121.md))
+- [x] 집계 기준을 일 정산과 맞춤: 결제는 `completedAt`의 날짜, 취소는 `canceledAt`의 날짜 ([기획서 2-10](../plan/payment-sy-1203.md))
 - [x] 테스트: 다른 가맹점의 결제는 보이지 않음, 취소가 취소한 날에 반영, 기간·페이징, 일 정산 금액과 일치
 - [x] `SecurityConfigTest` 권한 표와 `SecurityRuleCoverageTest` 통과 확인
 - [ ] PR 올리기
