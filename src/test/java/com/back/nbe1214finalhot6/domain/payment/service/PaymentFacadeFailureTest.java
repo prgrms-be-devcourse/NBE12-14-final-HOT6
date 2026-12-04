@@ -65,6 +65,15 @@ class PaymentFacadeFailureTest {
   }
 
   @Test
+  @DisplayName("없는 결제 id 의 실패 기록은 RESOURCE_NOT_FOUND 이다")
+  void 없는_결제의_실패기록은_거절() {
+    assertThatThrownBy(() -> paymentFailureService.failure(Long.MAX_VALUE, "COM-010"))
+        .isInstanceOf(BusinessException.class)
+        .extracting("errorCode")
+        .isEqualTo(CommonErrorCode.RESOURCE_NOT_FOUND);
+  }
+
+  @Test
   @DisplayName("T2 가 BusinessException 으로 실패하면 FAILED + 해당 에러 코드가 기록되고 예외가 전파된다")
   void T2_비즈니스예외_실패기록() {
     // given
