@@ -77,3 +77,8 @@ BEGIN
     END LOOP;
 END $$
 ^^
+-- 멈춘 PROCESSING 정리 스케줄러(PaymentStaleCleanupScheduler)가 30초마다 "오래된 처리 중 결제"를 찾는다.
+-- 결제 테이블이 커져도 PROCESSING 건(보통 0~수 건)만 담는 작은 인덱스를 타게 한다. 여러 번 실행해도 결과가 같다
+CREATE INDEX IF NOT EXISTS idx_payment_processing_requested
+    ON payment (requested_at) WHERE status = 'PROCESSING'
+^^
