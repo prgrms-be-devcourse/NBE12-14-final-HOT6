@@ -1,0 +1,80 @@
+{
+  "scenario": "cashback/C19-2/C19-2b-same-wallet",
+  "label": "same-wallet-conc-r2",
+  "environment": {
+    "commit": "fc9ab40f",
+    "dirty": true,
+    "postgresVersion": "17.12 (Debian 17.12-1.pgdg13+1)",
+    "poolSize": 10,
+    "executedAt": "2026-12-03T10:44:29.207044800",
+    "javaVersion": "25",
+    "cpus": 12
+  },
+  "conditions": {
+    "threads": 8,
+    "amount": 450000,
+    "variant": "",
+    "run": "20261203-104410",
+    "proxy": false,
+    "lock_log": false,
+    "walletFund": 2000000,
+    "round": 2,
+    "rounds": 5
+  },
+  "wallMs": 135.54,
+  "counts": {
+    "OK": 8
+  },
+  "latencyMs": {
+    "n": 8,
+    "min": 43.84,
+    "p50": 122.73,
+    "p95": 135.49,
+    "max": 135.49
+  },
+  "groups": {
+    "pay": {
+      "counts": {
+        "OK": 8
+      },
+      "latencyMs": {
+        "n": 8,
+        "min": 43.84,
+        "p50": 122.73,
+        "p95": 135.49,
+        "max": 135.49
+      }
+    }
+  },
+  "checks": {
+    "invariantsOk": true,
+    "completed": 4,
+    "notCompleted": 4,
+    "expectedCompleted": 4,
+    "completedPaymentRows": 4,
+    "walletBalance": 200000,
+    "monthlyLimit": 50000,
+    "earningAmountSum": 50000,
+    "expectedEarningAmount": 50000,
+    "pendingEarningRows": 4,
+    "expectedEarningRows": 4,
+    "maxEarning": 13500,
+    "limitUsed": 50000,
+    "monthlyReservedDelta": 50000,
+    "annualReservedDelta": 50000,
+    "usedQr": 4,
+    "throughput_rps": 59.02,
+    "ms_per_req": 16.94,
+    "error_rate_pct": 0.0,
+    "pool_pending_max": 0,
+    "pool_active_max": 8,
+    "pool_size": 10,
+    "pool_samples": 3,
+    "lock_wait_ratio_pct": 97.06,
+    "lock_wait_sample_pct": 100.0,
+    "db_samples": 7,
+    "deadlocks": 0,
+    "top_blockers": ["Blocker[pair=select w1_0.id,w1_0.balance,w1_0.cashback_balance,w1_0.pending_cashback,w1_0.status,w1_0.updated_at, <- select w1_0.id,w1_0.balance,w1_0.cashback_balance,w1_0.pending_cashback,w1_0.status,w1_0.updated_at,, count=27]", "Blocker[pair=select cml1_0.used_amount from cashback_monthly_limit cml1_0 where cml1_0.wallet_id=$1 and cml1_0.li <- select w1_0.id,w1_0.balance,w1_0.cashback_balance,w1_0.pending_cashback,w1_0.status,w1_0.updated_at,, count=1]", "Blocker[pair=SELECT c.oid, a.attnum, a.attname, c.relname, n.nspname, a.attnotnull OR (t.typtype = 'd' AND t.typn <- select w1_0.id,w1_0.balance,w1_0.cashback_balance,w1_0.pending_cashback,w1_0.status,w1_0.updated_at,, count=1]"]
+  },
+  "exampleMessages": {}
+}

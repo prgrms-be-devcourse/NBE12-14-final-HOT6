@@ -54,7 +54,8 @@ class CashbackBudgetStopControllerTest {
         BigDecimal.ONE,
         BudgetWarning.NONE,
         new BigDecimal("0.0300"),
-        status);
+        status,
+        50);
   }
 
   // 목적: 공지 후 중단이 200 과 바뀐 월 예산(공지 상태)을 내려 주는지 확인한다.

@@ -2,10 +2,12 @@ package com.back.nbe1214finalhot6.domain.settlement.perf;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.back.nbe1214finalhot6.domain.payment.service.PaymentFacade;
 import com.back.nbe1214finalhot6.domain.settlement.dto.MonthlySettlementRunResult;
 import com.back.nbe1214finalhot6.domain.settlement.dto.SettlementRunResult;
 import com.back.nbe1214finalhot6.domain.settlement.perf.ScaleDataFixture.Loaded;
 import com.back.nbe1214finalhot6.domain.settlement.perf.ScaleDataFixture.LoadedMonth;
+import com.back.nbe1214finalhot6.domain.settlement.perf.SettlementPerfFixture.PayTicket;
 import com.back.nbe1214finalhot6.domain.settlement.perf.SettlementPerfFixture.Row;
 import com.back.nbe1214finalhot6.domain.settlement.service.DailySettlementService;
 import com.back.nbe1214finalhot6.domain.settlement.service.MonthlySettlementService;
@@ -23,6 +25,9 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Queue;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.atomic.AtomicLong;
 import javax.sql.DataSource;
 import org.junit.jupiter.api.BeforeEach;
@@ -59,12 +64,17 @@ class SettlementScalePerfTest {
   private static final int[] MERCHANT_SCALES = {100, 500, 2_000};
   private static final int PAYMENTS_PER_MERCHANT = 100;
   private static final int[] MONTHLY_SCALES = {100, 500, 1_000};
+  private static final int[] OVERLAPS = {1, 3, 5};
+  private static final int OVERLAP_MERCHANTS = 500;
+  private static final int PAY_THREADS = 8;
+  private static final int PAYS_PER_THREAD = 25;
   private static final Duration TIMEOUT = Duration.ofMinutes(10);
 
   @Autowired SettlementPerfFixture fixture;
   @Autowired ScaleDataFixture scaleData;
   @Autowired DailySettlementService settlementService;
   @Autowired MonthlySettlementService monthlyService;
+  @Autowired PaymentFacade paymentFacade;
   @Autowired DataSource dataSource;
 
   Environment env;
@@ -123,6 +133,117 @@ class SettlementScalePerfTest {
               () -> round(observer, base, merchants, payments)));
     }
     assertThat(violations).as("불변 조건 위반").isEmpty();
+  }
+
+  /** 월 정산 배치가 겹쳐 도는 동안의 결제 지연을 본다. 배치 스레드 수는 -PperfBatchThreads 로 정한다. */
+  @Test
+  @DisplayName("S13-overlap 월 정산 배치 1·3·5개가 겹쳐 도는 동안의 결제: 지급 1번, 결제 모두 완료, 결제 지연 기록")
+  void S13_배치_겹침_중_결제() {
+    String base = "S13-overlap";
+    PerfObserver observer = new PerfObserver(dataSource, "settlement/S13");
+    String scenario = observer.scenario(base);
+    List<String> violations = new ArrayList<>();
+    observer.reset();
+    for (int batches : OVERLAPS) {
+      violations.addAll(
+          PerfRounds.measure(
+              scenario,
+              "b" + batches,
+              PerfObserver.conditions(batches),
+              PerfRounds.rounds(),
+              true,
+              TIMEOUT,
+              env,
+              () -> overlapRound(observer, base, batches)));
+    }
+    assertThat(violations).as("불변 조건 위반").isEmpty();
+  }
+
+  private Round overlapRound(PerfObserver observer, String base, int batches) {
+    LoadedMonth loaded = scaleData.loadMonth(OVERLAP_MERCHANTS);
+    Long ownerId = fixture.newOwnerId();
+    fixture.openAccount(ownerId);
+    Long payMerchantId = fixture.newMerchant(ownerId, 1);
+    List<PayTicket> tickets = new ArrayList<>();
+    for (int i = 0; i < PAY_THREADS * PAYS_PER_THREAD; i++) {
+      tickets.add(fixture.ticket(payMerchantId, 1_000L));
+    }
+    Queue<Long> payNanos = new ConcurrentLinkedQueue<>();
+    AtomicLong batchMaxMs = new AtomicLong();
+
+    List<Task> tasks = new ArrayList<>();
+    for (int i = 0; i < batches; i++) {
+      tasks.add(
+          Task.of(
+              "batch",
+              () -> {
+                long t0 = System.nanoTime();
+                monthlyService.settle(loaded.month());
+                batchMaxMs.accumulateAndGet((System.nanoTime() - t0) / 1_000_000, Math::max);
+                return ConcurrentRunner.OK;
+              }));
+    }
+    for (int t = 0; t < PAY_THREADS; t++) {
+      List<PayTicket> mine = tickets.subList(t * PAYS_PER_THREAD, (t + 1) * PAYS_PER_THREAD);
+      tasks.add(
+          Task.of(
+              "pay",
+              () -> {
+                try {
+                  Thread.sleep(100); // 배치가 시작한 뒤에 결제를 보낸다
+                } catch (InterruptedException e) {
+                  Thread.currentThread().interrupt();
+                }
+                for (PayTicket ticket : mine) {
+                  long t0 = System.nanoTime();
+                  paymentFacade.pay(UUID.randomUUID().toString(), fixture.request(ticket));
+                  payNanos.add(System.nanoTime() - t0);
+                }
+                return ConcurrentRunner.OK;
+              }));
+    }
+
+    PerfObserver.Session session = observer.begin();
+
+    return Round.of(
+        tasks,
+        result -> {
+          try {
+            long okBatches = result.counts("batch").getOrDefault(ConcurrentRunner.OK, 0L);
+            Map<String, Object> common = session.finish(base, batches, result, okBatches);
+            long[] outcome = scaleData.monthlyOutcome(loaded);
+            List<Long> sorted = payNanos.stream().sorted().toList();
+            boolean ok =
+                outcome[0] == OVERLAP_MERCHANTS
+                    && outcome[1] == OVERLAP_MERCHANTS
+                    && outcome[2] == OVERLAP_MERCHANTS
+                    && outcome[3] == OVERLAP_MERCHANTS
+                    && okBatches == batches
+                    && sorted.size() == tickets.size();
+            Map<String, Object> checks =
+                new LinkedHashMap<>(
+                    PerfRounds.checks(
+                        ok,
+                        "paidMerchants", outcome[1],
+                        "payments", sorted.size(),
+                        "payP50Ms", percentileMs(sorted, 50),
+                        "payP95Ms", percentileMs(sorted, 95),
+                        "payMaxMs", percentileMs(sorted, 100),
+                        "batchMaxMs", batchMaxMs.get()));
+            checks.putAll(common);
+            return checks;
+          } finally {
+            scaleData.cleanUpMonth(loaded);
+          }
+        });
+  }
+
+  private static double percentileMs(List<Long> sorted, int percentile) {
+    if (sorted.isEmpty()) {
+      return 0;
+    }
+    int index = Math.max(0, (int) Math.ceil(sorted.size() * percentile / 100.0) - 1);
+    return sorted.get(index) / 1_000_000.0;
   }
 
   @Test

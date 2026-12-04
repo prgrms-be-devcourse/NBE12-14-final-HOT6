@@ -17,6 +17,7 @@ import com.back.nbe1214finalhot6.setting.dto.SettingResponse;
 import com.back.nbe1214finalhot6.setting.dto.SettingScheduleRequest;
 import com.back.nbe1214finalhot6.setting.dto.SettingSource;
 import com.back.nbe1214finalhot6.setting.entity.OperatorSettingHistory;
+import com.back.nbe1214finalhot6.setting.entity.OperatorSettingSchedule;
 import com.back.nbe1214finalhot6.setting.exception.SettingErrorCode;
 import com.back.nbe1214finalhot6.setting.repository.OperatorSettingHistoryRepository;
 import com.back.nbe1214finalhot6.setting.repository.OperatorSettingScheduleRepository;
@@ -262,5 +263,59 @@ class OperatorSettingScheduleTest {
                 30_000L, 50_000L, true, TOMORROW.atStartOfDay()),
             org.assertj.core.api.Assertions.tuple(
                 50_000L, 30_000L, false, LocalDateTime.of(2026, 11, 18, 9, 0)));
+  }
+
+  private void saveSchedule(Long value, Long noticeId) {
+    scheduleRepository.saveAndFlush(
+        OperatorSettingSchedule.create(
+            KEY, value, TOMORROW, noticeId, LocalDateTime.of(2026, 11, 18, 9, 0)));
+  }
+
+  // 목적: 공지가 연결되지 않은 예약을 취소해도 거둘 공지 없이 지워지는지 확인한다.
+  @Test
+  @DisplayName("공지가 없는 예약도 취소할 수 있다")
+  void cancel_withoutNotice() {
+    saveSchedule(40_000L, null);
+
+    assertThat(adminService.cancelSchedule(NAME).scheduled()).isNull();
+    assertThat(scheduleRepository.count()).isZero();
+  }
+
+  // 목적: 값이 기본값과 같은 운영자 설정을 공지와 함께 되돌려도 바뀌는 값이 없으므로 공지를 만들지 않는지 확인한다.
+  @Test
+  @DisplayName("기본값과 같은 설정을 공지와 함께 되돌려도 공지를 만들지 않는다")
+  void reset_sameAsDefault_noNotice() {
+    adminService.put(NAME, 30_000L);
+    adminService.put(NAME, 50_000L); // 행은 남고 값은 기본값과 같다
+
+    adminService.reset(NAME, NOTICE);
+
+    assertThat(noticeService.list(null, 0, 20).content()).isEmpty();
+  }
+
+  // 목적: 적용일이 된 예약을 반영할 때 설정 행이 없는 기본값 예약, 지금 값과 같은 예약, 행이 이미 있는 예약을 각각 처리하는지 확인한다.
+  @Test
+  @DisplayName("적용일이 된 예약의 세 가지 반영 경우")
+  void due_applyCases() {
+    // 행이 없는데 기본값으로 되돌리는 예약: 바꿀 것이 없다
+    saveSchedule(null, null);
+    nextDay();
+    adminService.list();
+    assertThat(scheduleRepository.count()).isZero();
+    assertThat(historyRepository.findAllBySettingKeyOrderByIdAsc(KEY)).isEmpty();
+
+    // 지금 값과 같은 값으로 바꾸는 예약: 이력 없이 예약만 지운다
+    scheduleRepository.saveAndFlush(
+        OperatorSettingSchedule.create(KEY, 50_000L, TOMORROW, null, LocalDateTime.of(2026, 11, 18, 9, 0)));
+    adminService.list();
+    assertThat(scheduleRepository.count()).isZero();
+    assertThat(historyRepository.findAllBySettingKeyOrderByIdAsc(KEY)).isEmpty();
+
+    // 이미 행이 있을 때: 값을 바꾸고 이력을 남긴다
+    adminService.put(NAME, 30_000L);
+    scheduleRepository.saveAndFlush(
+        OperatorSettingSchedule.create(KEY, 40_000L, TOMORROW, null, LocalDateTime.of(2026, 11, 18, 9, 0)));
+    adminService.list();
+    assertThat(settingService.getLong(KEY)).isEqualTo(40_000L);
   }
 }

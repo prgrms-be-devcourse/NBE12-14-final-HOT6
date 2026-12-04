@@ -20,18 +20,35 @@ public enum SettingKey {
   WALLET_HOLDING_LIMIT("지갑 보유 한도(원)", 2_000_000L, 1L, 2_000_000L),
 
   /** 지갑 월 충전 한도(원). 충전 시 {@code 이번 달 누적 충전액 + 충전액 ≤ 한도}. 상한은 정책 값이다. */
-  WALLET_MONTHLY_CHARGE_LIMIT("지갑 월 충전 한도(원)", 1_000_000L, 1L, 1_000_000L);
+  WALLET_MONTHLY_CHARGE_LIMIT("지갑 월 충전 한도(원)", 1_000_000L, 1L, 1_000_000L),
+
+  /**
+   * 대비금 비율(월 배정 대비 %). 월 예산을 배정할 때 읽어 그 달의 대비금으로 확정한다. 이미 배정된 달은 바뀌지 않는다. 변경 공지와 날짜 예약은 쓰지 않는다.
+   */
+  CASHBACK_CONTINGENCY_PERCENT("대비금 비율(월 배정 대비 %)", 10L, 1L, 30L, false),
+
+  /**
+   * 긴급중단선 비율(대비금 대비 %). 월 예산을 배정할 때 읽어 그 달 행에 저장한다. 이미 배정된 달은 바뀌지 않는다. 변경 공지와 날짜 예약은 쓰지 않는다.
+   */
+  CASHBACK_EMERGENCY_PERCENT("긴급중단선 비율(대비금 대비 %)", 50L, 1L, 50L, false);
 
   private final String description;
   private final long defaultValue;
   private final long minValue;
   private final long hardMax;
+  private final boolean schedulable;
 
   SettingKey(String description, long defaultValue, long minValue, long hardMax) {
+    this(description, defaultValue, minValue, hardMax, true);
+  }
+
+  SettingKey(
+      String description, long defaultValue, long minValue, long hardMax, boolean schedulable) {
     this.description = description;
     this.defaultValue = defaultValue;
     this.minValue = minValue;
     this.hardMax = hardMax;
+    this.schedulable = schedulable;
   }
 
   /**
@@ -68,6 +85,11 @@ public enum SettingKey {
 
   public boolean hasHardMax() {
     return hardMax != Long.MAX_VALUE;
+  }
+
+  /** 변경 공지와 날짜 예약을 쓸 수 있는 키인지. false 면 바로 바꾸기만 가능하다. */
+  public boolean schedulable() {
+    return schedulable;
   }
 
   /**

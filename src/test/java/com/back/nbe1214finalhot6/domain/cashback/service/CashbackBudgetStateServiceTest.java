@@ -24,6 +24,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
@@ -216,5 +217,55 @@ class CashbackBudgetStateServiceTest {
 
     assertThat(status(MONTH)).isEqualTo(BudgetStatus.STOPPED);
     assertThat(logs(MONTH).get(0).getFromStatus()).isEqualTo(BudgetStatus.ACTIVE);
+  }
+
+  // 목적: 전체 예산을 모두 다음 달로 넘겨 전체 예산이 0 인 달도 공지·중단 이력이 오류 없이 남고 남은 비율이 0 인지 확인한다.
+  @Test
+  @DisplayName("전체 예산이 0 인 달도 공지와 긴급 중단을 처리한다")
+  void zeroTotal_noticeAndEmergencyStop() {
+    transferService.transfer(new BudgetTransferRequest(YEAR, MONTH, 1_000_000L));
+
+    stateService.noticeStopManually(YEAR, MONTH);
+    stateService.emergencyStopManually(YEAR, MONTH);
+
+    assertThat(status(MONTH)).isEqualTo(BudgetStatus.STOPPED);
+    assertThat(logs(MONTH)).extracting(CashbackBudgetStateLog::getRemainingRate)
+        .allSatisfy(rate -> assertThat(rate).isEqualByComparingTo("0"));
+  }
+
+  private void setEmergencyPercent(int month, Integer percent) {
+    CashbackMonthlyBudget budget =
+        monthlyBudgetRepository.findByBudgetYearAndBudgetMonth(YEAR, month).orElseThrow();
+    ReflectionTestUtils.setField(budget, "emergencyPercent", percent);
+    entityManager.flush();
+  }
+
+  // 목적: 긴급중단선은 전역 설정이 아니라 그 달 행에 저장된 비율로 판정하는지 확인한다(비율 20 이면 대비금 100,000 의 20% = 20,000 에서 중단).
+  @Test
+  @DisplayName("긴급중단선은 그 달에 저장된 비율로 판정한다")
+  void emergencyLine_usesStoredPercent() {
+    setEmergencyPercent(12, 20);
+    budgetService.reserveBudget(YEAR, 12, 900_000L);
+    budgetService.reserveBudget(YEAR, 12, 50_000L);
+    assertThat(status(12)).isEqualTo(BudgetStatus.NOTICED);
+    budgetService.reserveBudget(YEAR, 12, 29_999L);
+    assertThat(status(12)).isEqualTo(BudgetStatus.NOTICED);
+
+    budgetService.reserveBudget(YEAR, 12, 1L);
+
+    assertThat(status(12)).isEqualTo(BudgetStatus.STOPPED);
+  }
+
+  // 목적: 긴급중단선 비율을 저장하기 전에 만든 달(값이 비어 있음)은 예전처럼 대비금의 절반(50,000)에서 중단하는지 확인한다.
+  @Test
+  @DisplayName("긴급중단선 비율이 비어 있는 이전 달은 대비금의 절반에서 중단한다")
+  void emergencyLine_legacyRowWithoutPercent() {
+    setEmergencyPercent(12, null);
+    budgetService.reserveBudget(YEAR, 12, 949_999L);
+    assertThat(status(12)).isEqualTo(BudgetStatus.NOTICED);
+
+    budgetService.reserveBudget(YEAR, 12, 1L);
+
+    assertThat(status(12)).isEqualTo(BudgetStatus.STOPPED);
   }
 }

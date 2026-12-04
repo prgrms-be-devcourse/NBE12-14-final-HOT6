@@ -1,0 +1,80 @@
+{
+  "scenario": "cashback/C19-2/C19-2b-same-wallet",
+  "label": "same-wallet-seq-r5",
+  "environment": {
+    "commit": "fc9ab40f",
+    "dirty": true,
+    "postgresVersion": "17.12 (Debian 17.12-1.pgdg13+1)",
+    "poolSize": 10,
+    "executedAt": "2026-12-03T10:44:28.623884800",
+    "javaVersion": "25",
+    "cpus": 12
+  },
+  "conditions": {
+    "threads": 1,
+    "amount": 450000,
+    "variant": "",
+    "run": "20261203-104410",
+    "proxy": false,
+    "lock_log": false,
+    "walletFund": 2000000,
+    "round": 5,
+    "rounds": 5
+  },
+  "wallMs": 167.03,
+  "counts": {
+    "OK": 1
+  },
+  "latencyMs": {
+    "n": 1,
+    "min": 166.99,
+    "p50": 166.99,
+    "p95": 166.99,
+    "max": 166.99
+  },
+  "groups": {
+    "pay": {
+      "counts": {
+        "OK": 1
+      },
+      "latencyMs": {
+        "n": 1,
+        "min": 166.99,
+        "p50": 166.99,
+        "p95": 166.99,
+        "max": 166.99
+      }
+    }
+  },
+  "checks": {
+    "invariantsOk": true,
+    "completed": 4,
+    "notCompleted": 4,
+    "expectedCompleted": 4,
+    "completedPaymentRows": 4,
+    "walletBalance": 200000,
+    "monthlyLimit": 50000,
+    "earningAmountSum": 50000,
+    "expectedEarningAmount": 50000,
+    "pendingEarningRows": 4,
+    "expectedEarningRows": 4,
+    "maxEarning": 13500,
+    "limitUsed": 50000,
+    "monthlyReservedDelta": 50000,
+    "annualReservedDelta": 50000,
+    "usedQr": 4,
+    "throughput_rps": 47.9,
+    "ms_per_req": 20.88,
+    "error_rate_pct": 0.0,
+    "pool_pending_max": 0,
+    "pool_active_max": 1,
+    "pool_size": 10,
+    "pool_samples": 4,
+    "lock_wait_ratio_pct": null,
+    "lock_wait_sample_pct": null,
+    "db_samples": 9,
+    "deadlocks": 0,
+    "top_blockers": []
+  },
+  "exampleMessages": {}
+}

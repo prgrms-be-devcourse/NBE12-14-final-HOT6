@@ -1,7 +1,6 @@
 package com.back.nbe1214finalhot6.domain.cashback.service;
 
 import com.back.nbe1214finalhot6.common.exception.BusinessException;
-import com.back.nbe1214finalhot6.domain.cashback.config.CashbackProperties;
 import com.back.nbe1214finalhot6.domain.cashback.dto.AnnualBudgetRequest;
 import com.back.nbe1214finalhot6.domain.cashback.dto.AnnualBudgetResponse;
 import com.back.nbe1214finalhot6.domain.cashback.dto.MonthlyBudgetRequest;
@@ -12,6 +11,8 @@ import com.back.nbe1214finalhot6.domain.cashback.entity.CashbackMonthlyBudget;
 import com.back.nbe1214finalhot6.domain.cashback.exception.CashbackErrorCode;
 import com.back.nbe1214finalhot6.domain.cashback.repository.CashbackAnnualBudgetRepository;
 import com.back.nbe1214finalhot6.domain.cashback.repository.CashbackMonthlyBudgetRepository;
+import com.back.nbe1214finalhot6.setting.SettingKey;
+import com.back.nbe1214finalhot6.setting.service.OperatorSettingService;
 import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.YearMonth;
@@ -33,7 +34,7 @@ public class CashbackBudgetService {
 
   private final CashbackAnnualBudgetRepository annualBudgetRepository;
   private final CashbackMonthlyBudgetRepository monthlyBudgetRepository;
-  private final CashbackProperties properties;
+  private final OperatorSettingService settingService;
   private final CashbackBudgetStateService stateService;
   private final Clock clock;
 
@@ -116,6 +117,9 @@ public class CashbackBudgetService {
       throw new BusinessException(CashbackErrorCode.BUDGET_ALLOCATION_EXCEEDED);
     }
 
+    // 비율은 배정할 때 전역 설정에서 읽어 이 달 행에 저장한다. 결제 경로는 저장값만 쓴다
+    int contingencyPercent = (int) settingService.getLong(SettingKey.CASHBACK_CONTINGENCY_PERCENT);
+    int emergencyPercent = (int) settingService.getLong(SettingKey.CASHBACK_EMERGENCY_PERCENT);
     CashbackMonthlyBudget budget =
         monthlyBudgetRepository
             .findWithLockByBudgetYearAndBudgetMonth(year, month)
@@ -127,13 +131,14 @@ public class CashbackBudgetService {
                   year,
                   month,
                   request.allocatedAmount(),
-                  properties.contingencyRate(),
+                  contingencyPercent,
+                  emergencyPercent,
                   baseRateForNewMonth(year, month, request.baseRate())));
     } else {
       budget.changeAllocated(
-          request.allocatedAmount(), properties.contingencyRate(), request.baseRate());
+          request.allocatedAmount(), contingencyPercent, emergencyPercent, request.baseRate());
     }
-    return MonthlyBudgetResponse.from(budget, properties.emergencyRatio());
+    return MonthlyBudgetResponse.from(budget);
   }
 
   /** 새로 만드는 달의 기본 요율. 입력이 없으면 가장 가까운 이전 달의 값을 이어받고, 이어받을 값이 없으면 거절한다. */
@@ -269,7 +274,7 @@ public class CashbackBudgetService {
   public MonthlyBudgetResponse getMonthly(int year, int month) {
     return monthlyBudgetRepository
         .findByBudgetYearAndBudgetMonth(year, month)
-        .map(budget -> MonthlyBudgetResponse.from(budget, properties.emergencyRatio()))
+        .map(budget -> MonthlyBudgetResponse.from(budget))
         .orElseThrow(() -> new BusinessException(CashbackErrorCode.BUDGET_NOT_FOUND));
   }
 
@@ -277,7 +282,7 @@ public class CashbackBudgetService {
   @Transactional(readOnly = true)
   public List<MonthlyBudgetResponse> listMonthly(int year) {
     return monthlyBudgetRepository.findAllByBudgetYearOrderByBudgetMonth(year).stream()
-        .map(budget -> MonthlyBudgetResponse.from(budget, properties.emergencyRatio()))
+        .map(budget -> MonthlyBudgetResponse.from(budget))
         .toList();
   }
 }

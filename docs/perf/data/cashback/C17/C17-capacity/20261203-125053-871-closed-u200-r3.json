@@ -1,0 +1,85 @@
+{
+  "scenario": "cashback/C17/C17-capacity",
+  "label": "closed-u200-r3",
+  "environment": {
+    "commit": "87c4f164",
+    "dirty": true,
+    "postgresVersion": "17.12 (Debian 17.12-1.pgdg13+1)",
+    "poolSize": 10,
+    "executedAt": "2026-12-03T12:50:53.871949",
+    "javaVersion": "25",
+    "cpus": 12
+  },
+  "conditions": {
+    "threads": 2000,
+    "amount": 10000,
+    "variant": "",
+    "run": "20261203-124743",
+    "proxy": false,
+    "lock_log": false,
+    "step": "closed-u200",
+    "users": 200,
+    "callsPerUser": 10,
+    "arrivalRate": 0,
+    "merchants": 20,
+    "round": 3,
+    "rounds": 3
+  },
+  "wallMs": 14474.59,
+  "counts": {
+    "OK": 200
+  },
+  "latencyMs": {
+    "n": 200,
+    "min": 3785.86,
+    "p50": 12413.75,
+    "p95": 14336.64,
+    "max": 14472.53
+  },
+  "groups": {
+    "user": {
+      "counts": {
+        "OK": 200
+      },
+      "latencyMs": {
+        "n": 200,
+        "min": 3785.86,
+        "p50": 12413.75,
+        "p95": 14336.64,
+        "max": 14472.53
+      }
+    }
+  },
+  "checks": {
+    "invariantsOk": true,
+    "completed": 2000,
+    "notCompleted": 0,
+    "completedPaymentRows": 2000,
+    "pendingEarningRows": 2000,
+    "earningAmountSum": 600000,
+    "expectedEarningAmount": 600000,
+    "monthlyReservedDelta": 600000,
+    "annualReservedDelta": 600000,
+    "limitUsedSum": 600000,
+    "walletBalanceSum": 0,
+    "debitLines": 2000,
+    "usedQr": 2000,
+    "callP50Ms": 831.33,
+    "callP95Ms": 3643.46,
+    "callP99Ms": 5773.48,
+    "callMaxMs": 8113.2,
+    "throughput_rps": 138.17,
+    "ms_per_req": 7.24,
+    "error_rate_pct": 0.0,
+    "pool_pending_max": 190,
+    "pool_active_max": 10,
+    "pool_size": 10,
+    "pool_samples": 290,
+    "lock_wait_ratio_pct": 86.57,
+    "lock_wait_sample_pct": 99.31,
+    "db_samples": 725,
+    "deadlocks": 0,
+    "top_blockers": ["Blocker[pair=COMMIT <- update cashback_annual_budget cab1_0 set reserved_amount=(cab1_0.reserved_amount+$1) where cab1_0.bu, count=1801]", "Blocker[pair=update cashback_monthly_budget cmb1_0 set status=$1 where cmb1_0.budget_year=$2 and cmb1_0.budget_mo <- update cashback_annual_budget cab1_0 set reserved_amount=(cab1_0.reserved_amount+$1) where cab1_0.bu, count=706]", "Blocker[pair=update cashback_annual_budget cab1_0 set reserved_amount=(cab1_0.reserved_amount+$1) where cab1_0.bu <- update cashback_annual_budget cab1_0 set reserved_amount=(cab1_0.reserved_amount+$1) where cab1_0.bu, count=530]"]
+  },
+  "exampleMessages": {}
+}

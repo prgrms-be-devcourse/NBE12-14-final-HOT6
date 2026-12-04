@@ -173,6 +173,9 @@ class CashbackRateSuggestionServiceTest {
         .hasValueSatisfying(value -> assertThat(value).isEqualByComparingTo("0.02"));
     assertThat(CashbackRateSuggestionService.highestSafeRate(rate, 900_000L, demand, 9, 3)).isEmpty();
     assertThat(CashbackRateSuggestionService.highestSafeRate(rate, 900_000L, demand, 12, 0)).isEmpty();
+    // 하루 수요가 0 이면 제안할 근거가 없다
+    assertThat(CashbackRateSuggestionService.highestSafeRate(rate, 900_000L, BigDecimal.ZERO, 2, 10))
+        .isEmpty();
   }
 
   // 목적: 예약한 인하로 월말까지 대비금에 닿지 않게 되면 제안하지 않는지 확인한다.
@@ -201,5 +204,20 @@ class CashbackRateSuggestionServiceTest {
             CashbackRateSuggestionService.highestSafeRate(
                 new BigDecimal("0.0320"), 1_199_999L, new BigDecimal("100000"), 0, 12))
         .hasValueSatisfying(value -> assertThat(value).isEqualByComparingTo("0.03"));
+  }
+
+  // 목적: 기본 요율이 비어 있는 예전 월 예산(이전에 만든 행)은 500 오류 없이 NO_RATE 로 응답하는지 확인한다.
+  @Test
+  @DisplayName("기본 요율이 없는 예전 월 예산은 NO_RATE 다")
+  void legacyBudgetWithoutBaseRate_noRate() {
+    dailyDemand(100_000L);
+    entityManager.flush();
+    jdbcTemplate.update("update cashback_monthly_budget set base_rate = null where budget_month = 11");
+    entityManager.clear();
+
+    RateSuggestionResponse result = suggestionService.suggest();
+
+    assertThat(result.status()).isEqualTo(Status.NO_RATE);
+    assertThat(result.suggestedRate()).isNull();
   }
 }

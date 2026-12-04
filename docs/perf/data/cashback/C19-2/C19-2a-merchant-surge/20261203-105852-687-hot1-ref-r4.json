@@ -1,0 +1,90 @@
+{
+  "scenario": "cashback/C19-2/C19-2a-merchant-surge",
+  "label": "hot1-ref-r4",
+  "environment": {
+    "commit": "fc9ab40f",
+    "dirty": true,
+    "postgresVersion": "17.12 (Debian 17.12-1.pgdg13+1)",
+    "poolSize": 10,
+    "executedAt": "2026-12-03T10:58:52.687948500",
+    "javaVersion": "25",
+    "cpus": 12
+  },
+  "conditions": {
+    "threads": 100,
+    "amount": 10000,
+    "variant": "",
+    "run": "20261203-104410",
+    "proxy": false,
+    "lock_log": false,
+    "level": "ref",
+    "users": 20,
+    "callsPerUser": 5,
+    "paceMs": 200,
+    "merchants": 1,
+    "arrivalRate": 0,
+    "round": 4,
+    "rounds": 5
+  },
+  "wallMs": 19829.02,
+  "counts": {
+    "OK": 20
+  },
+  "latencyMs": {
+    "n": 20,
+    "min": 16022.42,
+    "p50": 17830.05,
+    "p95": 19625.92,
+    "max": 19828.86
+  },
+  "groups": {
+    "user": {
+      "counts": {
+        "OK": 20
+      },
+      "latencyMs": {
+        "n": 20,
+        "min": 16022.42,
+        "p50": 17830.05,
+        "p95": 19625.92,
+        "max": 19828.86
+      }
+    }
+  },
+  "checks": {
+    "invariantsOk": true,
+    "completed": 100,
+    "notCompleted": 0,
+    "p99Enforced": true,
+    "completedPaymentRows": 100,
+    "pendingEarningRows": 100,
+    "earningAmountSum": 30000,
+    "expectedEarningAmount": 30000,
+    "monthlyReservedDelta": 30000,
+    "annualReservedDelta": 30000,
+    "limitUsedSum": 30000,
+    "walletBalanceSum": 0,
+    "debitLines": 100,
+    "usedQr": 100,
+    "merchants": 1,
+    "callP50Ms": 21.64,
+    "callP95Ms": 23.64,
+    "callP99Ms": 28.5,
+    "callMaxMs": 35.62,
+    "p99LimitMs": 1000.0,
+    "p99WithinLimit": true,
+    "throughput_rps": 5.04,
+    "ms_per_req": 198.29,
+    "error_rate_pct": 0.0,
+    "pool_pending_max": 0,
+    "pool_active_max": 1,
+    "pool_size": 10,
+    "pool_samples": 397,
+    "lock_wait_ratio_pct": 0.0,
+    "lock_wait_sample_pct": 0.0,
+    "db_samples": 992,
+    "deadlocks": 0,
+    "top_blockers": []
+  },
+  "exampleMessages": {}
+}

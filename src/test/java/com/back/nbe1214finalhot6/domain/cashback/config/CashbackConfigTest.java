@@ -17,8 +17,6 @@ class CashbackConfigTest {
 
     CashbackProperties properties = binder.bindOrCreate("cashback", CashbackProperties.class);
 
-    assertThat(properties.contingencyRate()).isEqualByComparingTo("0.10");
-    assertThat(properties.emergencyRatio()).isEqualByComparingTo("0.5");
     assertThat(properties.noticeDays()).isEqualTo(3);
     assertThat(properties.payoutDelayDays()).isEqualTo(3);
     assertThat(properties.scheduler().enabled()).isTrue();
@@ -32,13 +30,13 @@ class CashbackConfigTest {
         new Binder(
             new MapConfigurationPropertySource(
                 Map.of(
-                    "cashback.contingency-rate", "0.2",
+                    "cashback.notice-days", "5",
                     "cashback.scheduler.enabled", "false",
                     "cashback.scheduler.payout-interval-seconds", "10")));
 
     CashbackProperties properties = binder.bindOrCreate("cashback", CashbackProperties.class);
 
-    assertThat(properties.contingencyRate()).isEqualByComparingTo("0.2");
+    assertThat(properties.noticeDays()).isEqualTo(5);
     assertThat(properties.scheduler().enabled()).isFalse();
     assertThat(properties.scheduler().payoutIntervalSeconds()).isEqualTo(10);
   }

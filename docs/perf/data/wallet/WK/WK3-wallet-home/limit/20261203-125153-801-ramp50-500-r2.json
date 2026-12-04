@@ -1,0 +1,815 @@
+{
+  "scenario": "WK3-wallet-home",
+  "label": "ramp50-500-r2",
+  "description": "지갑 홈 열기(조회 4개)의 도착률을 단계적으로 올려 가며 한계 TPS 를 찾는 테스트.",
+  "focus": "중점: 단계별 p99 3초, 시스템 실패 0건, 계획 도착 건수의 95% 시작을 처음 넘기는 단계.",
+  "environment": {
+    "commit": "8a168fac",
+    "dirty": false,
+    "postgresVersion": "17.11 (Debian 17.11-1.pgdg13+2)",
+    "poolSize": 10,
+    "executedAt": "2026-12-03T12:51:53.800",
+    "javaVersion": "27.0.1.0.3",
+    "cpus": 8
+  },
+  "conditions": {
+    "users": 100,
+    "amount": null,
+    "variant": "",
+    "rates": [
+      50,
+      100,
+      150,
+      200,
+      250,
+      300,
+      350,
+      400,
+      450,
+      500
+    ],
+    "stepSec": 30,
+    "round": 2,
+    "rounds": 3
+  },
+  "wallMs": 305101.75,
+  "counts": {
+    "COMPLETED": 63774,
+    "BUSINESS_FAIL": 0,
+    "SYSTEM_FAIL": 0
+  },
+  "groups": {
+    "notices_home": {
+      "counts": {
+        "COMPLETED": 63774,
+        "BUSINESS_FAIL": 0,
+        "SYSTEM_FAIL": 0
+      }
+    },
+    "monthly_limit": {
+      "counts": {
+        "COMPLETED": 63774,
+        "BUSINESS_FAIL": 0,
+        "SYSTEM_FAIL": 0
+      }
+    },
+    "cashback_summary": {
+      "counts": {
+        "COMPLETED": 63774,
+        "BUSINESS_FAIL": 0,
+        "SYSTEM_FAIL": 0
+      }
+    },
+    "wallet": {
+      "counts": {
+        "COMPLETED": 63774,
+        "BUSINESS_FAIL": 0,
+        "SYSTEM_FAIL": 0
+      }
+    }
+  },
+  "limit": {
+    "status": "reached",
+    "limitTps": 200,
+    "limitAchievedRps": 198.37,
+    "firstFailedTargetRps": 250,
+    "note": "250/s 단계에서 처음 기준 초과 (p99 3000ms, 시스템 실패 0건, 도착 대비 시작 95% 이상)",
+    "valid": true,
+    "businessFailTotal": 0
+  },
+  "steps": [
+    {
+      "step": 0,
+      "targetRps": 50,
+      "plannedRequests": 1500,
+      "achievedRps": 49.97,
+      "passed": true,
+      "apis": {
+        "notices_home": {
+          "counts": {
+            "COMPLETED": 1499,
+            "BUSINESS_FAIL": 0,
+            "SYSTEM_FAIL": 0
+          },
+          "latencyMs": {
+            "n": 1499,
+            "p99": 9.49,
+            "max": 52.58
+          },
+          "latencyBasis": "p99",
+          "latencyOk": true,
+          "systemFailOk": true,
+          "arrivalOk": true
+        },
+        "monthly_limit": {
+          "counts": {
+            "COMPLETED": 1499,
+            "BUSINESS_FAIL": 0,
+            "SYSTEM_FAIL": 0
+          },
+          "latencyMs": {
+            "n": 1499,
+            "p99": 14.45,
+            "max": 87.42
+          },
+          "latencyBasis": "p99",
+          "latencyOk": true,
+          "systemFailOk": true,
+          "arrivalOk": true
+        },
+        "cashback_summary": {
+          "counts": {
+            "COMPLETED": 1499,
+            "BUSINESS_FAIL": 0,
+            "SYSTEM_FAIL": 0
+          },
+          "latencyMs": {
+            "n": 1499,
+            "p99": 13.22,
+            "max": 71.62
+          },
+          "latencyBasis": "p99",
+          "latencyOk": true,
+          "systemFailOk": true,
+          "arrivalOk": true
+        },
+        "wallet": {
+          "counts": {
+            "COMPLETED": 1499,
+            "BUSINESS_FAIL": 0,
+            "SYSTEM_FAIL": 0
+          },
+          "latencyMs": {
+            "n": 1499,
+            "p99": 16.26,
+            "max": 89.46
+          },
+          "latencyBasis": "p99",
+          "latencyOk": true,
+          "systemFailOk": true,
+          "arrivalOk": true
+        }
+      }
+    },
+    {
+      "step": 1,
+      "targetRps": 100,
+      "plannedRequests": 3000,
+      "achievedRps": 99.17,
+      "passed": true,
+      "apis": {
+        "notices_home": {
+          "counts": {
+            "COMPLETED": 2975,
+            "BUSINESS_FAIL": 0,
+            "SYSTEM_FAIL": 0
+          },
+          "latencyMs": {
+            "n": 2975,
+            "p99": 244.44,
+            "max": 457.81
+          },
+          "latencyBasis": "p99",
+          "latencyOk": true,
+          "systemFailOk": true,
+          "arrivalOk": true
+        },
+        "monthly_limit": {
+          "counts": {
+            "COMPLETED": 2975,
+            "BUSINESS_FAIL": 0,
+            "SYSTEM_FAIL": 0
+          },
+          "latencyMs": {
+            "n": 2975,
+            "p99": 238.06,
+            "max": 435.01
+          },
+          "latencyBasis": "p99",
+          "latencyOk": true,
+          "systemFailOk": true,
+          "arrivalOk": true
+        },
+        "cashback_summary": {
+          "counts": {
+            "COMPLETED": 2975,
+            "BUSINESS_FAIL": 0,
+            "SYSTEM_FAIL": 0
+          },
+          "latencyMs": {
+            "n": 2975,
+            "p99": 214.36,
+            "max": 478.44
+          },
+          "latencyBasis": "p99",
+          "latencyOk": true,
+          "systemFailOk": true,
+          "arrivalOk": true
+        },
+        "wallet": {
+          "counts": {
+            "COMPLETED": 2975,
+            "BUSINESS_FAIL": 0,
+            "SYSTEM_FAIL": 0
+          },
+          "latencyMs": {
+            "n": 2975,
+            "p99": 238.04,
+            "max": 469.8
+          },
+          "latencyBasis": "p99",
+          "latencyOk": true,
+          "systemFailOk": true,
+          "arrivalOk": true
+        }
+      }
+    },
+    {
+      "step": 2,
+      "targetRps": 150,
+      "plannedRequests": 4500,
+      "achievedRps": 149.17,
+      "passed": true,
+      "apis": {
+        "notices_home": {
+          "counts": {
+            "COMPLETED": 4475,
+            "BUSINESS_FAIL": 0,
+            "SYSTEM_FAIL": 0
+          },
+          "latencyMs": {
+            "n": 4475,
+            "p99": 138.62,
+            "max": 475.3
+          },
+          "latencyBasis": "p99",
+          "latencyOk": true,
+          "systemFailOk": true,
+          "arrivalOk": true
+        },
+        "monthly_limit": {
+          "counts": {
+            "COMPLETED": 4475,
+            "BUSINESS_FAIL": 0,
+            "SYSTEM_FAIL": 0
+          },
+          "latencyMs": {
+            "n": 4475,
+            "p99": 157.52,
+            "max": 386.73
+          },
+          "latencyBasis": "p99",
+          "latencyOk": true,
+          "systemFailOk": true,
+          "arrivalOk": true
+        },
+        "cashback_summary": {
+          "counts": {
+            "COMPLETED": 4475,
+            "BUSINESS_FAIL": 0,
+            "SYSTEM_FAIL": 0
+          },
+          "latencyMs": {
+            "n": 4475,
+            "p99": 144.61,
+            "max": 440.62
+          },
+          "latencyBasis": "p99",
+          "latencyOk": true,
+          "systemFailOk": true,
+          "arrivalOk": true
+        },
+        "wallet": {
+          "counts": {
+            "COMPLETED": 4475,
+            "BUSINESS_FAIL": 0,
+            "SYSTEM_FAIL": 0
+          },
+          "latencyMs": {
+            "n": 4475,
+            "p99": 160.97,
+            "max": 494.82
+          },
+          "latencyBasis": "p99",
+          "latencyOk": true,
+          "systemFailOk": true,
+          "arrivalOk": true
+        }
+      }
+    },
+    {
+      "step": 3,
+      "targetRps": 200,
+      "plannedRequests": 6000,
+      "achievedRps": 198.37,
+      "passed": true,
+      "apis": {
+        "notices_home": {
+          "counts": {
+            "COMPLETED": 5951,
+            "BUSINESS_FAIL": 0,
+            "SYSTEM_FAIL": 0
+          },
+          "latencyMs": {
+            "n": 5951,
+            "p99": 1110.68,
+            "max": 1606.24
+          },
+          "latencyBasis": "p99",
+          "latencyOk": true,
+          "systemFailOk": true,
+          "arrivalOk": true
+        },
+        "monthly_limit": {
+          "counts": {
+            "COMPLETED": 5951,
+            "BUSINESS_FAIL": 0,
+            "SYSTEM_FAIL": 0
+          },
+          "latencyMs": {
+            "n": 5951,
+            "p99": 1176.57,
+            "max": 1853.54
+          },
+          "latencyBasis": "p99",
+          "latencyOk": true,
+          "systemFailOk": true,
+          "arrivalOk": true
+        },
+        "cashback_summary": {
+          "counts": {
+            "COMPLETED": 5951,
+            "BUSINESS_FAIL": 0,
+            "SYSTEM_FAIL": 0
+          },
+          "latencyMs": {
+            "n": 5951,
+            "p99": 1112.35,
+            "max": 1844.44
+          },
+          "latencyBasis": "p99",
+          "latencyOk": true,
+          "systemFailOk": true,
+          "arrivalOk": true
+        },
+        "wallet": {
+          "counts": {
+            "COMPLETED": 5951,
+            "BUSINESS_FAIL": 0,
+            "SYSTEM_FAIL": 0
+          },
+          "latencyMs": {
+            "n": 5951,
+            "p99": 1157.71,
+            "max": 1788.18
+          },
+          "latencyBasis": "p99",
+          "latencyOk": true,
+          "systemFailOk": true,
+          "arrivalOk": true
+        }
+      }
+    },
+    {
+      "step": 4,
+      "targetRps": 250,
+      "plannedRequests": 7500,
+      "achievedRps": 225.27,
+      "passed": false,
+      "apis": {
+        "notices_home": {
+          "counts": {
+            "COMPLETED": 6758,
+            "BUSINESS_FAIL": 0,
+            "SYSTEM_FAIL": 0
+          },
+          "latencyMs": {
+            "n": 6758,
+            "p99": 4363.43,
+            "max": 5537.51
+          },
+          "latencyBasis": "p99",
+          "latencyOk": false,
+          "systemFailOk": true,
+          "arrivalOk": false
+        },
+        "monthly_limit": {
+          "counts": {
+            "COMPLETED": 6758,
+            "BUSINESS_FAIL": 0,
+            "SYSTEM_FAIL": 0
+          },
+          "latencyMs": {
+            "n": 6758,
+            "p99": 4367.7,
+            "max": 5577.42
+          },
+          "latencyBasis": "p99",
+          "latencyOk": false,
+          "systemFailOk": true,
+          "arrivalOk": false
+        },
+        "cashback_summary": {
+          "counts": {
+            "COMPLETED": 6758,
+            "BUSINESS_FAIL": 0,
+            "SYSTEM_FAIL": 0
+          },
+          "latencyMs": {
+            "n": 6758,
+            "p99": 4362.56,
+            "max": 5432.49
+          },
+          "latencyBasis": "p99",
+          "latencyOk": false,
+          "systemFailOk": true,
+          "arrivalOk": false
+        },
+        "wallet": {
+          "counts": {
+            "COMPLETED": 6758,
+            "BUSINESS_FAIL": 0,
+            "SYSTEM_FAIL": 0
+          },
+          "latencyMs": {
+            "n": 6758,
+            "p99": 4364.6,
+            "max": 5309.43
+          },
+          "latencyBasis": "p99",
+          "latencyOk": false,
+          "systemFailOk": true,
+          "arrivalOk": false
+        }
+      }
+    },
+    {
+      "step": 5,
+      "targetRps": 300,
+      "plannedRequests": 9000,
+      "achievedRps": 207.2,
+      "passed": false,
+      "apis": {
+        "notices_home": {
+          "counts": {
+            "COMPLETED": 6216,
+            "BUSINESS_FAIL": 0,
+            "SYSTEM_FAIL": 0
+          },
+          "latencyMs": {
+            "n": 6216,
+            "p99": 4951.76,
+            "max": 5639.89
+          },
+          "latencyBasis": "p99",
+          "latencyOk": false,
+          "systemFailOk": true,
+          "arrivalOk": false
+        },
+        "monthly_limit": {
+          "counts": {
+            "COMPLETED": 6216,
+            "BUSINESS_FAIL": 0,
+            "SYSTEM_FAIL": 0
+          },
+          "latencyMs": {
+            "n": 6216,
+            "p99": 4973.37,
+            "max": 5674.71
+          },
+          "latencyBasis": "p99",
+          "latencyOk": false,
+          "systemFailOk": true,
+          "arrivalOk": false
+        },
+        "cashback_summary": {
+          "counts": {
+            "COMPLETED": 6216,
+            "BUSINESS_FAIL": 0,
+            "SYSTEM_FAIL": 0
+          },
+          "latencyMs": {
+            "n": 6216,
+            "p99": 4972.05,
+            "max": 5967.03
+          },
+          "latencyBasis": "p99",
+          "latencyOk": false,
+          "systemFailOk": true,
+          "arrivalOk": false
+        },
+        "wallet": {
+          "counts": {
+            "COMPLETED": 6216,
+            "BUSINESS_FAIL": 0,
+            "SYSTEM_FAIL": 0
+          },
+          "latencyMs": {
+            "n": 6216,
+            "p99": 4973.47,
+            "max": 5725.9
+          },
+          "latencyBasis": "p99",
+          "latencyOk": false,
+          "systemFailOk": true,
+          "arrivalOk": false
+        }
+      }
+    },
+    {
+      "step": 6,
+      "targetRps": 350,
+      "plannedRequests": 10500,
+      "achievedRps": 267.53,
+      "passed": false,
+      "apis": {
+        "notices_home": {
+          "counts": {
+            "COMPLETED": 8026,
+            "BUSINESS_FAIL": 0,
+            "SYSTEM_FAIL": 0
+          },
+          "latencyMs": {
+            "n": 8026,
+            "p99": 3699.68,
+            "max": 4782.8
+          },
+          "latencyBasis": "p99",
+          "latencyOk": false,
+          "systemFailOk": true,
+          "arrivalOk": false
+        },
+        "monthly_limit": {
+          "counts": {
+            "COMPLETED": 8026,
+            "BUSINESS_FAIL": 0,
+            "SYSTEM_FAIL": 0
+          },
+          "latencyMs": {
+            "n": 8026,
+            "p99": 3703.85,
+            "max": 4222.24
+          },
+          "latencyBasis": "p99",
+          "latencyOk": false,
+          "systemFailOk": true,
+          "arrivalOk": false
+        },
+        "cashback_summary": {
+          "counts": {
+            "COMPLETED": 8026,
+            "BUSINESS_FAIL": 0,
+            "SYSTEM_FAIL": 0
+          },
+          "latencyMs": {
+            "n": 8026,
+            "p99": 3697.22,
+            "max": 4539.35
+          },
+          "latencyBasis": "p99",
+          "latencyOk": false,
+          "systemFailOk": true,
+          "arrivalOk": false
+        },
+        "wallet": {
+          "counts": {
+            "COMPLETED": 8026,
+            "BUSINESS_FAIL": 0,
+            "SYSTEM_FAIL": 0
+          },
+          "latencyMs": {
+            "n": 8026,
+            "p99": 3708.13,
+            "max": 4058.73
+          },
+          "latencyBasis": "p99",
+          "latencyOk": false,
+          "systemFailOk": true,
+          "arrivalOk": false
+        }
+      }
+    },
+    {
+      "step": 7,
+      "targetRps": 400,
+      "plannedRequests": 12000,
+      "achievedRps": 307.7,
+      "passed": false,
+      "apis": {
+        "notices_home": {
+          "counts": {
+            "COMPLETED": 9231,
+            "BUSINESS_FAIL": 0,
+            "SYSTEM_FAIL": 0
+          },
+          "latencyMs": {
+            "n": 9231,
+            "p99": 2858.97,
+            "max": 3249.02
+          },
+          "latencyBasis": "p99",
+          "latencyOk": true,
+          "systemFailOk": true,
+          "arrivalOk": false
+        },
+        "monthly_limit": {
+          "counts": {
+            "COMPLETED": 9231,
+            "BUSINESS_FAIL": 0,
+            "SYSTEM_FAIL": 0
+          },
+          "latencyMs": {
+            "n": 9231,
+            "p99": 2874.65,
+            "max": 3263.74
+          },
+          "latencyBasis": "p99",
+          "latencyOk": true,
+          "systemFailOk": true,
+          "arrivalOk": false
+        },
+        "cashback_summary": {
+          "counts": {
+            "COMPLETED": 9231,
+            "BUSINESS_FAIL": 0,
+            "SYSTEM_FAIL": 0
+          },
+          "latencyMs": {
+            "n": 9231,
+            "p99": 2844.51,
+            "max": 3189.21
+          },
+          "latencyBasis": "p99",
+          "latencyOk": true,
+          "systemFailOk": true,
+          "arrivalOk": false
+        },
+        "wallet": {
+          "counts": {
+            "COMPLETED": 9231,
+            "BUSINESS_FAIL": 0,
+            "SYSTEM_FAIL": 0
+          },
+          "latencyMs": {
+            "n": 9231,
+            "p99": 2866.03,
+            "max": 3218.01
+          },
+          "latencyBasis": "p99",
+          "latencyOk": true,
+          "systemFailOk": true,
+          "arrivalOk": false
+        }
+      }
+    },
+    {
+      "step": 8,
+      "targetRps": 450,
+      "plannedRequests": 13500,
+      "achievedRps": 311.03,
+      "passed": false,
+      "apis": {
+        "notices_home": {
+          "counts": {
+            "COMPLETED": 9331,
+            "BUSINESS_FAIL": 0,
+            "SYSTEM_FAIL": 0
+          },
+          "latencyMs": {
+            "n": 9331,
+            "p99": 2830.27,
+            "max": 3067.3
+          },
+          "latencyBasis": "p99",
+          "latencyOk": true,
+          "systemFailOk": true,
+          "arrivalOk": false
+        },
+        "monthly_limit": {
+          "counts": {
+            "COMPLETED": 9331,
+            "BUSINESS_FAIL": 0,
+            "SYSTEM_FAIL": 0
+          },
+          "latencyMs": {
+            "n": 9331,
+            "p99": 2825.79,
+            "max": 3177.65
+          },
+          "latencyBasis": "p99",
+          "latencyOk": true,
+          "systemFailOk": true,
+          "arrivalOk": false
+        },
+        "cashback_summary": {
+          "counts": {
+            "COMPLETED": 9331,
+            "BUSINESS_FAIL": 0,
+            "SYSTEM_FAIL": 0
+          },
+          "latencyMs": {
+            "n": 9331,
+            "p99": 2838.71,
+            "max": 3231.08
+          },
+          "latencyBasis": "p99",
+          "latencyOk": true,
+          "systemFailOk": true,
+          "arrivalOk": false
+        },
+        "wallet": {
+          "counts": {
+            "COMPLETED": 9331,
+            "BUSINESS_FAIL": 0,
+            "SYSTEM_FAIL": 0
+          },
+          "latencyMs": {
+            "n": 9331,
+            "p99": 2837.09,
+            "max": 3246.48
+          },
+          "latencyBasis": "p99",
+          "latencyOk": true,
+          "systemFailOk": true,
+          "arrivalOk": false
+        }
+      }
+    },
+    {
+      "step": 9,
+      "targetRps": 500,
+      "plannedRequests": 15000,
+      "achievedRps": 310.4,
+      "passed": false,
+      "apis": {
+        "notices_home": {
+          "counts": {
+            "COMPLETED": 9312,
+            "BUSINESS_FAIL": 0,
+            "SYSTEM_FAIL": 0
+          },
+          "latencyMs": {
+            "n": 9312,
+            "p99": 2802.88,
+            "max": 3143.04
+          },
+          "latencyBasis": "p99",
+          "latencyOk": true,
+          "systemFailOk": true,
+          "arrivalOk": false
+        },
+        "monthly_limit": {
+          "counts": {
+            "COMPLETED": 9312,
+            "BUSINESS_FAIL": 0,
+            "SYSTEM_FAIL": 0
+          },
+          "latencyMs": {
+            "n": 9312,
+            "p99": 2820.69,
+            "max": 3200.29
+          },
+          "latencyBasis": "p99",
+          "latencyOk": true,
+          "systemFailOk": true,
+          "arrivalOk": false
+        },
+        "cashback_summary": {
+          "counts": {
+            "COMPLETED": 9312,
+            "BUSINESS_FAIL": 0,
+            "SYSTEM_FAIL": 0
+          },
+          "latencyMs": {
+            "n": 9312,
+            "p99": 2808.84,
+            "max": 3108.08
+          },
+          "latencyBasis": "p99",
+          "latencyOk": true,
+          "systemFailOk": true,
+          "arrivalOk": false
+        },
+        "wallet": {
+          "counts": {
+            "COMPLETED": 9312,
+            "BUSINESS_FAIL": 0,
+            "SYSTEM_FAIL": 0
+          },
+          "latencyMs": {
+            "n": 9312,
+            "p99": 2835.27,
+            "max": 3128.89
+          },
+          "latencyBasis": "p99",
+          "latencyOk": true,
+          "systemFailOk": true,
+          "arrivalOk": false
+        }
+      }
+    }
+  ],
+  "checks": {
+    "invariantsOk": "측정하지 않음 (k6는 실행 뒤 사후 SQL과 대사로 점검)"
+  }
+}

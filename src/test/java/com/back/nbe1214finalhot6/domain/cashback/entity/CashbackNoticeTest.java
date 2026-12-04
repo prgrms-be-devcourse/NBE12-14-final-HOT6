@@ -48,4 +48,48 @@ class CashbackNoticeTest {
   void percent(String rate, String expected) {
     assertThat(CashbackNotice.percent(new BigDecimal(rate))).isEqualTo(expected);
   }
+
+  // 목적: 제목과 본문이 그대로면 수정 시각을 남기지 않고, 제목만 또는 본문만 달라져도 남기는지 확인한다.
+  @Test
+  @DisplayName("제목이나 본문이 달라졌을 때만 수정 시각을 남긴다")
+  void edit_updatedAt() {
+    LocalDateTime later = NOW.plusHours(1);
+    CashbackNotice notice = CashbackNotice.emergencyStop(NOW);
+    String title = notice.displayTitle();
+    String content = notice.getContent();
+
+    notice.edit(title, content, false, null, later);
+    assertThat(notice.getUpdatedAt()).isNull();
+
+    notice.edit(title, content + " 추가", false, null, later);
+    assertThat(notice.getUpdatedAt()).isEqualTo(later);
+
+    CashbackNotice other = CashbackNotice.emergencyStop(NOW);
+    other.edit("새 제목", other.getContent(), false, null, later);
+    assertThat(other.getUpdatedAt()).isEqualTo(later);
+    assertThat(other.getTitle()).isEqualTo("새 제목");
+  }
+
+  // 목적: 홈 노출을 켜면 마지막 날을 저장하고 끄면 마지막 날을 비우는지(edit, compose 모두) 확인한다.
+  @Test
+  @DisplayName("홈 노출을 끄면 마지막 날은 저장하지 않는다")
+  void homeUntil_onlyWhenShown() {
+    LocalDate until = LocalDate.of(2026, 12, 31);
+    CashbackNotice notice = CashbackNotice.emergencyStop(NOW);
+
+    notice.edit(notice.displayTitle(), notice.getContent(), true, until, NOW);
+    assertThat(notice.isShowOnHome()).isTrue();
+    assertThat(notice.getHomeUntil()).isEqualTo(until);
+
+    notice.edit(notice.displayTitle(), notice.getContent(), false, until, NOW);
+    assertThat(notice.isShowOnHome()).isFalse();
+    assertThat(notice.getHomeUntil()).isNull();
+
+    notice.compose("제목", "본문", true, until);
+    assertThat(notice.getHomeUntil()).isEqualTo(until);
+    assertThat(notice.getUpdatedAt()).isNull();
+
+    notice.compose("제목", "본문", false, until);
+    assertThat(notice.getHomeUntil()).isNull();
+  }
 }

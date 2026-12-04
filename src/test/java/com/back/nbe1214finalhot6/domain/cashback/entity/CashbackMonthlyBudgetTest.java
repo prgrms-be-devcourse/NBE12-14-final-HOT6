@@ -14,11 +14,12 @@ import org.springframework.test.util.ReflectionTestUtils;
 
 class CashbackMonthlyBudgetTest {
 
-  private static final BigDecimal RATE = new BigDecimal("0.10");
+  private static final int CONTINGENCY = 10;
+  private static final int EMERGENCY = 50;
   private static final BigDecimal BASE = new BigDecimal("0.03");
 
   private CashbackMonthlyBudget budget() {
-    return CashbackMonthlyBudget.create(2026, 12, 1_000_000L, RATE, BASE);
+    return CashbackMonthlyBudget.create(2026, 12, 1_000_000L, CONTINGENCY, EMERGENCY, BASE);
   }
 
   // 목적: 정상 값이면 배정이 담기고, 대비금은 배정의 10%, 이월·예약·지급은 0, 상태는 ACTIVE 인지 확인한다.
@@ -42,9 +43,9 @@ class CashbackMonthlyBudgetTest {
   @Test
   @DisplayName("대비금은 내림으로 계산한다")
   void contingency_roundsDown() {
-    assertThat(CashbackMonthlyBudget.create(2026, 12, 29L, RATE, BASE).getContingencyAmount())
+    assertThat(CashbackMonthlyBudget.create(2026, 12, 29L, CONTINGENCY, EMERGENCY, BASE).getContingencyAmount())
         .isEqualTo(2L);
-    assertThat(CashbackMonthlyBudget.create(2026, 12, 9L, RATE, BASE).getContingencyAmount())
+    assertThat(CashbackMonthlyBudget.create(2026, 12, 9L, CONTINGENCY, EMERGENCY, BASE).getContingencyAmount())
         .isZero();
   }
 
@@ -53,7 +54,7 @@ class CashbackMonthlyBudgetTest {
   @ValueSource(ints = {0, 13, -1})
   @DisplayName("월이 1~12 가 아니면 거부한다")
   void create_invalidMonth(int month) {
-    assertThatThrownBy(() -> CashbackMonthlyBudget.create(2026, month, 1_000L, RATE, BASE))
+    assertThatThrownBy(() -> CashbackMonthlyBudget.create(2026, month, 1_000L, CONTINGENCY, EMERGENCY, BASE))
         .isInstanceOf(BusinessException.class)
         .hasFieldOrPropertyWithValue("errorCode", CashbackErrorCode.INVALID_BUDGET);
   }
@@ -62,10 +63,10 @@ class CashbackMonthlyBudgetTest {
   @Test
   @DisplayName("연도가 4자리가 아니거나 배정이 0 이하이면 거부한다")
   void create_invalidYearOrAmount() {
-    assertThatThrownBy(() -> CashbackMonthlyBudget.create(26, 12, 1_000L, RATE, BASE))
+    assertThatThrownBy(() -> CashbackMonthlyBudget.create(26, 12, 1_000L, CONTINGENCY, EMERGENCY, BASE))
         .isInstanceOf(BusinessException.class)
         .hasFieldOrPropertyWithValue("errorCode", CashbackErrorCode.INVALID_BUDGET);
-    assertThatThrownBy(() -> CashbackMonthlyBudget.create(2026, 12, 0L, RATE, BASE))
+    assertThatThrownBy(() -> CashbackMonthlyBudget.create(2026, 12, 0L, CONTINGENCY, EMERGENCY, BASE))
         .isInstanceOf(BusinessException.class)
         .hasFieldOrPropertyWithValue("errorCode", CashbackErrorCode.INVALID_BUDGET);
   }
@@ -76,7 +77,7 @@ class CashbackMonthlyBudgetTest {
   void changeAllocated_beforeUse() {
     CashbackMonthlyBudget budget = budget();
 
-    budget.changeAllocated(2_000_000L, RATE, null);
+    budget.changeAllocated(2_000_000L, CONTINGENCY, EMERGENCY, null);
 
     assertThat(budget.getAllocatedAmount()).isEqualTo(2_000_000L);
     assertThat(budget.getContingencyAmount()).isEqualTo(200_000L);
@@ -90,7 +91,7 @@ class CashbackMonthlyBudgetTest {
     CashbackMonthlyBudget budget = budget();
     ReflectionTestUtils.setField(budget, field, 1L);
 
-    assertThatThrownBy(() -> budget.changeAllocated(2_000_000L, RATE, null))
+    assertThatThrownBy(() -> budget.changeAllocated(2_000_000L, CONTINGENCY, EMERGENCY, null))
         .isInstanceOf(BusinessException.class)
         .hasFieldOrPropertyWithValue("errorCode", CashbackErrorCode.BUDGET_IN_USE);
     assertThat(budget.getAllocatedAmount()).isEqualTo(1_000_000L);
@@ -103,7 +104,7 @@ class CashbackMonthlyBudgetTest {
   void changeAllocated_invalid() {
     CashbackMonthlyBudget budget = budget();
 
-    assertThatThrownBy(() -> budget.changeAllocated(0L, RATE, null))
+    assertThatThrownBy(() -> budget.changeAllocated(0L, CONTINGENCY, EMERGENCY, null))
         .isInstanceOf(BusinessException.class)
         .hasFieldOrPropertyWithValue("errorCode", CashbackErrorCode.INVALID_BUDGET);
   }
@@ -116,11 +117,11 @@ class CashbackMonthlyBudgetTest {
 
     for (String bad : new String[] {"0", "1.01", "0.03001"}) {
       assertThatThrownBy(
-              () -> CashbackMonthlyBudget.create(2026, 12, 1_000L, RATE, new BigDecimal(bad)))
+              () -> CashbackMonthlyBudget.create(2026, 12, 1_000L, CONTINGENCY, EMERGENCY, new BigDecimal(bad)))
           .isInstanceOf(BusinessException.class)
           .hasFieldOrPropertyWithValue("errorCode", CashbackErrorCode.INVALID_POLICY);
     }
-    assertThatThrownBy(() -> CashbackMonthlyBudget.create(2026, 12, 1_000L, RATE, null))
+    assertThatThrownBy(() -> CashbackMonthlyBudget.create(2026, 12, 1_000L, CONTINGENCY, EMERGENCY, null))
         .isInstanceOf(BusinessException.class)
         .hasFieldOrPropertyWithValue("errorCode", CashbackErrorCode.INVALID_POLICY);
   }
@@ -131,13 +132,13 @@ class CashbackMonthlyBudgetTest {
   void changeAllocated_baseRate() {
     CashbackMonthlyBudget budget = budget();
 
-    budget.changeAllocated(2_000_000L, RATE, new BigDecimal("0.02"));
+    budget.changeAllocated(2_000_000L, CONTINGENCY, EMERGENCY, new BigDecimal("0.02"));
     assertThat(budget.getBaseRate().toPlainString()).isEqualTo("0.0200");
 
-    budget.changeAllocated(3_000_000L, RATE, null);
+    budget.changeAllocated(3_000_000L, CONTINGENCY, EMERGENCY, null);
     assertThat(budget.getBaseRate().toPlainString()).isEqualTo("0.0200");
 
-    assertThatThrownBy(() -> budget.changeAllocated(4_000_000L, RATE, new BigDecimal("2")))
+    assertThatThrownBy(() -> budget.changeAllocated(4_000_000L, CONTINGENCY, EMERGENCY, new BigDecimal("2")))
         .isInstanceOf(BusinessException.class)
         .hasFieldOrPropertyWithValue("errorCode", CashbackErrorCode.INVALID_POLICY);
     assertThat(budget.getAllocatedAmount()).isEqualTo(3_000_000L);
@@ -153,5 +154,18 @@ class CashbackMonthlyBudgetTest {
     ReflectionTestUtils.setField(budget, "paidAmount", 100_000L);
 
     assertThat(budget.remainingAmount()).isEqualTo(750_000L);
+  }
+
+  // 목적: 연도가 네 자리가 아니면(1000 미만, 9999 초과) 월 예산을 만들 수 없는지 확인한다.
+  @ParameterizedTest
+  @ValueSource(ints = {999, 10000})
+  @DisplayName("연도가 4자리가 아니면 월 예산을 만들 수 없다")
+  void create_invalidYear(int year) {
+    assertThatThrownBy(
+            () ->
+                CashbackMonthlyBudget.create(
+                    year, 11, 1_000_000L, 10, 50, new BigDecimal("0.03")))
+        .isInstanceOf(BusinessException.class)
+        .hasFieldOrPropertyWithValue("errorCode", CashbackErrorCode.INVALID_BUDGET);
   }
 }

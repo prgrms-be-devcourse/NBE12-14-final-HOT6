@@ -1,0 +1,57 @@
+{
+  "scenario": "payment/P6-pool-wait",
+  "label": "reads-only-r1",
+  "description": "락·결제 없이 사장님 결제 목록 조회 5건만 보내는 비교 기준 테스트(커넥션 풀 2개).",
+  "focus": "중점: 락 대기 상황(hold3s)과 비교할 조회 본래 속도. 이 값이 기준이다.",
+  "environment": {
+    "commit": "1f466e90",
+    "dirty": false,
+    "postgresVersion": "17.12 (Debian 17.12-1.pgdg13+1)",
+    "poolSize": 2,
+    "executedAt": "2026-12-03T10:46:13.625702",
+    "javaVersion": "25",
+    "cpus": 10
+  },
+  "conditions": {
+    "reads": 5,
+    "lockTimeoutMs": 2000,
+    "txTimeoutSeconds": 3,
+    "round": 1,
+    "rounds": 3
+  },
+  "wallMs": 18.92,
+  "counts": {
+    "OK": 5
+  },
+  "latencyMs": {
+    "n": 5,
+    "min": 6.17,
+    "p50": 12.59,
+    "p95": 18.87,
+    "max": 18.87
+  },
+  "groups": {
+    "read": {
+      "counts": {
+        "OK": 5
+      },
+      "latencyMs": {
+        "n": 5,
+        "min": 6.17,
+        "p50": 12.59,
+        "p95": 18.87,
+        "max": 18.87
+      }
+    }
+  },
+  "checks": {
+    "invariantsOk": true,
+    "readOk": 5,
+    "paymentsCompleted": 3,
+    "paymentsTimedOut": 0,
+    "balance": 30000,
+    "readP50Ms": 12.59,
+    "readMaxMs": 18.87
+  },
+  "exampleMessages": {}
+}

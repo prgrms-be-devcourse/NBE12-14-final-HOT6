@@ -47,3 +47,8 @@ cashback:
   # 시작할 때 연 예산을 자동으로 넣지 않는다(예산이 없는 상태를 전제로 하는 테스트가 있다).
   init:
     enabled: false
+
+# @Transactional 테스트에서는 다른 스레드가 커밋 전 데이터를 볼 수 없어 정산 배치를 한 스레드로 돌린다
+settlement:
+  batch:
+    threads: 1
