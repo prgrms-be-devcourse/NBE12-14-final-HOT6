@@ -1,5 +1,6 @@
 package com.back.nbe1214finalhot6.domain.settlement.scheduler;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.mock;
@@ -20,7 +21,11 @@ import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 
+@ExtendWith(OutputCaptureExtension.class)
 class MonthlySettlementSchedulerTest {
 
   private static final YearMonth OCTOBER = YearMonth.of(2026, 10);
@@ -44,6 +49,21 @@ class MonthlySettlementSchedulerTest {
 
     verify(monthlyService).settle(OCTOBER);
     verify(monthlyService, never()).payPending(any());
+  }
+
+  @Test
+  @DisplayName("월 정산에 실패한 건이 있으면 예외 없이 끝나고 실패로 기록한다")
+  void 월정산_일부실패_기록(CapturedOutput output) {
+    given(dailyService.settleUntil(LocalDate.of(2026, 11, 17)))
+        .willReturn(List.of(new SettlementRunResult(LocalDate.of(2026, 11, 17), 1, 0, 0)));
+    given(monthlyService.settle(OCTOBER))
+        .willReturn(new MonthlySettlementRunResult(OCTOBER, 2, 1, 1));
+
+    scheduler.settleLastMonth();
+
+    assertThat(output)
+        .contains("월 정산 일부 실패 month=2026-10, created=2, paid=1, failed=1")
+        .doesNotContain("월 정산 완료");
   }
 
   @Test
