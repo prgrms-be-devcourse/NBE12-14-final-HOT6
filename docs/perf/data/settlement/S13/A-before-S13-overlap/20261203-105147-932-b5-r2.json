@@ -1,0 +1,81 @@
+{
+  "scenario": "settlement/S13/A-before-S13-overlap",
+  "label": "b5-r2",
+  "environment": {
+    "commit": "981a8e7f",
+    "dirty": true,
+    "postgresVersion": "17.12 (Debian 17.12-1.pgdg13+1)",
+    "poolSize": 10,
+    "executedAt": "2026-12-03T10:51:47.932464",
+    "javaVersion": "25.0.2",
+    "cpus": 16
+  },
+  "conditions": {
+    "threads": 5,
+    "variant": "before",
+    "run": "20261203-105058",
+    "proxy": false,
+    "lock_log": false,
+    "round": 2,
+    "rounds": 5
+  },
+  "wallMs": 1868.15,
+  "counts": {
+    "OK": 13
+  },
+  "latencyMs": {
+    "n": 13,
+    "min": 745.5,
+    "p50": 816.92,
+    "p95": 1868.09,
+    "max": 1868.09
+  },
+  "groups": {
+    "batch": {
+      "counts": {
+        "OK": 5
+      },
+      "latencyMs": {
+        "n": 5,
+        "min": 1864.43,
+        "p50": 1866.36,
+        "p95": 1868.09,
+        "max": 1868.09
+      }
+    },
+    "pay": {
+      "counts": {
+        "OK": 8
+      },
+      "latencyMs": {
+        "n": 8,
+        "min": 745.5,
+        "p50": 791.2,
+        "p95": 857.18,
+        "max": 857.18
+      }
+    }
+  },
+  "checks": {
+    "invariantsOk": true,
+    "paidMerchants": 500,
+    "payments": 200,
+    "payP50Ms": 25.7919,
+    "payP95Ms": 42.6881,
+    "payMaxMs": 65.3036,
+    "batchMaxMs": 1868,
+    "throughput_rps": 2.68,
+    "ms_per_req": 373.63,
+    "error_rate_pct": 0.0,
+    "pool_pending_max": 18,
+    "pool_active_max": 10,
+    "pool_size": 10,
+    "pool_samples": 38,
+    "lock_wait_ratio_pct": 61.79,
+    "lock_wait_sample_pct": 71.08,
+    "db_samples": 94,
+    "deadlocks": 0,
+    "top_blockers": ["Blocker[pair=select ms1_0.id,ms1_0.created_at,ms1_0.merchant_id,ms1_0.paid_at,ms1_0.payout_amount,ms1_0.settlemen <- select ms1_0.id,ms1_0.created_at,ms1_0.merchant_id,ms1_0.paid_at,ms1_0.payout_amount,ms1_0.settlemen, count=123]", "Blocker[pair=COMMIT <- select ms1_0.id,ms1_0.created_at,ms1_0.merchant_id,ms1_0.paid_at,ms1_0.payout_amount,ms1_0.settlemen, count=69]", "Blocker[pair=select a1_0.id,a1_0.balance,a1_0.created_at,a1_0.user_id from account a1_0 where a1_0.id=$1 <- select ms1_0.id,ms1_0.created_at,ms1_0.merchant_id,ms1_0.paid_at,ms1_0.payout_amount,ms1_0.settlemen, count=13]"]
+  },
+  "exampleMessages": {}
+}

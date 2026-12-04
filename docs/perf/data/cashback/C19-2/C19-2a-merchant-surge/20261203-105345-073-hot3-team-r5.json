@@ -1,0 +1,90 @@
+{
+  "scenario": "cashback/C19-2/C19-2a-merchant-surge",
+  "label": "hot3-team-r5",
+  "environment": {
+    "commit": "fc9ab40f",
+    "dirty": true,
+    "postgresVersion": "17.12 (Debian 17.12-1.pgdg13+1)",
+    "poolSize": 10,
+    "executedAt": "2026-12-03T10:53:45.073208700",
+    "javaVersion": "25",
+    "cpus": 12
+  },
+  "conditions": {
+    "threads": 3000,
+    "amount": 10000,
+    "variant": "",
+    "run": "20261203-104410",
+    "proxy": false,
+    "lock_log": false,
+    "level": "team",
+    "users": 100,
+    "callsPerUser": 30,
+    "paceMs": 0,
+    "merchants": 3,
+    "arrivalRate": 0,
+    "round": 5,
+    "rounds": 5
+  },
+  "wallMs": 21293.75,
+  "counts": {
+    "OK": 100
+  },
+  "latencyMs": {
+    "n": 100,
+    "min": 11507.6,
+    "p50": 19930.71,
+    "p95": 21207.28,
+    "max": 21293.24
+  },
+  "groups": {
+    "user": {
+      "counts": {
+        "OK": 100
+      },
+      "latencyMs": {
+        "n": 100,
+        "min": 11507.6,
+        "p50": 19930.71,
+        "p95": 21207.28,
+        "max": 21293.24
+      }
+    }
+  },
+  "checks": {
+    "invariantsOk": true,
+    "completed": 3000,
+    "notCompleted": 0,
+    "p99Enforced": true,
+    "completedPaymentRows": 3000,
+    "pendingEarningRows": 3000,
+    "earningAmountSum": 900000,
+    "expectedEarningAmount": 900000,
+    "monthlyReservedDelta": 900000,
+    "annualReservedDelta": 900000,
+    "limitUsedSum": 900000,
+    "walletBalanceSum": 0,
+    "debitLines": 3000,
+    "usedQr": 3000,
+    "merchants": 3,
+    "callP50Ms": 477.91,
+    "callP95Ms": 1773.8,
+    "callP99Ms": 2584.93,
+    "callMaxMs": 5141.41,
+    "p99LimitMs": 3000.0,
+    "p99WithinLimit": true,
+    "throughput_rps": 140.89,
+    "ms_per_req": 7.1,
+    "error_rate_pct": 0.0,
+    "pool_pending_max": 90,
+    "pool_active_max": 10,
+    "pool_size": 10,
+    "pool_samples": 427,
+    "lock_wait_ratio_pct": 87.66,
+    "lock_wait_sample_pct": 99.62,
+    "db_samples": 1065,
+    "deadlocks": 0,
+    "top_blockers": ["Blocker[pair=COMMIT <- update cashback_annual_budget cab1_0 set reserved_amount=(cab1_0.reserved_amount+$1) where cab1_0.bu, count=2424]", "Blocker[pair=update cashback_monthly_budget cmb1_0 set status=$1 where cmb1_0.budget_year=$2 and cmb1_0.budget_mo <- update cashback_annual_budget cab1_0 set reserved_amount=(cab1_0.reserved_amount+$1) where cab1_0.bu, count=1033]", "Blocker[pair=update cashback_annual_budget cab1_0 set reserved_amount=(cab1_0.reserved_amount+$1) where cab1_0.bu <- update cashback_annual_budget cab1_0 set reserved_amount=(cab1_0.reserved_amount+$1) where cab1_0.bu, count=814]"]
+  },
+  "exampleMessages": {}
+}

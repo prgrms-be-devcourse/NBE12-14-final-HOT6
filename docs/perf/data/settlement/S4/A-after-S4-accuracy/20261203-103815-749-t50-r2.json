@@ -1,0 +1,85 @@
+{
+  "scenario": "settlement/S4/A-after-S4-accuracy",
+  "label": "t50-r2",
+  "environment": {
+    "commit": "6fb4d8e7",
+    "dirty": true,
+    "postgresVersion": "17.12 (Debian 17.12-1.pgdg13+1)",
+    "poolSize": 10,
+    "executedAt": "2026-12-03T10:38:15.749426600",
+    "javaVersion": "25.0.2",
+    "cpus": 16
+  },
+  "conditions": {
+    "threads": 50,
+    "merchants": 5,
+    "variant": "after",
+    "run": "20261203-103727",
+    "proxy": false,
+    "lock_log": false,
+    "round": 2,
+    "rounds": 5
+  },
+  "wallMs": 143.52,
+  "counts": {
+    "CANCELED": 5,
+    "OK": 50
+  },
+  "latencyMs": {
+    "n": 55,
+    "min": 11.25,
+    "p50": 119.43,
+    "p95": 141.32,
+    "max": 143.17
+  },
+  "groups": {
+    "cancel": {
+      "counts": {
+        "CANCELED": 5
+      },
+      "latencyMs": {
+        "n": 5,
+        "min": 11.25,
+        "p50": 11.26,
+        "p95": 25.68,
+        "max": 25.68
+      }
+    },
+    "pay": {
+      "counts": {
+        "OK": 50
+      },
+      "latencyMs": {
+        "n": 50,
+        "min": 27.94,
+        "p50": 121.49,
+        "p95": 141.32,
+        "max": 143.17
+      }
+    }
+  },
+  "checks": {
+    "invariantsOk": true,
+    "payoutAmountsMatch": true,
+    "allPaid": true,
+    "paidOnce": true,
+    "canceled": 5,
+    "cancelsSettledNextMonth": true,
+    "reconciliationNotMatched": [],
+    "monthlyPayoutChecked": 5,
+    "expectedMonthlyPayoutChecked": 5,
+    "throughput_rps": 348.38,
+    "ms_per_req": 2.87,
+    "error_rate_pct": -10.0,
+    "pool_pending_max": 144,
+    "pool_active_max": 10,
+    "pool_size": 10,
+    "pool_samples": 4,
+    "lock_wait_ratio_pct": 70.37,
+    "lock_wait_sample_pct": 100.0,
+    "db_samples": 8,
+    "deadlocks": 0,
+    "top_blockers": ["Blocker[pair=select ms1_0.id,ms1_0.created_at,ms1_0.merchant_id,ms1_0.paid_at,ms1_0.payout_amount,ms1_0.settlemen <- select ms1_0.id,ms1_0.created_at,ms1_0.merchant_id,ms1_0.paid_at,ms1_0.payout_amount,ms1_0.settlemen, count=26]", "Blocker[pair=COMMIT <- select ms1_0.id,ms1_0.created_at,ms1_0.merchant_id,ms1_0.paid_at,ms1_0.payout_amount,ms1_0.settlemen, count=8]", "Blocker[pair=update monthly_settlement set created_at=$1,merchant_id=$2,paid_at=$3,payout_amount=$4,settlement_mo <- select ms1_0.id,ms1_0.created_at,ms1_0.merchant_id,ms1_0.paid_at,ms1_0.payout_amount,ms1_0.settlemen, count=1]"]
+  },
+  "exampleMessages": {}
+}

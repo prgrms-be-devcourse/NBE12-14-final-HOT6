@@ -1,0 +1,56 @@
+{
+  "scenario": "P4-failure-rate",
+  "label": "t2-r5",
+  "description": "이미 완료된 같은 결제를 2개가 동시에 취소하는 테스트.",
+  "focus": "중점: 환급이 한 번만 되는가. 모두 CANCELED 응답(실패 0), 환급 1·잔액 원복·적립 취소 1.",
+  "environment": {
+    "commit": "a1c6293",
+    "dirty": false,
+    "postgresVersion": "17.12 (Debian 17.12-1.pgdg13+1)",
+    "poolSize": 10,
+    "executedAt": "2026-12-02T11:32:58.290518",
+    "javaVersion": "25",
+    "cpus": 10
+  },
+  "conditions": {
+    "threads": 2,
+    "amount": 10000,
+    "variant": "",
+    "round": 5,
+    "rounds": 5
+  },
+  "wallMs": 21.01,
+  "counts": {
+    "CANCELED": 2
+  },
+  "latencyMs": {
+    "n": 2,
+    "min": 19.61,
+    "p50": 19.61,
+    "p95": 20.95,
+    "max": 20.95
+  },
+  "groups": {
+    "cancel": {
+      "counts": {
+        "CANCELED": 2
+      },
+      "latencyMs": {
+        "n": 2,
+        "min": 19.61,
+        "p50": 19.61,
+        "p95": 20.95,
+        "max": 20.95
+      }
+    }
+  },
+  "checks": {
+    "invariantsOk": true,
+    "refundLines": 1,
+    "balance": 10000,
+    "expectedBalance": 10000,
+    "canceledPayments": 1,
+    "earningStatus": "CANCELED"
+  },
+  "exampleMessages": {}
+}

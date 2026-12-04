@@ -1,0 +1,73 @@
+{
+  "scenario": "payment/P4-failure-rate",
+  "label": "t50-r2",
+  "description": "이미 완료된 같은 결제를 50개가 동시에 취소하는 테스트.",
+  "focus": "중점: 환급이 한 번만 되는가. 모두 CANCELED 응답(실패 0), 환급 1·잔액 원복·적립 취소 1.",
+  "environment": {
+    "commit": "1f466e9",
+    "dirty": false,
+    "postgresVersion": "17.12 (Debian 17.12-1.pgdg13+1)",
+    "poolSize": 10,
+    "executedAt": "2026-12-03T10:39:52.688166",
+    "javaVersion": "25",
+    "cpus": 10
+  },
+  "conditions": {
+    "threads": 50,
+    "amount": 10000,
+    "lockTimeoutMs": 0,
+    "txTimeoutSeconds": -1,
+    "variant": "",
+    "run": "20261203-before-1",
+    "proxy": false,
+    "lock_log": false,
+    "round": 2,
+    "rounds": 5
+  },
+  "wallMs": 57.18,
+  "counts": {
+    "CANCELED": 50
+  },
+  "latencyMs": {
+    "n": 50,
+    "min": 14.3,
+    "p50": 35.37,
+    "p95": 54.59,
+    "max": 56.2
+  },
+  "groups": {
+    "cancel": {
+      "counts": {
+        "CANCELED": 50
+      },
+      "latencyMs": {
+        "n": 50,
+        "min": 14.3,
+        "p50": 35.37,
+        "p95": 54.59,
+        "max": 56.2
+      }
+    }
+  },
+  "checks": {
+    "invariantsOk": true,
+    "refundLines": 1,
+    "balance": 10000,
+    "expectedBalance": 10000,
+    "canceledPayments": 1,
+    "earningStatus": "CANCELED",
+    "throughput_rps": 874.43,
+    "ms_per_req": 1.14,
+    "error_rate_pct": 0.0,
+    "pool_pending_max": 10,
+    "pool_active_max": 10,
+    "pool_size": 10,
+    "pool_samples": 2,
+    "lock_wait_ratio_pct": 92.0,
+    "lock_wait_sample_pct": 100.0,
+    "db_samples": 3,
+    "deadlocks": 0,
+    "top_blockers": ["Blocker[pair=select p1_0.id,p1_0.amount,p1_0.applied_policy_id,p1_0.applied_rate,p1_0.canceled_at,p1_0.canceled_b <- select p1_0.id,p1_0.amount,p1_0.applied_policy_id,p1_0.applied_rate,p1_0.canceled_at,p1_0.canceled_b, count=24]", "Blocker[pair=select ce1_0.id,ce1_0.amount,ce1_0.applied_policy_id,ce1_0.applied_rate,ce1_0.canceled_at,ce1_0.crea <- select p1_0.id,p1_0.amount,p1_0.applied_policy_id,p1_0.applied_rate,p1_0.canceled_at,p1_0.canceled_b, count=1]"]
+  },
+  "exampleMessages": {}
+}

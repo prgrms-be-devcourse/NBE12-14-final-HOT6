@@ -1,0 +1,85 @@
+{
+  "scenario": "cashback/C17/C17-capacity",
+  "label": "open-r100-r1",
+  "environment": {
+    "commit": "87c4f164",
+    "dirty": true,
+    "postgresVersion": "17.12 (Debian 17.12-1.pgdg13+1)",
+    "poolSize": 10,
+    "executedAt": "2026-12-03T12:55:27.067544800",
+    "javaVersion": "25",
+    "cpus": 12
+  },
+  "conditions": {
+    "threads": 1000,
+    "amount": 10000,
+    "variant": "",
+    "run": "20261203-124743",
+    "proxy": false,
+    "lock_log": false,
+    "step": "open-r100",
+    "users": 200,
+    "callsPerUser": 5,
+    "arrivalRate": 100,
+    "merchants": 20,
+    "round": 1,
+    "rounds": 3
+  },
+  "wallMs": 10018.99,
+  "counts": {
+    "OK": 1000
+  },
+  "latencyMs": {
+    "n": 1000,
+    "min": 18.58,
+    "p50": 20.19,
+    "p95": 22.66,
+    "max": 31.01
+  },
+  "groups": {
+    "pay": {
+      "counts": {
+        "OK": 1000
+      },
+      "latencyMs": {
+        "n": 1000,
+        "min": 18.58,
+        "p50": 20.19,
+        "p95": 22.66,
+        "max": 31.01
+      }
+    }
+  },
+  "checks": {
+    "invariantsOk": true,
+    "completed": 1000,
+    "notCompleted": 0,
+    "completedPaymentRows": 1000,
+    "pendingEarningRows": 1000,
+    "earningAmountSum": 300000,
+    "expectedEarningAmount": 300000,
+    "monthlyReservedDelta": 300000,
+    "annualReservedDelta": 300000,
+    "limitUsedSum": 300000,
+    "walletBalanceSum": 0,
+    "debitLines": 1000,
+    "usedQr": 1000,
+    "callP50Ms": 20.18,
+    "callP95Ms": 22.66,
+    "callP99Ms": 23.97,
+    "callMaxMs": 31.01,
+    "throughput_rps": 99.81,
+    "ms_per_req": 10.02,
+    "error_rate_pct": 0.0,
+    "pool_pending_max": 0,
+    "pool_active_max": 3,
+    "pool_size": 10,
+    "pool_samples": 202,
+    "lock_wait_ratio_pct": 0.0,
+    "lock_wait_sample_pct": 0.0,
+    "db_samples": 504,
+    "deadlocks": 0,
+    "top_blockers": []
+  },
+  "exampleMessages": {}
+}

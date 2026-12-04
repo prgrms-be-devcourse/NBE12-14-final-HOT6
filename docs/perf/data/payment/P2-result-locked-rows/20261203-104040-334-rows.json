@@ -1,0 +1,18 @@
+{
+  "scenario" : "P2-result-locked-rows",
+  "tool" : "pageinspect",
+  "commit" : "1f466e90",
+  "executedAt" : "2026-12-03T10:40:40.334653",
+  "transactions" : [ {
+    "lockOrder" : "payment > qr_code > wallet > cashback_monthly_limit > cashback_annual_budget > cashback_monthly_budget",
+    "lockedRows" : {
+      "payment" : 1,
+      "qr_code" : 1,
+      "wallet" : 1,
+      "cashback_monthly_limit" : 1,
+      "cashback_annual_budget" : 1,
+      "cashback_monthly_budget" : 1
+    }
+  } ],
+  "note" : "결제 1건(적립 대상)의 트랜잭션별로 커밋 직전에 잡고 있는 기존 행 수. 이 트랜잭션이 새로 만든 버전은 세지 않는다"
+}

@@ -1,0 +1,90 @@
+{
+  "scenario": "cashback/C19-2/A-exp-merchant-lock-C19-2a-merchant-surge",
+  "label": "spread100-arr100-r2",
+  "environment": {
+    "commit": "fc9ab40f",
+    "dirty": true,
+    "postgresVersion": "17.12 (Debian 17.12-1.pgdg13+1)",
+    "poolSize": 10,
+    "executedAt": "2026-12-03T12:11:19.634194800",
+    "javaVersion": "25",
+    "cpus": 12
+  },
+  "conditions": {
+    "threads": 2000,
+    "amount": 10000,
+    "variant": "exp-merchant-lock",
+    "run": "20261203-115917",
+    "proxy": false,
+    "lock_log": false,
+    "level": "arr100",
+    "users": 200,
+    "callsPerUser": 10,
+    "paceMs": 0,
+    "merchants": 100,
+    "arrivalRate": 100,
+    "round": 2,
+    "rounds": 2
+  },
+  "wallMs": 20028.27,
+  "counts": {
+    "OK": 2000
+  },
+  "latencyMs": {
+    "n": 2000,
+    "min": 19.34,
+    "p50": 22.65,
+    "p95": 27.03,
+    "max": 33.93
+  },
+  "groups": {
+    "pay": {
+      "counts": {
+        "OK": 2000
+      },
+      "latencyMs": {
+        "n": 2000,
+        "min": 19.34,
+        "p50": 22.65,
+        "p95": 27.03,
+        "max": 33.93
+      }
+    }
+  },
+  "checks": {
+    "invariantsOk": true,
+    "completed": 2000,
+    "notCompleted": 0,
+    "p99Enforced": false,
+    "completedPaymentRows": 2000,
+    "pendingEarningRows": 2000,
+    "earningAmountSum": 600000,
+    "expectedEarningAmount": 600000,
+    "monthlyReservedDelta": 600000,
+    "annualReservedDelta": 600000,
+    "limitUsedSum": 600000,
+    "walletBalanceSum": 0,
+    "debitLines": 2000,
+    "usedQr": 2000,
+    "merchants": 100,
+    "callP50Ms": 22.65,
+    "callP95Ms": 27.03,
+    "callP99Ms": 28.92,
+    "callMaxMs": 33.93,
+    "p99LimitMs": 3000.0,
+    "p99WithinLimit": true,
+    "throughput_rps": 99.86,
+    "ms_per_req": 10.01,
+    "error_rate_pct": 0.0,
+    "pool_pending_max": 0,
+    "pool_active_max": 3,
+    "pool_size": 10,
+    "pool_samples": 404,
+    "lock_wait_ratio_pct": 0.34,
+    "lock_wait_sample_pct": 0.4,
+    "db_samples": 1008,
+    "deadlocks": 0,
+    "top_blockers": ["Blocker[pair=(알 수 없음) <- update cashback_annual_budget cab1_0 set reserved_amount=(cab1_0.reserved_amount+$1) where cab1_0.bu, count=1]"]
+  },
+  "exampleMessages": {}
+}

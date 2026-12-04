@@ -10,12 +10,12 @@ import { createResultCounters, record } from '../lib/tags.js';
 import { commonThresholds, TREND_STATS } from '../lib/thresholds.js';
 
 // P1-throughput (결제 도메인): 점주가 QR을 만들고 이용자가 결제하는 흐름이다.
-// 팀 공통 구조(R1-payment)와 같은 라이브러리를 쓰고, 결제 담당 쪽의 차이는 아래 세 가지다.
+// 팀 공통 구조(M1-payment)와 같은 라이브러리를 쓰고, 결제 담당 쪽의 차이는 아래 세 가지다.
 //   1) 점주·가맹점 1곳(OWNERS 기본 1)과 결제 금액 1,000원 고정: 개선 전후를 같은 조건으로 비교한다
 //   2) 실행 뒤 이용자별 원장 대사(lib/ledger.js)로 checks.invariantsOk 를 채우고 합격 판정(verdict)에 더한다
 //   3) 서버의 시간 제한 응답(PAY-004, PAY-005)을 코드로 따로 센다(checks.payTimeouts)
 //
-// 프로필(r1-payment.js 와 같은 구분)
+// 프로필(m1-payment.js 와 같은 구분)
 //   smoke, small  동작 확인. 이용자마다 응답을 받으면 바로 다음 요청을 보낸다(닫힌 모델).
 //                 결과는 저장소에 올리지 않는 build/k6-practice/ 에 남는다
 //   measure       측정 실행. 응답과 상관없이 정해진 속도(50건/초, 60초, 총 3,000건)로 새 요청을 시작한다(열린 모델).
@@ -56,7 +56,7 @@ const open = profile.arrivalRate !== undefined;
 const users = open ? Number(__ENV.USERS || profile.users) : profile.users;
 const arrivalRate = open ? Number(__ENV.ARRIVAL_RATE || profile.arrivalRate) : null;
 const durationSec = open ? Number(__ENV.DURATION_SEC || profile.durationSec) : null;
-// 요청을 보내는 데 쓸 수 있는 최대 VU(기본은 r1-payment.js 와 같은 이용자 수의 2배).
+// 요청을 보내는 데 쓸 수 있는 최대 VU(기본은 m1-payment.js 와 같은 이용자 수의 2배).
 // 서버가 느려져 이 수를 넘기면 시작하지 못한 요청(dropped_iterations)이 생긴다
 const maxVus = open ? Number(__ENV.MAX_VUS || users * 2) : null;
 const plannedIterations = open ? arrivalRate * durationSec : users * profile.iterations;
@@ -167,7 +167,7 @@ export function teardown(data) {
   serverCompleted.add(result.serverCompleted);
 }
 
-// 결과 파일의 label·설명·조건. 형식은 r1-payment.js 와 같고 결제 담당 쪽 항목(owners, profile, maxVUs)을 더한다
+// 결과 파일의 label·설명·조건. 형식은 m1-payment.js 와 같고 결제 담당 쪽 항목(owners, profile, maxVUs)을 더한다
 function describe() {
   const owners = `점주 ${ownerCount}명(가맹점 ${ownerCount}곳)`;
   if (open) {

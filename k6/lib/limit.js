@@ -80,23 +80,30 @@ function apiStep(data, api, step, plannedArrivals) {
   };
 }
 
-export function analyzeLimit(data, { apis, rates, stepSec }) {
+// stepSec 는 모든 단계가 같으면 숫자, 단계마다 다르면 단계별 배열이다.
+const secOf = (stepSec, step) => (Array.isArray(stepSec) ? stepSec[step] : stepSec);
+
+// shares: 요청을 여러 API로 나눠 보내는 시험에서 API별 비율(합 1). 주면 API별 계획 건수를 비율대로 잡고, 달성 처리량은 모든 API의 완료 합으로 낸다.
+export function analyzeLimit(data, { apis, rates, stepSec, shares }) {
   const steps = rates.map((rate, step) => {
-    const planned = rate * stepSec;
+    const sec = secOf(stepSec, step);
+    const planned = rate * sec;
     const perApi = {};
     apis.forEach((api) => {
-      perApi[api] = apiStep(data, api, step, planned);
+      perApi[api] = apiStep(data, api, step, shares ? planned * shares[api] : planned);
     });
     const ok = apis.every((api) => {
       const s = perApi[api];
       return s.latencyOk && s.systemFailOk && s.arrivalOk;
     });
-    const payCompleted = perApi[apis[apis.length - 1]].counts.COMPLETED;
+    const payCompleted = shares
+      ? apis.reduce((sum, api) => sum + perApi[api].counts.COMPLETED, 0)
+      : perApi[apis[apis.length - 1]].counts.COMPLETED;
     return {
       step,
       targetRps: rate,
       plannedRequests: planned,
-      achievedRps: round2(payCompleted / stepSec),
+      achievedRps: round2(payCompleted / sec),
       passed: ok,
       apis: perApi,
     };
@@ -145,7 +152,7 @@ function totals(steps, api) {
 
 function renderLimit(label, run, file, rates, stepSec, analysis) {
   const { steps, verdict } = analysis;
-  const lines = [`\n[${run}] 한계 TPS 측정 ${label}, ${rates[0]}~${rates[rates.length - 1]}/s, 단계당 ${stepSec}초`];
+  const lines = [`\n[${run}] 한계 TPS 측정 ${label}, ${rates[0]}~${rates[rates.length - 1]}/s, 단계당 ${Array.isArray(stepSec) ? stepSec.join("/") : stepSec}초`];
   steps.forEach((s) => {
     const parts = Object.keys(s.apis).map((api) => {
       const a = s.apis[api];
@@ -167,9 +174,9 @@ function renderLimit(label, run, file, rates, stepSec, analysis) {
 // 하네스(PerfReport)와 같은 최상위 항목을 쓰고, 한계 판정(limit)과 단계별 결과(steps)를 더한다.
 export function buildLimitSummary(
   data,
-  { run, description, focus, apis, rates, stepSec, users, amount, rounds, outDir, round: roundNo }
+  { run, description, focus, apis, rates, stepSec, shares, users, amount, rounds, outDir, round: roundNo }
 ) {
-  const analysis = analyzeLimit(data, { apis, rates, stepSec });
+  const analysis = analyzeLimit(data, { apis, rates, stepSec, shares });
   const groups = {};
   apis.forEach((api) => {
     groups[api] = { counts: totals(analysis.steps, api) };

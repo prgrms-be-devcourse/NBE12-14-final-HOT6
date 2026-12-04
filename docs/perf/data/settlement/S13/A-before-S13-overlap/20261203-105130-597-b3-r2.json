@@ -1,0 +1,81 @@
+{
+  "scenario": "settlement/S13/A-before-S13-overlap",
+  "label": "b3-r2",
+  "environment": {
+    "commit": "981a8e7f",
+    "dirty": true,
+    "postgresVersion": "17.12 (Debian 17.12-1.pgdg13+1)",
+    "poolSize": 10,
+    "executedAt": "2026-12-03T10:51:30.597389700",
+    "javaVersion": "25.0.2",
+    "cpus": 16
+  },
+  "conditions": {
+    "threads": 3,
+    "variant": "before",
+    "run": "20261203-105058",
+    "proxy": false,
+    "lock_log": false,
+    "round": 2,
+    "rounds": 5
+  },
+  "wallMs": 1399.45,
+  "counts": {
+    "OK": 11
+  },
+  "latencyMs": {
+    "n": 11,
+    "min": 605.27,
+    "p50": 658.4,
+    "p95": 1399.39,
+    "max": 1399.39
+  },
+  "groups": {
+    "batch": {
+      "counts": {
+        "OK": 3
+      },
+      "latencyMs": {
+        "n": 3,
+        "min": 1397.52,
+        "p50": 1398.97,
+        "p95": 1399.39,
+        "max": 1399.39
+      }
+    },
+    "pay": {
+      "counts": {
+        "OK": 8
+      },
+      "latencyMs": {
+        "n": 8,
+        "min": 605.27,
+        "p50": 644.07,
+        "p95": 682.87,
+        "max": 682.87
+      }
+    }
+  },
+  "checks": {
+    "invariantsOk": true,
+    "paidMerchants": 500,
+    "payments": 200,
+    "payP50Ms": 21.3848,
+    "payP95Ms": 28.32,
+    "payMaxMs": 33.8465,
+    "batchMaxMs": 1399,
+    "throughput_rps": 2.14,
+    "ms_per_req": 466.48,
+    "error_rate_pct": 0.0,
+    "pool_pending_max": 10,
+    "pool_active_max": 10,
+    "pool_size": 10,
+    "pool_samples": 29,
+    "lock_wait_ratio_pct": 60.48,
+    "lock_wait_sample_pct": 70.15,
+    "db_samples": 70,
+    "deadlocks": 0,
+    "top_blockers": ["Blocker[pair=select ms1_0.id,ms1_0.created_at,ms1_0.merchant_id,ms1_0.paid_at,ms1_0.payout_amount,ms1_0.settlemen <- select ms1_0.id,ms1_0.created_at,ms1_0.merchant_id,ms1_0.paid_at,ms1_0.payout_amount,ms1_0.settlemen, count=68]", "Blocker[pair=COMMIT <- select ms1_0.id,ms1_0.created_at,ms1_0.merchant_id,ms1_0.paid_at,ms1_0.payout_amount,ms1_0.settlemen, count=32]", "Blocker[pair=update monthly_settlement set created_at=$1,merchant_id=$2,paid_at=$3,payout_amount=$4,settlement_mo <- select ms1_0.id,ms1_0.created_at,ms1_0.merchant_id,ms1_0.paid_at,ms1_0.payout_amount,ms1_0.settlemen, count=18]"]
+  },
+  "exampleMessages": {}
+}
