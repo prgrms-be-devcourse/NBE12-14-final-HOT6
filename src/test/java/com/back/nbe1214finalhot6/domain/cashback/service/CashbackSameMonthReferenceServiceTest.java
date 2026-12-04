@@ -175,4 +175,21 @@ class CashbackSameMonthReferenceServiceTest {
     assertThat(incheonData.find(YearMonth.of(2026, 10))).isPresent();
     assertThat(incheonData.find(YearMonth.of(2026, 11))).isEmpty();
   }
+
+  // 목적: 그 달이나 전달의 결제금액이 0 이면 증감률을 계산할 수 없으므로 서비스 값을 넣지 않는지 확인한다.
+  @Test
+  @DisplayName("그 달이나 전달의 결제금액이 0 이면 서비스 값을 넣지 않는다")
+  void zeroTotal_notIncluded() {
+    earn(LocalDate.of(2027, 9, 1), 100_000L); // 9월에만 기록: 11월도 10월도 0
+
+    assertThat(referenceAt("2028-11-15T00:00:00Z").history())
+        .extracting(Observation::source)
+        .containsOnly(Source.INCHEON);
+
+    earn(LocalDate.of(2027, 11, 3), 100_000L); // 11월은 있고 전달(10월)은 0
+
+    assertThat(referenceAt("2028-11-15T00:00:00Z").history())
+        .extracting(Observation::source)
+        .containsOnly(Source.INCHEON);
+  }
 }

@@ -24,10 +24,13 @@ import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.annotation.Transactional;
 
 /** 인하 공지 작성과 예약한 인하의 수정. 테스트 시계는 2026-11-18 09:00 KST, 11월 기본 요율은 5% 다. */
@@ -45,6 +48,8 @@ class CashbackPolicyReservationTest {
   @Autowired private CashbackNoticeService noticeService;
   @Autowired private CashbackPolicyRepository policyRepository;
   @Autowired private MutableClock clock;
+  @Autowired private JdbcTemplate jdbcTemplate;
+  @PersistenceContext private EntityManager entityManager;
 
   @BeforeEach
   void setUp() {
@@ -193,5 +198,136 @@ class CashbackPolicyReservationTest {
         .isInstanceOf(BusinessException.class)
         .extracting(e -> ((BusinessException) e).getErrorCode())
         .isEqualTo(expected);
+  }
+
+  private CashbackPolicy save(String rate, LocalDateTime start, LocalDateTime end) {
+    return policyRepository.save(
+        CashbackPolicy.create(new BigDecimal(rate), start, end, LocalDateTime.of(2026, 11, 1, 9, 0)));
+  }
+
+  // 목적: 적용 시각이 없는 인하와 없는 구간·월 예산이 없는 달의 수정이 각각 거절되는지 확인한다.
+  @Test
+  @DisplayName("적용 시각이 없거나 대상 구간·월 예산이 없으면 거절한다")
+  void rejectsMissingTargets() {
+    assertError(
+        () -> policyService.reduceRate(request("0.03", null, "사유", null), OPERATOR_ID),
+        CashbackErrorCode.INVALID_POLICY);
+    assertError(
+        () -> policyService.reviseReduction(-1L, request("0.02", NOV_25, "사유", null), OPERATOR_ID),
+        CashbackErrorCode.POLICY_NOT_FOUND);
+    CashbackPolicy december = save("0.03", LocalDateTime.of(2026, 12, 10, 0, 0), null);
+    assertError(
+        () ->
+            policyService.reviseReduction(
+                december.getId(), request("0.02", LocalDateTime.of(2026, 12, 12, 0, 0), "사유", null), OPERATOR_ID),
+        CashbackErrorCode.BUDGET_NOT_FOUND);
+  }
+
+  // 목적: 수정할 적용 시각이 없거나, 지금 이전이거나(예고 일수가 0 인 설정에서 지금과 같은 시각), 월초에 시작하는 예약은 앞 구간 없이 수정되는지 확인한다.
+  @Test
+  @DisplayName("적용 시각 검증과 월초 예약의 수정")
+  void reviseStartValidationAndMonthStart() {
+    Long id = reserve().policyId();
+    assertError(
+        () -> policyService.reviseReduction(id, request("0.02", null, "사유", null), OPERATOR_ID),
+        CashbackErrorCode.INVALID_POLICY);
+    assertError(
+        () ->
+            policyService.reviseReduction(
+                id, request("0.02", LocalDateTime.of(2026, 11, 18, 9, 0), "사유", null), OPERATOR_ID),
+        CashbackErrorCode.INVALID_POLICY);
+
+    budgetService.putMonthly(2026, 12, new MonthlyBudgetRequest(1_000_000L, new BigDecimal("0.05")));
+    CashbackPolicy december = save("0.03", DEC_1, null);
+    policyService.reviseReduction(
+        december.getId(),
+        request("0.02", LocalDateTime.of(2026, 12, 5, 0, 0), "사유", null),
+        OPERATOR_ID);
+
+    assertThat(december.getStartsAt()).isEqualTo(LocalDateTime.of(2026, 12, 5, 0, 0));
+  }
+
+  // 목적: 옮기려는 구간이 다른 구간과 겹치면 끝이 정해진 구간과 끝이 없는 구간 모두 거절하는지 확인한다.
+  @Test
+  @DisplayName("다른 구간과 겹치면 수정할 수 없다")
+  void reviseRejectsOverlap() {
+    Long id = reserve().policyId(); // 11/20 ~ 12/1
+    save("0.04", LocalDateTime.of(2026, 11, 26, 0, 0), LocalDateTime.of(2026, 11, 28, 0, 0));
+
+    assertError(
+        () -> policyService.reviseReduction(id, request("0.02", NOV_25, "사유", null), OPERATOR_ID),
+        CashbackErrorCode.POLICY_PERIOD_OVERLAP);
+  }
+
+  @Test
+  @DisplayName("끝이 없는 구간끼리도 겹치면 수정할 수 없다")
+  void reviseRejectsOverlapOpenEnded() {
+    CashbackPolicy target = save("0.03", NOV_20, null);
+    save("0.04", LocalDateTime.of(2026, 11, 26, 0, 0), null);
+
+    assertError(
+        () ->
+            policyService.reviseReduction(
+                target.getId(), request("0.02", NOV_25, "사유", null), OPERATOR_ID),
+        CashbackErrorCode.POLICY_PERIOD_OVERLAP);
+  }
+
+  // 목적: 다음에 예약한 구간보다 요율이 낮거나 같게는 고칠 수 없는지 확인한다.
+  @Test
+  @DisplayName("다음 예약의 요율보다 높아야 한다")
+  void reviseRejectsNotAboveFollowing() {
+    CashbackPolicy target = save("0.04", NOV_20, NOV_25);
+    save("0.03", NOV_25, DEC_1);
+
+    assertError(
+        () ->
+            policyService.reviseReduction(
+                target.getId(), request("0.03", LocalDateTime.of(2026, 11, 21, 0, 0), "사유", null), OPERATOR_ID),
+        CashbackErrorCode.INVALID_POLICY);
+  }
+
+  // 목적: 앞 구간의 끝과 같은 시각에 시작하는 예약의 요율만 고치면 앞 구간의 종료를 건드리지 않는지 확인한다.
+  @Test
+  @DisplayName("시각을 바꾸지 않고 요율만 고치면 앞 구간의 종료는 그대로다")
+  void reviseRateOnly_keepsPrecedingEnd() {
+    CashbackPolicy preceding =
+        policyRepository.save(
+            CashbackPolicy.create(
+                new BigDecimal("0.04"),
+                LocalDateTime.of(2026, 10, 31, 0, 0),
+                NOV_20,
+                LocalDateTime.of(2026, 10, 30, 9, 0)));
+    Long id = reserve().policyId();
+
+    policyService.reviseReduction(id, request("0.02", NOV_20, "사유", null), OPERATOR_ID);
+
+    assertThat(preceding.getEndsAt()).isEqualTo(NOV_20);
+    assertThat(policyService.get(id).rate()).isEqualByComparingTo("0.02");
+  }
+
+  // 목적: 다음에 예약한 구간보다 높은 요율로는 고칠 수 있는지 확인한다(거절은 낮거나 같을 때뿐).
+  @Test
+  @DisplayName("다음 예약의 요율보다 높으면 고칠 수 있다")
+  void reviseAboveFollowing_ok() {
+    CashbackPolicy target = save("0.04", NOV_20, NOV_25);
+    save("0.03", NOV_25, DEC_1);
+
+    policyService.reviseReduction(
+        target.getId(), request("0.035", LocalDateTime.of(2026, 11, 21, 0, 0), "사유", null), OPERATOR_ID);
+
+    assertThat(policyService.get(target.getId()).rate()).isEqualByComparingTo("0.035");
+  }
+
+  // 목적: 기본 요율이 비어 있는 예전 월 예산의 예약을 수정하면 500 오류가 아니라 요율 오류(CSH-003)로 거절하는지 확인한다.
+  @Test
+  @DisplayName("기본 요율이 없는 예전 월 예산의 예약 수정은 CSH-003 이다")
+  void reviseLegacyBudgetWithoutBaseRate() {
+    Long id = reserve().policyId();
+    jdbcTemplate.update("update cashback_monthly_budget set base_rate = null where budget_month = 11");
+    entityManager.clear();
+
+    assertError(
+        () -> policyService.reviseReduction(id, request("0.02", NOV_25, "사유", null), OPERATOR_ID),
+        CashbackErrorCode.INVALID_POLICY);
   }
 }

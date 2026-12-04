@@ -7,6 +7,7 @@ import com.back.nbe1214finalhot6.common.exception.BusinessException;
 import com.back.nbe1214finalhot6.domain.cashback.dto.AnnualBudgetRequest;
 import com.back.nbe1214finalhot6.domain.cashback.dto.AnnualBudgetResponse;
 import com.back.nbe1214finalhot6.domain.cashback.dto.MonthlyBudgetRequest;
+import com.back.nbe1214finalhot6.domain.cashback.entity.CashbackAnnualBudget;
 import com.back.nbe1214finalhot6.domain.cashback.dto.MonthlyBudgetResponse;
 import com.back.nbe1214finalhot6.domain.cashback.entity.BudgetStatus;
 import com.back.nbe1214finalhot6.domain.cashback.entity.CashbackMonthlyBudget;
@@ -309,5 +310,32 @@ class CashbackBudgetServiceTest {
     assertThatThrownBy(() -> budgetService.getMonthly(2026, 12))
         .isInstanceOf(BusinessException.class)
         .hasFieldOrPropertyWithValue("errorCode", CashbackErrorCode.BUDGET_NOT_FOUND);
+  }
+
+  // 목적: 연 예산에는 확보한 금액이 있어도 월 예산에 확보분이 없으면 지급으로 옮기지 못하고 거절하는지 확인한다.
+  @Test
+  @DisplayName("월 예산에 확보분이 모자라면 지급으로 옮기지 못한다")
+  void settleBudget_monthlyShort() {
+    budgetService.putAnnual(2026, new AnnualBudgetRequest(12_000_000L));
+    budgetService.putMonthly(2026, 11, new MonthlyBudgetRequest(1_000_000L, new java.math.BigDecimal("0.03")));
+    CashbackAnnualBudget annual = annualBudgetRepository.findByBudgetYear(2026).orElseThrow();
+    ReflectionTestUtils.setField(annual, "reservedAmount", 500_000L);
+    annualBudgetRepository.saveAndFlush(annual);
+
+    assertThatThrownBy(() -> budgetService.settleBudget(2026, 11, 100_000L))
+        .isInstanceOf(BusinessException.class)
+        .hasFieldOrPropertyWithValue("errorCode", CashbackErrorCode.INVALID_BUDGET);
+  }
+
+  // 목적: 확보한 금액이 없는데 지급으로 옮기려 하면 연 예산 단계에서 거절하는지 확인한다.
+  @Test
+  @DisplayName("확보한 금액이 없으면 지급으로 옮기지 못한다")
+  void settleBudget_nothingReserved() {
+    budgetService.putAnnual(2026, new AnnualBudgetRequest(12_000_000L));
+    budgetService.putMonthly(2026, 11, new MonthlyBudgetRequest(1_000_000L, new java.math.BigDecimal("0.03")));
+
+    assertThatThrownBy(() -> budgetService.settleBudget(2026, 11, 100_000L))
+        .isInstanceOf(BusinessException.class)
+        .hasFieldOrPropertyWithValue("errorCode", CashbackErrorCode.INVALID_BUDGET);
   }
 }
