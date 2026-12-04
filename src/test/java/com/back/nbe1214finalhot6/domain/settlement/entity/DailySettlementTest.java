@@ -72,6 +72,15 @@ class DailySettlementTest {
   }
 
   @Test
+  @DisplayName("결제 합은 정상이어도 취소 합이 음수이면 생성할 수 없다")
+  void 음수취소합계_거절() {
+    assertThatThrownBy(() -> DailySettlement.create(1L, DATE, 0L, -1L, 0L, NOW))
+        .isInstanceOfSatisfying(
+            BusinessException.class,
+            e -> assertThat(e.getErrorCode()).isEqualTo(CommonErrorCode.INVALID_REQUEST));
+  }
+
+  @Test
   @DisplayName("전일 이월이 양수이면 생성할 수 없다")
   void 양수이월_거절() {
     assertThatThrownBy(() -> DailySettlement.create(1L, DATE, 0L, 0L, 1L, NOW))
