@@ -1,0 +1,126 @@
+{
+  "scenario": "Q1-qr",
+  "label": "a50x60-r1",
+  "description": "QR 생성 → 스캔 → 상태 조회 3회를 도착률 고정으로 보내는 측정 실행. 결제는 하지 않는다.",
+  "focus": "중점: 정해진 사용량에서 API별 p99 3초 이하, 목표 건수를 모두 시작함(시작하지 못한 요청 0건), 시스템 실패 0건.",
+  "environment": {
+    "commit": "cb3c711",
+    "dirty": false,
+    "postgresVersion": "17.12 (Debian 17.12-1.pgdg13+1)",
+    "poolSize": 10,
+    "executedAt": "2026-12-03T00:04:16.079",
+    "javaVersion": "26.0.2",
+    "cpus": 16
+  },
+  "conditions": {
+    "users": 100,
+    "requests": 3000,
+    "targetRps": 50,
+    "durationSec": 60,
+    "polls": 3,
+    "amount": "1000/2000/3000/5000",
+    "variant": "",
+    "round": 1,
+    "rounds": 3
+  },
+  "wallMs": 61908.78,
+  "counts": {
+    "COMPLETED": 9003,
+    "BUSINESS_FAIL": 0,
+    "SYSTEM_FAIL": 0
+  },
+  "latencyMs": {
+    "n": 9003,
+    "min": 1,
+    "p50": 2.08,
+    "p95": 2.65,
+    "p99": 3.15,
+    "max": 12.17
+  },
+  "groups": {
+    "qr_create": {
+      "counts": {
+        "COMPLETED": 3001,
+        "BUSINESS_FAIL": 0,
+        "SYSTEM_FAIL": 0
+      },
+      "latencyMs": {
+        "n": 3001,
+        "min": 3.5,
+        "p50": 4.69,
+        "p95": 5.74,
+        "p99": 6.88,
+        "max": 14.3
+      },
+      "throughputRps": 48.47,
+      "systemFailRatePct": 0,
+      "businessFailRatePct": 0,
+      "verdict": {
+        "latencyBasis": "p99",
+        "latencyOk": true,
+        "systemFailOk": true
+      }
+    },
+    "qr_scan": {
+      "counts": {
+        "COMPLETED": 3001,
+        "BUSINESS_FAIL": 0,
+        "SYSTEM_FAIL": 0
+      },
+      "latencyMs": {
+        "n": 3001,
+        "min": 1.51,
+        "p50": 2.93,
+        "p95": 3.63,
+        "p99": 4.28,
+        "max": 15.83
+      },
+      "throughputRps": 48.47,
+      "systemFailRatePct": 0,
+      "businessFailRatePct": 0,
+      "verdict": {
+        "latencyBasis": "p99",
+        "latencyOk": true,
+        "systemFailOk": true
+      }
+    },
+    "qr_status": {
+      "counts": {
+        "COMPLETED": 9003,
+        "BUSINESS_FAIL": 0,
+        "SYSTEM_FAIL": 0
+      },
+      "latencyMs": {
+        "n": 9003,
+        "min": 1,
+        "p50": 2.08,
+        "p95": 2.65,
+        "p99": 3.15,
+        "max": 12.17
+      },
+      "throughputRps": 145.42,
+      "systemFailRatePct": 0,
+      "businessFailRatePct": 0,
+      "verdict": {
+        "latencyBasis": "p99",
+        "latencyOk": true,
+        "systemFailOk": true
+      }
+    }
+  },
+  "load": {
+    "executor": "constant-arrival-rate",
+    "targetRps": 50,
+    "durationSec": 60,
+    "plannedRequests": 3000,
+    "startedIterations": 3001,
+    "droppedIterations": 0,
+    "targetMet": true
+  },
+  "verdict": {
+    "passed": true
+  },
+  "checks": {
+    "invariantsOk": "측정하지 않음 (k6는 실행 뒤 사후 SQL과 대사로 점검)"
+  }
+}

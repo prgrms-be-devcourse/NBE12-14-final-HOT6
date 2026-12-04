@@ -1,0 +1,80 @@
+{
+  "scenario": "wallet/W/A-limit-off-W5-withdraw-load-p50",
+  "label": "t1-r2",
+  "environment": {
+    "commit": "49617ff8",
+    "dirty": false,
+    "postgresVersion": "17.11 (Debian 17.11-1.pgdg13+2)",
+    "poolSize": 10,
+    "executedAt": "2026-12-03T02:45:17.186961",
+    "javaVersion": "25.0.2",
+    "cpus": 8
+  },
+  "conditions": {
+    "threads": 1,
+    "amount": 10000,
+    "pendingPerWallet": 50,
+    "variant": "limit-off",
+    "run": "w5-m04",
+    "proxy": false,
+    "lock_log": false,
+    "round": 2,
+    "rounds": 5
+  },
+  "wallMs": 138.78,
+  "counts": {
+    "OK": 1
+  },
+  "latencyMs": {
+    "n": 1,
+    "min": 138.74,
+    "p50": 138.74,
+    "p95": 138.74,
+    "max": 138.74
+  },
+  "groups": {
+    "settle": {
+      "counts": {
+        "OK": 1
+      },
+      "latencyMs": {
+        "n": 1,
+        "min": 138.74,
+        "p50": 138.74,
+        "p95": 138.74,
+        "max": 138.74
+      }
+    }
+  },
+  "checks": {
+    "invariantsOk": true,
+    "requests": 1,
+    "succeeded": 1,
+    "lockTimeouts": 0,
+    "processingTimeouts": 0,
+    "withdrawn": 1,
+    "failedButIntact": 0,
+    "inconsistentMembers": 0,
+    "pendingPerWallet": 50,
+    "monthlyReservedBefore": 15000,
+    "monthlyReservedAfter": 0,
+    "annualReservedBefore": 15000,
+    "annualReservedAfter": 0,
+    "canceledAmount": 15000,
+    "budgetOk": true,
+    "outcomes": "{OK=1}",
+    "throughput_rps": 7.21,
+    "ms_per_req": 138.78,
+    "error_rate_pct": 0.0,
+    "pool_pending_max": 0,
+    "pool_active_max": 1,
+    "pool_size": 10,
+    "pool_samples": 3,
+    "lock_wait_ratio_pct": null,
+    "lock_wait_sample_pct": null,
+    "db_samples": 7,
+    "deadlocks": 0,
+    "top_blockers": []
+  },
+  "exampleMessages": {}
+}

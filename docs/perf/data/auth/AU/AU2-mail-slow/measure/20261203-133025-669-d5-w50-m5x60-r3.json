@@ -1,0 +1,102 @@
+{
+  "scenario": "AU2-mail-slow",
+  "label": "d5-w50-m5x60-r3",
+  "description": "메일 한 통에 5초가 걸리는 가짜 메일 서버에서, 지갑 조회와 가입 인증번호 받기를 함께 보내는 측정 실행.",
+  "focus": "중점: 지갑 조회 p99 3초 이하, 두 API 의 시스템 실패 0건. 인증번호 받기의 응답 시간은 메일 지연을 포함해 기록만 한다.",
+  "environment": {
+    "commit": "c0a624de",
+    "dirty": false,
+    "postgresVersion": "17.11 (Debian 17.11-1.pgdg13+2)",
+    "poolSize": 10,
+    "executedAt": "2026-12-03T13:30:25.667",
+    "javaVersion": "27.0.1.0.3",
+    "cpus": 8
+  },
+  "conditions": {
+    "users": 100,
+    "variant": "메일 지연 5초",
+    "walletRps": 50,
+    "mailRps": 5,
+    "durationSec": 60,
+    "round": 3,
+    "rounds": 3
+  },
+  "wallMs": 77537.23,
+  "counts": {
+    "COMPLETED": 131,
+    "BUSINESS_FAIL": 0,
+    "SYSTEM_FAIL": 2189
+  },
+  "latencyMs": {
+    "n": 2320,
+    "min": 3.96,
+    "p50": 10000.26,
+    "p95": 10020.1,
+    "p99": 10022.17,
+    "max": 10023.8
+  },
+  "groups": {
+    "signup_code": {
+      "counts": {
+        "COMPLETED": 20,
+        "BUSINESS_FAIL": 0,
+        "SYSTEM_FAIL": 280
+      },
+      "latencyMs": {
+        "n": 300,
+        "min": 5122.67,
+        "p50": 10000.23,
+        "p95": 10020.25,
+        "p99": "측정하지 않음 (표본 부족, n=300)",
+        "max": 10022.88
+      },
+      "throughputRps": 0.26,
+      "systemFailRatePct": 93.33,
+      "businessFailRatePct": 0,
+      "verdict": {
+        "latencyBasis": "max",
+        "latencyOk": false,
+        "systemFailOk": false
+      }
+    },
+    "wallet": {
+      "counts": {
+        "COMPLETED": 131,
+        "BUSINESS_FAIL": 0,
+        "SYSTEM_FAIL": 2189
+      },
+      "latencyMs": {
+        "n": 2320,
+        "min": 3.96,
+        "p50": 10000.26,
+        "p95": 10020.1,
+        "p99": 10022.17,
+        "max": 10023.8
+      },
+      "throughputRps": 1.69,
+      "systemFailRatePct": 94.35,
+      "businessFailRatePct": 0,
+      "verdict": {
+        "latencyBasis": "p99",
+        "latencyOk": false,
+        "systemFailOk": false
+      }
+    }
+  },
+  "load": {
+    "executor": "constant-arrival-rate",
+    "targetRps": 55,
+    "durationSec": 60,
+    "plannedRequests": 3300,
+    "startedIterations": 2620,
+    "droppedIterations": 682,
+    "targetMet": false
+  },
+  "verdict": {
+    "passed": false,
+    "note": "인증번호 받기의 응답 시간은 합격 기준에서 뺐다"
+  },
+  "checks": {
+    "invariantsOk": "측정하지 않음 (k6는 실행 뒤 사후 SQL과 대사로 점검)"
+  }
+}

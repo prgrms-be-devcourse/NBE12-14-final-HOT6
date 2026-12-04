@@ -1,0 +1,81 @@
+{
+  "scenario": "settlement/S13/A-before-S13-overlap",
+  "label": "b3-r3",
+  "environment": {
+    "commit": "981a8e7f",
+    "dirty": true,
+    "postgresVersion": "17.12 (Debian 17.12-1.pgdg13+1)",
+    "poolSize": 10,
+    "executedAt": "2026-12-03T10:51:33.156570100",
+    "javaVersion": "25.0.2",
+    "cpus": 16
+  },
+  "conditions": {
+    "threads": 3,
+    "variant": "before",
+    "run": "20261203-105058",
+    "proxy": false,
+    "lock_log": false,
+    "round": 3,
+    "rounds": 5
+  },
+  "wallMs": 1361.06,
+  "counts": {
+    "OK": 11
+  },
+  "latencyMs": {
+    "n": 11,
+    "min": 611.17,
+    "p50": 636.62,
+    "p95": 1361.03,
+    "max": 1361.03
+  },
+  "groups": {
+    "batch": {
+      "counts": {
+        "OK": 3
+      },
+      "latencyMs": {
+        "n": 3,
+        "min": 1359.32,
+        "p50": 1360.18,
+        "p95": 1361.03,
+        "max": 1361.03
+      }
+    },
+    "pay": {
+      "counts": {
+        "OK": 8
+      },
+      "latencyMs": {
+        "n": 8,
+        "min": 611.17,
+        "p50": 627.36,
+        "p95": 642.74,
+        "max": 642.74
+      }
+    }
+  },
+  "checks": {
+    "invariantsOk": true,
+    "paidMerchants": 500,
+    "payments": 200,
+    "payP50Ms": 20.6368,
+    "payP95Ms": 28.6696,
+    "payMaxMs": 35.7055,
+    "batchMaxMs": 1361,
+    "throughput_rps": 2.2,
+    "ms_per_req": 453.69,
+    "error_rate_pct": 0.0,
+    "pool_pending_max": 10,
+    "pool_active_max": 10,
+    "pool_size": 10,
+    "pool_samples": 28,
+    "lock_wait_ratio_pct": 59.21,
+    "lock_wait_sample_pct": 68.75,
+    "db_samples": 69,
+    "deadlocks": 0,
+    "top_blockers": ["Blocker[pair=select ms1_0.id,ms1_0.created_at,ms1_0.merchant_id,ms1_0.paid_at,ms1_0.payout_amount,ms1_0.settlemen <- select ms1_0.id,ms1_0.created_at,ms1_0.merchant_id,ms1_0.paid_at,ms1_0.payout_amount,ms1_0.settlemen, count=68]", "Blocker[pair=insert into account_transaction (account_id,amount,balance_after,created_at,ref_key,type) values ($1 <- select ms1_0.id,ms1_0.created_at,ms1_0.merchant_id,ms1_0.paid_at,ms1_0.payout_amount,ms1_0.settlemen, count=18]", "Blocker[pair=COMMIT <- select ms1_0.id,ms1_0.created_at,ms1_0.merchant_id,ms1_0.paid_at,ms1_0.payout_amount,ms1_0.settlemen, count=18]"]
+  },
+  "exampleMessages": {}
+}

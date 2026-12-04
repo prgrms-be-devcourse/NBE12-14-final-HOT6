@@ -1,0 +1,115 @@
+{
+  "scenario": "Q1-qr",
+  "label": "u100x30-r1",
+  "description": "QR 생성 → 스캔 → 상태 조회 3회를 이용자 N명이 각자 연속 반복하는 스트레스 실행. 결제는 하지 않는다.",
+  "focus": "중점: 동시 이용자 수를 고정했을 때 API별 최대 처리량과 응답 시간(p50·p95·p99), 시스템 실패 0건.",
+  "environment": {
+    "commit": "cb3c711",
+    "dirty": false,
+    "postgresVersion": "17.12 (Debian 17.12-1.pgdg13+1)",
+    "poolSize": 10,
+    "executedAt": "2026-12-03T00:07:22.382",
+    "javaVersion": "26.0.2",
+    "cpus": 16
+  },
+  "conditions": {
+    "users": 100,
+    "iterations": 30,
+    "polls": 3,
+    "amount": "1000/2000/3000/5000",
+    "variant": "",
+    "round": 1,
+    "rounds": 3
+  },
+  "wallMs": 9755.74,
+  "counts": {
+    "COMPLETED": 9000,
+    "BUSINESS_FAIL": 0,
+    "SYSTEM_FAIL": 0
+  },
+  "latencyMs": {
+    "n": 9000,
+    "min": 2.1,
+    "p50": 48.76,
+    "p95": 72.96,
+    "p99": 91.86,
+    "max": 146.89
+  },
+  "groups": {
+    "qr_create": {
+      "counts": {
+        "COMPLETED": 3000,
+        "BUSINESS_FAIL": 0,
+        "SYSTEM_FAIL": 0
+      },
+      "latencyMs": {
+        "n": 3000,
+        "min": 7.99,
+        "p50": 53.97,
+        "p95": 83.34,
+        "p99": 114.08,
+        "max": 177.59
+      },
+      "throughputRps": 307.51,
+      "systemFailRatePct": 0,
+      "businessFailRatePct": 0,
+      "verdict": {
+        "latencyBasis": "p99",
+        "latencyOk": true,
+        "systemFailOk": true
+      }
+    },
+    "qr_scan": {
+      "counts": {
+        "COMPLETED": 3000,
+        "BUSINESS_FAIL": 0,
+        "SYSTEM_FAIL": 0
+      },
+      "latencyMs": {
+        "n": 3000,
+        "min": 5.57,
+        "p50": 51.87,
+        "p95": 80.98,
+        "p99": 99.46,
+        "max": 153.78
+      },
+      "throughputRps": 307.51,
+      "systemFailRatePct": 0,
+      "businessFailRatePct": 0,
+      "verdict": {
+        "latencyBasis": "p99",
+        "latencyOk": true,
+        "systemFailOk": true
+      }
+    },
+    "qr_status": {
+      "counts": {
+        "COMPLETED": 9000,
+        "BUSINESS_FAIL": 0,
+        "SYSTEM_FAIL": 0
+      },
+      "latencyMs": {
+        "n": 9000,
+        "min": 2.1,
+        "p50": 48.76,
+        "p95": 72.96,
+        "p99": 91.86,
+        "max": 146.89
+      },
+      "throughputRps": 922.53,
+      "systemFailRatePct": 0,
+      "businessFailRatePct": 0,
+      "verdict": {
+        "latencyBasis": "p99",
+        "latencyOk": true,
+        "systemFailOk": true
+      }
+    }
+  },
+  "verdict": {
+    "passed": true
+  },
+  "checks": {
+    "invariantsOk": "측정하지 않음 (k6는 실행 뒤 사후 SQL과 대사로 점검)"
+  }
+}

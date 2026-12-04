@@ -1,0 +1,123 @@
+{
+  "kind" : "diagnose",
+  "tool" : "datasource-proxy",
+  "scenario" : "settlement/S8/S8-scale",
+  "run" : "20261203-060000",
+  "label" : "t1-r14",
+  "conditions" : {
+    "threads" : 1
+  },
+  "environment" : {
+    "commit" : "0fc3551b",
+    "dirty" : false,
+    "javaVersion" : "25.0.2",
+    "cpus" : 16,
+    "executedAt" : "2026-12-03T01:12:29.338421"
+  },
+  "events" : 16004,
+  "dropped" : 0,
+  "transactions" : 2002,
+  "unfinished" : 0,
+  "paths" : {
+    "(락 없음)" : {
+      "count" : 1002,
+      "rollbacks" : 0,
+      "tx_ms" : {
+        "p50" : 1.821,
+        "max" : 6.868,
+        "n" : 1002
+      },
+      "stmt_per_req" : {
+        "p50" : 2.0,
+        "max" : 2.0,
+        "n" : 1002
+      },
+      "lock_hold_ms" : { },
+      "segment_ms" : {
+        "daily_settlement" : {
+          "p50" : 6.868,
+          "max" : 6.868,
+          "n" : 1
+        },
+        "monthly_settlement" : {
+          "p50" : 0.911,
+          "max" : 1.376,
+          "n" : 1001
+        },
+        "(commit)" : {
+          "p50" : 0.834,
+          "max" : 3.543,
+          "n" : 1002
+        },
+        "(문장 사이 앱 시간)" : {
+          "p50" : 0.07,
+          "max" : 0.193,
+          "n" : 1002
+        }
+      }
+    },
+    "monthly_settlement > account" : {
+      "count" : 1000,
+      "rollbacks" : 0,
+      "tx_ms" : {
+        "p50" : 4.683,
+        "max" : 6.372,
+        "n" : 1000
+      },
+      "stmt_per_req" : {
+        "p50" : 8.0,
+        "max" : 8.0,
+        "n" : 1000
+      },
+      "lock_hold_ms" : {
+        "monthly_settlement" : {
+          "p50" : 4.153,
+          "max" : 5.793,
+          "n" : 1000
+        },
+        "account" : {
+          "p50" : 3.215,
+          "max" : 4.245,
+          "n" : 1000
+        }
+      },
+      "segment_ms" : {
+        "monthly_settlement" : {
+          "p50" : 0.996,
+          "max" : 1.598,
+          "n" : 1000
+        },
+        "merchant" : {
+          "p50" : 0.421,
+          "max" : 0.744,
+          "n" : 1000
+        },
+        "account" : {
+          "p50" : 1.271,
+          "max" : 2.322,
+          "n" : 1000
+        },
+        "account_transaction" : {
+          "p50" : 0.866,
+          "max" : 1.429,
+          "n" : 1000
+        },
+        "(commit)" : {
+          "p50" : 0.858,
+          "max" : 1.31,
+          "n" : 1000
+        },
+        "(문장 사이 앱 시간)" : {
+          "p50" : 0.257,
+          "max" : 0.676,
+          "n" : 1000
+        }
+      }
+    }
+  },
+  "pool_acquire_ms" : {
+    "p50" : 0.002,
+    "max" : 0.01,
+    "n" : 2002
+  }
+}

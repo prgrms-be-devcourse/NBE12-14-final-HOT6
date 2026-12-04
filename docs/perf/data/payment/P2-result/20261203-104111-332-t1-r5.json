@@ -1,0 +1,71 @@
+{
+  "scenario": "payment/P2-result",
+  "label": "t1-r5",
+  "description": "같은 QR을 서로 다른 지갑 1개가 동시에 결제하는 테스트.",
+  "focus": "중점: QR이 한 번만 쓰이는가. 1건만 완료되고 나머지는 QR-003, 전체 차감 1회, QR 상태 USED.",
+  "environment": {
+    "commit": "1f466e90",
+    "dirty": false,
+    "postgresVersion": "17.12 (Debian 17.12-1.pgdg13+1)",
+    "poolSize": 10,
+    "executedAt": "2026-12-03T10:41:11.332945",
+    "javaVersion": "25",
+    "cpus": 10
+  },
+  "conditions": {
+    "threads": 1,
+    "amount": 10000,
+    "lockTimeoutMs": 2000,
+    "txTimeoutSeconds": 3,
+    "variant": "",
+    "run": "20261203-after-1",
+    "proxy": true,
+    "lock_log": false,
+    "round": 5,
+    "rounds": 5
+  },
+  "wallMs": 59.74,
+  "counts": {
+    "COMPLETED": 1
+  },
+  "latencyMs": {
+    "n": 1,
+    "min": 59.3,
+    "p50": 59.3,
+    "p95": 59.3,
+    "max": 59.3
+  },
+  "groups": {
+    "pay": {
+      "counts": {
+        "COMPLETED": 1
+      },
+      "latencyMs": {
+        "n": 1,
+        "min": 59.3,
+        "p50": 59.3,
+        "p95": 59.3,
+        "max": 59.3
+      }
+    }
+  },
+  "checks": {
+    "invariantsOk": true,
+    "completedByQr": 1,
+    "debitLinesAllWallets": 1,
+    "qrStatus": "USED",
+    "throughput_rps": 16.74,
+    "ms_per_req": 59.74,
+    "error_rate_pct": 0.0,
+    "pool_pending_max": 0,
+    "pool_active_max": 1,
+    "pool_size": 10,
+    "pool_samples": 2,
+    "lock_wait_ratio_pct": null,
+    "lock_wait_sample_pct": null,
+    "db_samples": 3,
+    "deadlocks": 0,
+    "top_blockers": []
+  },
+  "exampleMessages": {}
+}

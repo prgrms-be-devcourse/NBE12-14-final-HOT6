@@ -1,0 +1,116 @@
+{
+  "scenario": "P1-throughput",
+  "label": "a50x60-r2",
+  "description": "점주 1명(가맹점 1곳)이 QR을 만들고 이용자가 결제하는 흐름을, 응답과 상관없이 초당 50건의 속도로 60초 동안 시작하는 테스트(이용자 100명이 돌아가며 요청). 결제 금액 1000원 고정.",
+  "focus": "중점: 정해진 속도로 요청이 들어올 때의 응답 시간(p50·p95·p99), 시작하지 못한 요청(dropped_iterations) 0건, 시스템 실패 0건, 그리고 끝난 뒤 이용자별 원장 대사(잔액 감소 = 완료 결제 수 × 금액).",
+  "environment": {
+    "commit": "1f466e90",
+    "dirty": false,
+    "postgresVersion": "17.12 (Debian 17.12-1.pgdg13+1)",
+    "poolSize": 10,
+    "executedAt": "2026-12-03T11:18:12.863",
+    "javaVersion": "25",
+    "cpus": 10
+  },
+  "conditions": {
+    "users": 100,
+    "requests": 3000,
+    "targetRps": 50,
+    "durationSec": 60,
+    "maxVUs": 200,
+    "amount": 1000,
+    "variant": "",
+    "round": 2,
+    "rounds": 3,
+    "owners": 1,
+    "profile": "measure"
+  },
+  "wallMs": 62882.9,
+  "counts": {
+    "COMPLETED": 3001,
+    "BUSINESS_FAIL": 0,
+    "SYSTEM_FAIL": 0
+  },
+  "latencyMs": {
+    "n": 3001,
+    "min": 108.47,
+    "p50": 114.91,
+    "p95": 158.91,
+    "p99": 225.17,
+    "max": 284.76
+  },
+  "groups": {
+    "qr_create": {
+      "counts": {
+        "COMPLETED": 3001,
+        "BUSINESS_FAIL": 0,
+        "SYSTEM_FAIL": 0
+      },
+      "latencyMs": {
+        "n": 3001,
+        "min": 3.41,
+        "p50": 5.19,
+        "p95": 16.75,
+        "p99": 62.47,
+        "max": 143.22
+      },
+      "throughputRps": 47.72,
+      "systemFailRatePct": 0,
+      "businessFailRatePct": 0,
+      "verdict": {
+        "latencyBasis": "p99",
+        "latencyOk": true,
+        "systemFailOk": true
+      }
+    },
+    "pay": {
+      "counts": {
+        "COMPLETED": 3001,
+        "BUSINESS_FAIL": 0,
+        "SYSTEM_FAIL": 0
+      },
+      "latencyMs": {
+        "n": 3001,
+        "min": 108.47,
+        "p50": 114.91,
+        "p95": 158.91,
+        "p99": 225.17,
+        "max": 284.76
+      },
+      "throughputRps": 47.72,
+      "systemFailRatePct": 0,
+      "businessFailRatePct": 0,
+      "verdict": {
+        "latencyBasis": "p99",
+        "latencyOk": true,
+        "systemFailOk": true
+      }
+    }
+  },
+  "load": {
+    "executor": "constant-arrival-rate",
+    "targetRps": 50,
+    "durationSec": 60,
+    "plannedRequests": 3000,
+    "startedIterations": 3001,
+    "droppedIterations": 0,
+    "targetMet": true
+  },
+  "verdict": {
+    "passed": true,
+    "latencyOk": true,
+    "systemFailOk": true,
+    "allStartedOk": true,
+    "ledgerOk": true
+  },
+  "checks": {
+    "invariantsOk": true,
+    "ledgerMismatchUsers": 0,
+    "serverCompletedTotal": 3001,
+    "clientCompletedTotal": 3001,
+    "payTimeouts": {
+      "lockWaitExceeded503": 0,
+      "txTimeExceeded408": 0
+    }
+  }
+}

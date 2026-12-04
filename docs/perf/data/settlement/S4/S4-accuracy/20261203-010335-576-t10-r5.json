@@ -1,0 +1,93 @@
+{
+  "scenario": "settlement/S4/S4-accuracy",
+  "label": "t10-r5",
+  "environment": {
+    "commit": "0ecf6d0",
+    "dirty": false,
+    "postgresVersion": "17.12 (Debian 17.12-1.pgdg13+1)",
+    "poolSize": 10,
+    "executedAt": "2026-12-03T01:03:35.576302300",
+    "javaVersion": "25.0.2",
+    "cpus": 16
+  },
+  "conditions": {
+    "threads": 10,
+    "merchants": 5,
+    "variant": "",
+    "run": "20261203-050000",
+    "proxy": false,
+    "lock_log": true,
+    "round": 5,
+    "rounds": 5
+  },
+  "wallMs": 37.35,
+  "counts": {
+    "CANCELED": 5,
+    "OK": 10
+  },
+  "latencyMs": {
+    "n": 15,
+    "min": 8.74,
+    "p50": 30.87,
+    "p95": 37.32,
+    "max": 37.32
+  },
+  "groups": {
+    "cancel": {
+      "counts": {
+        "CANCELED": 5
+      },
+      "latencyMs": {
+        "n": 5,
+        "min": 8.74,
+        "p50": 8.76,
+        "p95": 9.65,
+        "max": 9.65
+      }
+    },
+    "pay": {
+      "counts": {
+        "OK": 10
+      },
+      "latencyMs": {
+        "n": 10,
+        "min": 28.52,
+        "p50": 32.73,
+        "p95": 37.32,
+        "max": 37.32
+      }
+    }
+  },
+  "checks": {
+    "invariantsOk": true,
+    "payoutAmountsMatch": true,
+    "allPaid": true,
+    "paidOnce": true,
+    "canceled": 5,
+    "cancelsSettledNextMonth": true,
+    "reconciliationNotMatched": [],
+    "monthlyPayoutChecked": 5,
+    "expectedMonthlyPayoutChecked": 5,
+    "throughput_rps": 267.74,
+    "ms_per_req": 3.74,
+    "error_rate_pct": -50.0,
+    "pool_pending_max": 0,
+    "pool_active_max": 0,
+    "pool_size": 10,
+    "pool_samples": 5,
+    "lock_wait_ratio_pct": 77.78,
+    "lock_wait_sample_pct": 50.0,
+    "db_samples": 13,
+    "deadlocks": 0,
+    "top_blockers": ["Blocker[pair=select ms1_0.id,ms1_0.created_at,ms1_0.merchant_id,ms1_0.paid_at,ms1_0.payout_amount,ms1_0.settlemen <- select ms1_0.id,ms1_0.created_at,ms1_0.merchant_id,ms1_0.paid_at,ms1_0.payout_amount,ms1_0.settlemen, count=6]", "Blocker[pair=COMMIT <- select ms1_0.id,ms1_0.created_at,ms1_0.merchant_id,ms1_0.paid_at,ms1_0.payout_amount,ms1_0.settlemen, count=1]"],
+    "lock_wait_log_n": 3,
+    "lock_wait_log_total_ms": 15.7,
+    "lock_wait_log_p50_ms": 5.19,
+    "lock_wait_log_max_ms": 5.34,
+    "lock_wait_log_by_object": {
+      "tuple": 3
+    },
+    "lock_wait_log_threshold_ms": 5.0
+  },
+  "exampleMessages": {}
+}

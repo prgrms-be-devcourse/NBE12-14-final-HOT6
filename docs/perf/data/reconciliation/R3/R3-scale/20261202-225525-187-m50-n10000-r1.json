@@ -1,0 +1,89 @@
+{
+  "scenario": "reconciliation/R3/R3-scale",
+  "label": "m50-n10000-r1",
+  "environment": {
+    "commit": "8629f98",
+    "dirty": true,
+    "postgresVersion": "17.12 (Debian 17.12-1.pgdg13+1)",
+    "poolSize": 10,
+    "executedAt": "2026-12-02T22:55:25.187830",
+    "javaVersion": "25.0.2",
+    "cpus": 16
+  },
+  "conditions": {
+    "merchants": 50,
+    "variant": "",
+    "run": "20261203-020000",
+    "proxy": false,
+    "lock_log": false,
+    "payments": 10000,
+    "round": 1,
+    "rounds": 5
+  },
+  "wallMs": 47.51,
+  "counts": {
+    "OK": 1
+  },
+  "latencyMs": {
+    "n": 1,
+    "min": 47.48,
+    "p50": 47.48,
+    "p95": 47.48,
+    "max": 47.48
+  },
+  "groups": {
+    "reconcile": {
+      "counts": {
+        "OK": 1
+      },
+      "latencyMs": {
+        "n": 1,
+        "min": 47.48,
+        "p50": 47.48,
+        "p95": 47.48,
+        "max": 47.48
+      }
+    }
+  },
+  "checks": {
+    "invariantsOk": true,
+    "merchants": 50,
+    "payments": 10000,
+    "checkTypes": 11,
+    "ACCOUNT_BALANCEMs": 4,
+    "ACCOUNT_BALANCEChecked": 0,
+    "CASHBACK_BALANCEMs": 4,
+    "CASHBACK_BALANCEChecked": 0,
+    "CASHBACK_BUDGETMs": 8,
+    "CASHBACK_BUDGETChecked": 0,
+    "CASHBACK_EARNINGMs": 4,
+    "CASHBACK_EARNINGChecked": 0,
+    "CHARGE_TRANSFERMs": 0,
+    "CHARGE_TRANSFERChecked": 0,
+    "DAILY_NET_SALESMs": 10,
+    "DAILY_NET_SALESChecked": 50,
+    "DEVMONEY_BALANCEMs": 4,
+    "DEVMONEY_BALANCEChecked": 0,
+    "MERCHANT_CLOSUREMs": 2,
+    "MERCHANT_CLOSUREChecked": 0,
+    "MONTHLY_PAYOUTMs": 2,
+    "MONTHLY_PAYOUTChecked": 0,
+    "REFUND_TRANSFERMs": 0,
+    "REFUND_TRANSFERChecked": 0,
+    "SETTLEMENT_CARRYMs": 4,
+    "SETTLEMENT_CARRYChecked": 50,
+    "throughput_rps": 21.05,
+    "ms_per_req": 47.51,
+    "error_rate_pct": 0.0,
+    "pool_pending_max": 0,
+    "pool_active_max": 1,
+    "pool_size": 10,
+    "pool_samples": 2,
+    "lock_wait_ratio_pct": null,
+    "lock_wait_sample_pct": null,
+    "db_samples": 3,
+    "deadlocks": 0,
+    "top_blockers": []
+  },
+  "exampleMessages": {}
+}

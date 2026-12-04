@@ -1,0 +1,88 @@
+{
+  "scenario": "settlement/S5/S5-accuracy",
+  "label": "t2-r4",
+  "environment": {
+    "commit": "0ecf6d0",
+    "dirty": false,
+    "postgresVersion": "17.12 (Debian 17.12-1.pgdg13+1)",
+    "poolSize": 10,
+    "executedAt": "2026-12-03T01:00:13.482578600",
+    "javaVersion": "25.0.2",
+    "cpus": 16
+  },
+  "conditions": {
+    "threads": 2,
+    "merchants": 1,
+    "variant": "",
+    "run": "20261203-040000",
+    "proxy": true,
+    "lock_log": false,
+    "round": 4,
+    "rounds": 5
+  },
+  "wallMs": 13.59,
+  "counts": {
+    "COMPLETED": 2,
+    "OK": 1
+  },
+  "latencyMs": {
+    "n": 3,
+    "min": 6.44,
+    "p50": 13.11,
+    "p95": 13.56,
+    "max": 13.56
+  },
+  "groups": {
+    "close": {
+      "counts": {
+        "OK": 1
+      },
+      "latencyMs": {
+        "n": 1,
+        "min": 6.44,
+        "p50": 6.44,
+        "p95": 6.44,
+        "max": 6.44
+      }
+    },
+    "pay": {
+      "counts": {
+        "COMPLETED": 2
+      },
+      "latencyMs": {
+        "n": 2,
+        "min": 13.11,
+        "p50": 13.11,
+        "p95": 13.56,
+        "max": 13.56
+      }
+    }
+  },
+  "checks": {
+    "invariantsOk": true,
+    "closeRequests": 1,
+    "closingAfterRequest": true,
+    "closedAfterSettlement": true,
+    "paidOutEqualsCompleted": true,
+    "completedPayments": 3,
+    "completedTotal": 70000,
+    "completedAfterRequest": 2,
+    "rejectedAfterRequest": 0,
+    "closureHeld": 0,
+    "closureDailyIncomplete": 0,
+    "reconciliationNotMatched": [],
+    "throughput_rps": 147.17,
+    "ms_per_req": 6.8,
+    "error_rate_pct": -50.0,
+    "pool_pending_max": 0,
+    "pool_active_max": 0,
+    "pool_size": 10,
+    "pool_samples": 1,
+    "lock_wait_ratio_pct": null,
+    "lock_wait_sample_pct": null,
+    "db_samples": 1,
+    "deadlocks": 0,
+    "top_blockers": []
+  },
+  "exampleMessages": {}
+}

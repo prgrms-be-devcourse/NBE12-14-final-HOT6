@@ -12,7 +12,9 @@ import com.back.nbe1214finalhot6.domain.merchant.entity.MerchantStatus;
 import com.back.nbe1214finalhot6.domain.merchant.exception.MerchantErrorCode;
 import com.back.nbe1214finalhot6.domain.merchant.geocoding.Location;
 import com.back.nbe1214finalhot6.domain.merchant.geocoding.LocationChange;
+import com.back.nbe1214finalhot6.domain.merchant.repository.MerchantClosureRepository;
 import com.back.nbe1214finalhot6.domain.merchant.repository.MerchantRepository;
+import java.time.LocalDate;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import org.hibernate.exception.ConstraintViolationException;
@@ -31,6 +33,7 @@ public class MerchantService {
 
   private final MerchantRepository merchantRepository;
   private final UserRoleService userRoleService;
+  private final MerchantClosureRepository closureRepository;
 
   /** 이미 가맹점이 있으면 MER-002 로 거절한다. 외부 호출(주소 변환) 전에 빨리 거르는 용도이고, 동시 요청은 {@link #register} 의 확인과 유니크 제약이 막는다. */
   @Transactional(readOnly = true)
@@ -131,6 +134,23 @@ public class MerchantService {
             .findStatusById(merchantId)
             .orElseThrow(() -> new BusinessException(MerchantErrorCode.MERCHANT_NOT_FOUND));
     MerchantStatusGuard.assertActive(status);
+  }
+
+  /**
+   * 해지 신청일까지만 결제를 완료할 수 있다. 신청일 뒤에 완료되는 결제는 해지 정산에 들어가지 못하므로 막는다.
+   *
+   * @throws BusinessException 해지 진행 중이면 MER-003, 해지됐으면 MER-004
+   */
+  @Transactional(readOnly = true)
+  public void assertCompletableOn(Long merchantId, LocalDate completionDate) {
+    boolean afterClosureDate =
+        closureRepository
+            .findByMerchantId(merchantId)
+            .map(closure -> completionDate.isAfter(closure.getRequestedAt().toLocalDate()))
+            .orElse(false);
+    if (afterClosureDate) {
+      assertActive(merchantId);
+    }
   }
 
   /** 점주의 가맹점 상태. 가맹점이 없으면 비어 있다. 점주 탈퇴 가능 여부를 정하는 쪽(회원)이 쓴다. */
