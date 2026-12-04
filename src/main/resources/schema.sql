@@ -49,3 +49,31 @@ BEGIN
                                     'AMOUNT_TOO_SMALL', 'MONTHLY_LIMIT_EXCEEDED', 'BUDGET_EXHAUSTED'));
 END $$
 ^^
+-- 운영자 설정 키에 대비금·긴급중단선 비율(CASHBACK_CONTINGENCY_PERCENT, CASHBACK_EMERGENCY_PERCENT, #499)이 늘었다.
+-- ddl-auto: update 는 기존 체크 제약을 바꾸지 않아서 설정 키를 담는 세 테이블의 제약을 지우고 새 값 목록으로 다시 만든다.
+-- 제약 이름은 DB 마다 달라서 컬럼으로 찾는다. 여러 번 실행해도 같은 결과다
+DO $$
+DECLARE
+    t text;
+    c record;
+BEGIN
+    FOREACH t IN ARRAY ARRAY['operator_setting', 'operator_setting_history', 'operator_setting_schedule']
+    LOOP
+        FOR c IN
+            SELECT con.conname
+            FROM pg_constraint con
+            JOIN pg_attribute att ON att.attrelid = con.conrelid AND att.attnum = ANY (con.conkey)
+            WHERE con.conrelid = t::regclass
+              AND con.contype = 'c'
+              AND att.attname = 'setting_key'
+        LOOP
+            EXECUTE format('ALTER TABLE %I DROP CONSTRAINT %I', t, c.conname);
+        END LOOP;
+        EXECUTE format(
+            'ALTER TABLE %I ADD CONSTRAINT %I CHECK (setting_key IN (%L, %L, %L, %L, %L))',
+            t, t || '_setting_key_check',
+            'CASHBACK_USER_MONTHLY_LIMIT', 'WALLET_HOLDING_LIMIT', 'WALLET_MONTHLY_CHARGE_LIMIT',
+            'CASHBACK_CONTINGENCY_PERCENT', 'CASHBACK_EMERGENCY_PERCENT');
+    END LOOP;
+END $$
+^^
