@@ -1,9 +1,11 @@
 package com.back.nbe1214finalhot6.domain.payment.exception;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 
 import com.back.nbe1214finalhot6.common.exception.BusinessException;
 import java.sql.SQLException;
+import java.time.Duration;
 import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -66,6 +68,25 @@ class PaymentTimeoutsTest {
         };
 
     assertThat(PaymentTimeouts.classify(selfCause)).isEmpty();
+  }
+
+  @Test
+  @DisplayName("JPA 표준의 락·쿼리 타임아웃 예외도 같은 코드로 바꾼다")
+  void JPA_표준_예외() {
+    assertThat(PaymentTimeouts.classify(new jakarta.persistence.LockTimeoutException("lock")))
+        .contains(PaymentErrorCode.LOCK_TIMEOUT);
+    assertThat(PaymentTimeouts.classify(new jakarta.persistence.QueryTimeoutException("query")))
+        .contains(PaymentErrorCode.PAYMENT_TIMEOUT);
+  }
+
+  @Test
+  @DisplayName("두 예외가 서로를 원인으로 가리켜도 깊이 제한에서 멈춘다")
+  void 서로_가리키는_원인() {
+    Throwable first = new RuntimeException("first");
+    first.initCause(new RuntimeException("second", first));
+
+    assertTimeoutPreemptively(
+        Duration.ofSeconds(2), () -> assertThat(PaymentTimeouts.classify(first)).isEmpty());
   }
 
   @Test

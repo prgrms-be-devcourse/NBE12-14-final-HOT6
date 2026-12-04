@@ -2,6 +2,10 @@ package com.back.nbe1214finalhot6.domain.payment.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.mock;
 
 import com.back.nbe1214finalhot6.common.exception.BusinessException;
 import com.back.nbe1214finalhot6.common.response.CommonErrorCode;
@@ -10,10 +14,13 @@ import com.back.nbe1214finalhot6.domain.payment.dto.PaymentRequest;
 import com.back.nbe1214finalhot6.domain.payment.dto.PaymentResponse;
 import com.back.nbe1214finalhot6.domain.payment.entity.PaymentStatus;
 import com.back.nbe1214finalhot6.domain.payment.exception.PaymentErrorCode;
+import com.back.nbe1214finalhot6.domain.payment.repository.PaymentRepository;
 import com.back.nbe1214finalhot6.domain.qr.service.QrService;
 import com.back.nbe1214finalhot6.support.IntegrationTest;
 import com.back.nbe1214finalhot6.support.MutableClock;
 import java.time.Duration;
+import java.time.LocalDateTime;
+import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
@@ -42,6 +49,8 @@ class PaymentStaleCleanupServiceTest {
   @Autowired PaymentIdempotencyService paymentIdempotencyService; // T1
   @Autowired PaymentTxService paymentTxService; // T2
   @Autowired PaymentFacade paymentFacade;
+  @Autowired PaymentFailureService paymentFailureService; // 정리 직전의 재확인(failStale)
+  @Autowired PaymentRepository paymentRepository;
   @Autowired PaymentTestFixture fixture;
   @Autowired MutableClock clock;
   @Autowired JdbcTemplate jdbc;
@@ -219,5 +228,55 @@ class PaymentStaleCleanupServiceTest {
 
     assertThat(cleanupService.cleanup()).isEqualTo(1); // 락이 풀린 다음 주기
     assertThat(status(id)).isEqualTo("FAILED");
+  }
+
+  @Test
+  @DisplayName("정리 대상으로 뽑힌 뒤 T2 가 먼저 끝났으면 FAILED 로 바꾸지 않는다")
+  void 그_사이_완료된_결제는_건너뛴다() {
+    prepare();
+    Long id = stuck(UUID.randomUUID().toString());
+    clock.advance(Duration.ofSeconds(61));
+    LocalDateTime cutoff = LocalDateTime.now(clock).minusSeconds(60); // 대상을 뽑을 때의 기준 시각
+    paymentTxService.tx(id); // 뽑은 직후 T2 가 끝남
+
+    assertThat(paymentFailureService.failStale(id, cutoff)).isFalse();
+    assertThat(status(id)).isEqualTo("COMPLETED");
+    assertThat(balance()).isZero();
+  }
+
+  @Test
+  @DisplayName("접수 시각이 기준 시각과 같으면 아직 대상이 아니다")
+  void 기준_시각과_같은_결제는_건너뛴다() {
+    prepare();
+    Long id = stuck(UUID.randomUUID().toString());
+    LocalDateTime requestedAt = paymentRepository.findById(id).orElseThrow().getRequestedAt();
+
+    assertThat(paymentFailureService.failStale(id, requestedAt)).isFalse();
+    assertThat(status(id)).isEqualTo("PROCESSING");
+
+    paymentTxService.tx(id); // 다른 테스트의 정리 대상 수에 섞이지 않게 끝내 둔다
+  }
+
+  @Test
+  @DisplayName("없는 결제 id 는 아무것도 바꾸지 않는다")
+  void 없는_결제는_건너뛴다() {
+    assertThat(paymentFailureService.failStale(Long.MAX_VALUE, LocalDateTime.now(clock))).isFalse();
+  }
+
+  @Test
+  @DisplayName("정리 건수에는 실제로 FAILED 로 바꾼 결제만 센다")
+  void 바꾸지_않은_건은_세지_않는다() {
+    // given : 두 건이 뽑혔지만 한 건은 그 사이 다른 곳이 처리했다
+    PaymentRepository repository = mock(PaymentRepository.class);
+    PaymentFailureService failureService = mock(PaymentFailureService.class);
+    given(repository.findIdsByStatusAndRequestedAtBefore(eq(PaymentStatus.PROCESSING), any(), any()))
+        .willReturn(List.of(1L, 2L));
+    given(failureService.failStale(eq(1L), any())).willReturn(false);
+    given(failureService.failStale(eq(2L), any())).willReturn(true);
+
+    int cleaned =
+        new PaymentStaleCleanupService(repository, failureService, clock, 60, 100).cleanup();
+
+    assertThat(cleaned).isEqualTo(1);
   }
 }
