@@ -175,6 +175,24 @@ class CashbackRateSuggestionServiceTest {
     assertThat(CashbackRateSuggestionService.highestSafeRate(rate, 900_000L, demand, 12, 0)).isEmpty();
   }
 
+  // 목적: 예약한 인하로 월말까지 대비금에 닿지 않게 되면 제안하지 않는지 확인한다.
+  @Test
+  @DisplayName("예약한 인하로 닿지 않으면 제안하지 않는다")
+  void notNeededByScheduledReduction() {
+    dailyDemand(100_000L);
+    jdbcTemplate.update(
+        "insert into cashback_policy(rate, starts_at, ends_at, created_at) values (?, ?, ?, ?)",
+        new BigDecimal("0.0150"),
+        LocalDateTime.of(2026, 11, 24, 0, 0),
+        LocalDateTime.of(2026, 12, 1, 0, 0),
+        LocalDateTime.of(2026, 11, 18, 0, 0));
+
+    RateSuggestionResponse result = suggestionService.suggest();
+
+    assertThat(result.status()).isEqualTo(RateSuggestionResponse.Status.NOT_NEEDED);
+    assertThat(result.noticeLineDate()).isNull();
+  }
+
   // 목적: 지금 요율이 0.5% 의 배수가 아니어도 지금보다 낮은 배수를 주는지 확인한다.
   @Test
   @DisplayName("제안 요율은 지금 요율보다 낮은 0.5% 배수다")

@@ -1,7 +1,9 @@
 package com.back.nbe1214finalhot6.domain.cashback.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.back.nbe1214finalhot6.common.exception.BusinessException;
 import com.back.nbe1214finalhot6.domain.cashback.dto.CashbackExclusionReason;
 import com.back.nbe1214finalhot6.domain.cashback.dto.DailyEarningResponse;
 import com.back.nbe1214finalhot6.domain.cashback.dto.MonthlyLimitUsageResponse;
@@ -73,6 +75,50 @@ class CashbackStatisticsServiceTest {
             MonthlyLimitUsageResponse::reached,
             MonthlyLimitUsageResponse::userCount)
         .containsExactly(2L, 2L, 2L, 2L, 3L, 11L);
+  }
+
+  // 목적: 달을 고르면 그 달의 사용량만 세는지 확인한다.
+  @Test
+  @DisplayName("고른 달의 사용 분포를 센다")
+  void usageOfRequestedMonth() {
+    used("2026-10-01", 50_000L);
+    used("2026-11-01", 1L);
+
+    MonthlyLimitUsageResponse result = statisticsService.monthlyLimitUsage(2026, 10);
+
+    assertThat(result.month()).isEqualTo(10);
+    assertThat(result.userCount()).isEqualTo(1L);
+    assertThat(result.reached()).isEqualTo(1L);
+  }
+
+  // 목적: 지난달은 말일까지, 이번 달은 오늘까지 주고, 그 달 밖의 적립은 넣지 않는지 확인한다.
+  @Test
+  @DisplayName("고른 달의 일별 적립액을 준다")
+  void dailyEarningsOfRequestedMonth() {
+    earning(LocalDate.of(2026, 9, 30).atTime(23, 59), 700L);
+    earning(LocalDate.of(2026, 10, 1).atStartOfDay(), 100L);
+    earning(LocalDate.of(2026, 10, 31).atTime(23, 59), 200L);
+    earning(LocalDate.of(2026, 11, 1).atStartOfDay(), 9_999L);
+
+    List<DailyEarningResponse> october = statisticsService.dailyEarnings(2026, 10).days();
+
+    assertThat(october).hasSize(31);
+    assertThat(october.get(0).amount()).isEqualTo(100L);
+    assertThat(october.get(0).previousAverage()).isEqualTo(100L);
+    assertThat(october.get(30).amount()).isEqualTo(200L);
+    assertThat(statisticsService.dailyEarnings(2026, 11).days()).hasSize(TODAY.getDayOfMonth());
+  }
+
+  // 목적: 연·월이 하나만 있거나 올바르지 않거나 앞으로의 달이면 거절하는지 확인한다.
+  @Test
+  @DisplayName("올바르지 않은 달은 거절한다")
+  void rejectsInvalidMonth() {
+    assertThatThrownBy(() -> statisticsService.dailyEarnings(2026, null))
+        .isInstanceOf(BusinessException.class);
+    assertThatThrownBy(() -> statisticsService.monthlyLimitUsage(2026, 13))
+        .isInstanceOf(BusinessException.class);
+    assertThatThrownBy(() -> statisticsService.monthlyLimitUsage(2026, 12))
+        .isInstanceOf(BusinessException.class);
   }
 
   // 목적: 적립한 이용자가 없으면 모두 0 인지 확인한다.

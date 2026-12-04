@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.BDDMockito.willThrow;
+import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 
@@ -41,6 +42,7 @@ import java.util.concurrent.TimeoutException;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.mockito.InOrder;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -108,6 +110,10 @@ class WithdrawalServiceTest {
   }
 
   private Long pending(Member m, long paymentId, long amount) {
+    return pending(m, paymentId, amount, LocalDate.of(2026, 11, 1));
+  }
+
+  private Long pending(Member m, long paymentId, long amount, LocalDate limitMonth) {
     CashbackEarning earning =
         CashbackEarning.pending(
             paymentId,
@@ -118,7 +124,7 @@ class WithdrawalServiceTest {
             1L,
             amount,
             NOW.plusDays(3),
-            LocalDate.of(2026, 11, 1),
+            limitMonth,
             NOW);
     return earningRepository.save(earning).getId();
   }
@@ -186,6 +192,27 @@ class WithdrawalServiceTest {
     verify(cashbackService).cancel(9_801L);
     verify(cashbackService).cancel(9_802L);
     verify(cashbackService, never()).cancel(9_803L);
+  }
+
+  // 목적: 적립 예정 취소 순서가 지갑에 상관없이 늘 같은지 확인한다(이슈 #434). 취소는 건마다 연 예산 행을 먼저 잠그므로,
+  // 지갑마다 순서가 다르면 연도가 다른 적립이 걸친 두 지갑을 동시에 탈퇴시킬 때 서로 반대 순서로 잠가 교착이 난다.
+  // 일부러 한도 월이 뒤섞이게 저장하고, 취소가 한도 월 오름차순 → 같으면 적립 id 오름차순으로 불리는지 본다.
+  @Test
+  @DisplayName("적립 예정은 저장된 순서와 상관없이 한도 월 오름차순, 같은 달이면 적립 id 오름차순으로 취소한다")
+  void cancelsPendingInFixedOrder() {
+    Member m = newMember("wd9", UserRole.USER, FUNDED);
+    pending(m, 9_841L, 700L, LocalDate.of(2027, 1, 1));
+    pending(m, 9_842L, 800L, LocalDate.of(2026, 12, 1));
+    pending(m, 9_843L, 900L, LocalDate.of(2026, 11, 1));
+    pending(m, 9_844L, 600L, LocalDate.of(2026, 12, 1));
+
+    withdrawalService.settle(m.userId(), m.walletId(), FUNDED, key());
+
+    InOrder order = inOrder(cashbackService);
+    order.verify(cashbackService).cancel(9_843L); // 2026-11
+    order.verify(cashbackService).cancel(9_842L); // 2026-12, id 가 더 작다
+    order.verify(cashbackService).cancel(9_844L); // 2026-12
+    order.verify(cashbackService).cancel(9_841L); // 2027-01
   }
 
   // 목적: 미리보기에서 확인한 금액과 실행 시점의 금액이 다르면 거절하고, 아무것도 바꾸지 않는지 확인한다.

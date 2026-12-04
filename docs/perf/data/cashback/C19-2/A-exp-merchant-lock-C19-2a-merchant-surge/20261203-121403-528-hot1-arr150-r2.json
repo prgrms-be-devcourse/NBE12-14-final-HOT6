@@ -1,0 +1,90 @@
+{
+  "scenario": "cashback/C19-2/A-exp-merchant-lock-C19-2a-merchant-surge",
+  "label": "hot1-arr150-r2",
+  "environment": {
+    "commit": "fc9ab40f",
+    "dirty": true,
+    "postgresVersion": "17.12 (Debian 17.12-1.pgdg13+1)",
+    "poolSize": 10,
+    "executedAt": "2026-12-03T12:14:03.528004",
+    "javaVersion": "25",
+    "cpus": 12
+  },
+  "conditions": {
+    "threads": 3000,
+    "amount": 10000,
+    "variant": "exp-merchant-lock",
+    "run": "20261203-115917",
+    "proxy": false,
+    "lock_log": false,
+    "level": "arr150",
+    "users": 300,
+    "callsPerUser": 10,
+    "paceMs": 0,
+    "merchants": 1,
+    "arrivalRate": 150,
+    "round": 2,
+    "rounds": 2
+  },
+  "wallMs": 39012.76,
+  "counts": {
+    "OK": 3000
+  },
+  "latencyMs": {
+    "n": 3000,
+    "min": 24.96,
+    "p50": 8640.2,
+    "p95": 22507.59,
+    "max": 32488.34
+  },
+  "groups": {
+    "pay": {
+      "counts": {
+        "OK": 3000
+      },
+      "latencyMs": {
+        "n": 3000,
+        "min": 24.96,
+        "p50": 8640.2,
+        "p95": 22507.59,
+        "max": 32488.34
+      }
+    }
+  },
+  "checks": {
+    "invariantsOk": true,
+    "completed": 3000,
+    "notCompleted": 0,
+    "p99Enforced": false,
+    "completedPaymentRows": 3000,
+    "pendingEarningRows": 3000,
+    "earningAmountSum": 900000,
+    "expectedEarningAmount": 900000,
+    "monthlyReservedDelta": 900000,
+    "annualReservedDelta": 900000,
+    "limitUsedSum": 900000,
+    "walletBalanceSum": 0,
+    "debitLines": 3000,
+    "usedQr": 3000,
+    "merchants": 1,
+    "callP50Ms": 8640.19,
+    "callP95Ms": 22507.59,
+    "callP99Ms": 26284.66,
+    "callMaxMs": 32488.34,
+    "p99LimitMs": 3000.0,
+    "p99WithinLimit": false,
+    "throughput_rps": 76.9,
+    "ms_per_req": 13.0,
+    "error_rate_pct": 0.0,
+    "pool_pending_max": 1487,
+    "pool_active_max": 10,
+    "pool_size": 10,
+    "pool_samples": 785,
+    "lock_wait_ratio_pct": 94.27,
+    "lock_wait_sample_pct": 99.95,
+    "db_samples": 1959,
+    "deadlocks": 0,
+    "top_blockers": ["Blocker[pair=select m1_0.id,m1_0.address,m1_0.cashback_eligible,m1_0.created_at,m1_0.latitude,m1_0.longitude,m1_0 <- select m1_0.id,m1_0.address,m1_0.cashback_eligible,m1_0.created_at,m1_0.latitude,m1_0.longitude,m1_0, count=14114]", "Blocker[pair=COMMIT <- select m1_0.id,m1_0.address,m1_0.cashback_eligible,m1_0.created_at,m1_0.latitude,m1_0.longitude,m1_0, count=336]", "Blocker[pair=update cashback_monthly_budget cmb1_0 set status=$1 where cmb1_0.budget_year=$2 and cmb1_0.budget_mo <- select m1_0.id,m1_0.address,m1_0.cashback_eligible,m1_0.created_at,m1_0.latitude,m1_0.longitude,m1_0, count=138]"]
+  },
+  "exampleMessages": {}
+}

@@ -4,8 +4,19 @@ import { useEffect, useState } from "react";
 import NoticeChange from "@/components/NoticeChange";
 import NoticeFields, { type NoticeDraft } from "@/components/NoticeFields";
 import { updateNotice, type AdminNotice } from "@/lib/adminApi";
-import { NOTICE_BADGE, NOTICE_LABEL } from "@/lib/cashbackApi";
+import { NOTICE_BADGE, NOTICE_LABEL, type NoticeType } from "@/lib/cashbackApi";
 import { monthEnd, ymd } from "@/lib/dates";
+import Link from "next/link";
+
+const STOP = { href: "/admin/budget?tab=month", label: "중단 관리로 이동" };
+// 공지 종류별로 관련 설정이 있는 화면
+const RELATED: Record<NoticeType, { href: string; label: string }> = {
+  POLICY_CHANGE: { href: "/admin/policy?tab=rate", label: "적립률 정책으로 이동" },
+  LIMIT_CHANGE: { href: "/admin/policy?tab=limits", label: "한도 정책으로 이동" },
+  BUDGET_NOTICE: STOP,
+  EMERGENCY_STOP: STOP,
+  STOP_CANCELED: STOP,
+};
 
 type Props = { item: AdminNotice; onClose: () => void; onSaved: () => void };
 
@@ -62,10 +73,12 @@ export default function NoticeEditModal({ item, onClose, onSaved }: Props) {
         </div>
         <div className="mt-3 space-y-3 overflow-auto">
           <div className="flex flex-wrap items-center gap-2">
-            <span className={`badge ${NOTICE_BADGE[n.type]}`}>{NOTICE_LABEL[n.type]}</span>
+            <span className={`badge badge-plain ${NOTICE_BADGE[n.type]}`}>{NOTICE_LABEL[n.type]}</span>
             <span className="note">등록 {n.createdAt.slice(0, 16).replace("T", " ")}{n.updatedAt && ` · 수정 ${n.updatedAt.slice(0, 16).replace("T", " ")}`}</span>
           </div>
           <NoticeChange notice={n} />
+          {/* 이 공지를 만든 설정을 보고 바꾸는 화면으로 간다 */}
+          <Link href={RELATED[n.type].href} className="btn btn-outline btn-sm !w-auto self-start">{RELATED[n.type].label}</Link>
           {withdrawn ? (
             <>
               <p className="rounded-lg bg-slate-50 px-3 py-2 text-[13px] text-slate-600">예약을 취소해 거둔 공지예요. 이용자에게 보이지 않고 고칠 수 없어요.</p>

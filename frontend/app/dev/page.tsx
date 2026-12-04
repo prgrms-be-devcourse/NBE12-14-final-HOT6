@@ -10,11 +10,11 @@ const LANES: { title: string; note?: string; items: Item[] }[] = [
     { href: "/wallet?charged=50000", label: "⑨ 충전 후 지갑 홈", star: true }, { href: "/wallet/refund", label: "⑩ 지갑 환불" } ] },
   { title: "회원 앱 · 결제 / 캐시백", items: [
     { href: "/pay/scan", label: "⑪ QR 스캔 · 미리보기", star: true }, { href: "/stores", label: "가맹점 찾기 (추가)" }, { href: "/pay/receipt", label: "⑫ 결제 완료 · 영수증", star: true },
-    { href: "/pay/history", label: "⑬ 결제 내역 · 취소" }, { href: "/cashback", label: "⑭⑮ 캐시백 내역" } ] },
+    { href: "/wallet/history", label: "⑬ 이용내역 (결제 · 결제 취소)" }, { href: "/cashback", label: "⑭⑮ 캐시백 내역" } ] },
   { title: "회원 앱 · 마이페이지", items: [
     { href: "/my", label: "⑯ 마이페이지" }, { href: "/my/profile", label: "⑰ 내정보 수정" }, { href: "/my/withdraw", label: "⑱ 회원 탈퇴 · 정산" } ] },
   { title: "사장님 앱", items: [
-    { href: "/merchant/signup", label: "점주 회원가입" }, { href: "/merchant/pin", label: "점주 간편비밀번호 입력" }, { href: "/merchant/register", label: "① 가맹점 등록", star: true }, { href: "/merchant/edit", label: "② 가맹점 정보" },
+    { href: "/merchant/signup", label: "점주 회원가입" }, { href: "/merchant/pin", label: "점주 간편비밀번호 입력" }, { href: "/merchant/register", label: "① 가맹점 등록", star: true }, { href: "/merchant/my", label: "② 가맹점 마이페이지" },
     { href: "/merchant/qr", label: "③ QR 생성", star: true }, { href: "/merchant/paid", label: "④ QR 결제 완료 확인", star: true },
     { href: "/merchant/payments", label: "⑤ 결제 내역" }, { href: "/merchant/daily", label: "⑥ 일 정산" }, { href: "/merchant/monthly", label: "⑦ 월 정산" } ] },
   { title: "운영팀", items: [

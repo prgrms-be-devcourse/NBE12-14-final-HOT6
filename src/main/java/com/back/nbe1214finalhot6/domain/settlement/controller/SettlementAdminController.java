@@ -44,6 +44,7 @@ public class SettlementAdminController {
       description =
           "달을 지정해 그 달의 월 정산 건을 만들고 지급한다. 달을 생략하면 지난달을 정산한다. "
               + "먼저 그 달 말일까지 일 정산을 채우고, 실패한 날이 있으면 409(STL-005)로 막는다. "
+              + "일 정산이 시작되기 전(첫 일 정산일 앞)의 결제가 있으면 그 매출이 빠진 채 지급이 확정되므로 409(STL-006)로 막고 빠진 구간을 알려 준다. "
               + "이번 달 이후는 실행할 수 없다. 이미 만든 건과 지급한 건은 건너뛰므로 다시 실행해도 중복되지 않는다")
   @PostMapping("/monthly/run")
   public ApiResponse<MonthlySettlementRunResult> runMonthly(

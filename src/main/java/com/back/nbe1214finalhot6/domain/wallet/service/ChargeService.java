@@ -32,6 +32,7 @@ public class ChargeService {
   private final ChargeRepository chargeRepository;
   private final ChargeLimitService chargeLimitService;
   private final WalletService walletService;
+  private final WalletLockTimeout lockTimeout;
   private final EntityManager entityManager;
   private final Clock clock;
 
@@ -44,11 +45,16 @@ public class ChargeService {
    * @param walletId 충전받을 지갑
    * @param amount 충전액(양수)
    * @param idempotencyKey 멱등키. 같은 지갑의 같은 키는 한 번만 처리하고, 같은 금액이면 처음 결과를 돌려줌
+   * <p>시간 제한 두 가지: 트랜잭션 전체 3초({@code wallet.tx-timeout-seconds}, -1 이면 끔) + 락 대기 2초({@code wallet.lock-timeout-ms}, 0 이면 끔).
+   * 락 대기가 먼저 끊겨야 락 때문에 막힌 경우 WAL-010 이 정확히 나온다. 시간 제한으로 실패하면 전체가 롤백돼 같은 멱등키로 다시 요청해도 된다.
+   *
    * @throws BusinessException 금액 0 이하(WAL-003), 지갑 없음(WAL-001), 탈퇴(WAL-002), 같은 키에 다른 금액(COM-003), 계좌 없음(WAL-008),
    *     계좌 잔액 부족(WAL-009), 보유 한도 초과(WAL-006), 월 충전 한도 초과(WAL-007)
    */
-  @Transactional
+  @Transactional(timeoutString = "${wallet.tx-timeout-seconds:3}")
   public ChargeResult charge(Long walletId, long amount, String idempotencyKey) {
+    // 첫 락(지갑 행)을 잡기 전에 건다. 이 트랜잭션에만 적용되고 끝나면 풀린다
+    lockTimeout.applyToCurrentTransaction();
     if (amount <= 0) {
       throw new BusinessException(WalletErrorCode.INVALID_AMOUNT);
     }

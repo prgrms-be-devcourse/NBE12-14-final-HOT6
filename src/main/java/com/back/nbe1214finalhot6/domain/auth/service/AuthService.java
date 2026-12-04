@@ -75,6 +75,15 @@ public class AuthService {
     return SignupResponse.from(saved);
   }
 
+  /** 그 종류의 가입에 쓸 수 있는 이메일인지 확인한다. 쓰는 중이면 AUTH-001. 가입할 때 다시 확인한다. */
+  void requireEmailAvailable(String email, UserRole role) {
+    Set<UserRole> blockingRoles =
+        role == UserRole.OWNER ? OWNER_SIGNUP_BLOCKING_ROLES : USER_SIGNUP_BLOCKING_ROLES;
+    if (userRepository.existsByRoleInAndEmailAndStatus(blockingRoles, email, UserStatus.ACTIVE)) {
+      throw new BusinessException(AuthErrorCode.DUPLICATE_EMAIL);
+    }
+  }
+
   // 중복과 재가입 제한을 확인하고 비밀번호·PIN 을 암호화해 저장한다. 호출한 가입의 트랜잭션 안에서 실행된다
   private User saveNewUser(SignupRequest request, UserRole role, Set<UserRole> blockingRoles) {
     // 이메일 중복이면 예외

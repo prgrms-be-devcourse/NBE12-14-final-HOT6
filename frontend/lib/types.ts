@@ -50,6 +50,53 @@ export type MonthlySettlementResponse = {
   paidAt: string | null;
 };
 export type MerchantAccountResponse = { balance: number };
+
+// 어드민의 정산 결과 조회(가맹점별 목록과 합계)
+export type AdminDailySettlementItem = {
+  merchantId: number;
+  merchantName: string;
+  paymentTotal: number;
+  cancelTotal: number;
+  netSales: number;
+  carryIn: number;
+  confirmedAmount: number;
+  carryOut: number;
+};
+export type AdminDailySettlementSummary = {
+  merchantCount: number;
+  paymentTotal: number;
+  cancelTotal: number;
+  netSales: number;
+  confirmedAmount: number;
+};
+export type AdminDailySettlementList = {
+  date: string;
+  summary: AdminDailySettlementSummary;
+  items: PageResponse<AdminDailySettlementItem>;
+};
+export type AdminMonthlySettlementItem = {
+  merchantId: number;
+  merchantName: string;
+  payoutAmount: number;
+  status: MonthlySettlementStatus;
+  paidAt: string | null;
+};
+export type AdminMonthlySettlementSummary = { paidCount: number; pendingCount: number; paidAmount: number; pendingAmount: number };
+export type AdminMonthlySettlementList = {
+  month: string;
+  summary: AdminMonthlySettlementSummary;
+  items: PageResponse<AdminMonthlySettlementItem>;
+};
+export type AdminClosureItem = {
+  merchantId: number;
+  merchantName: string;
+  status: MerchantStatus;
+  requestedAt: string;
+  closedAt: string | null;
+  deductionTotal: number; // 해지 정산이 부족분을 갚으려고 차감한 금액의 합
+  paidPayoutTotal: number; // 이미 지급한 월 정산 금액의 합
+  pendingPayoutTotal: number; // 아직 지급하지 못한 월 정산 금액의 합
+};
 export type SettlementRunResult = { date: string; created: number; skipped: number; failed: number };
 export type MonthlySettlementRunResult = { month: string; created: number; paid: number; failed: number };
 

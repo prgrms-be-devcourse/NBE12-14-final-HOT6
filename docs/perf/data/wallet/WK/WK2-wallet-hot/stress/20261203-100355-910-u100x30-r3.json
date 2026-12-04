@@ -1,0 +1,119 @@
+{
+  "scenario": "WK2-wallet-hot",
+  "label": "u100x30-r3",
+  "description": "모든 요청이 한 지갑에 몰리는 지갑 조회·충전·환불 혼합. 이용자(VU) N명이 각자 반복(조회·충전·환불)을 연속으로 보내는 스트레스 실행.",
+  "focus": "중점: 동시 요청 수를 고정했을 때의 응답 시간(p50·p95·p99)과 시스템 실패(5xx·408), WAL-010·011 건수.",
+  "environment": {
+    "commit": "9c50dcb5",
+    "dirty": false,
+    "postgresVersion": "17.11 (Debian 17.11-1.pgdg13+2)",
+    "poolSize": 10,
+    "executedAt": "2026-12-03T10:03:55.910",
+    "javaVersion": "27.0.1.0.3",
+    "cpus": 8
+  },
+  "conditions": {
+    "users": 100,
+    "tokenUsers": 1,
+    "amount": 100,
+    "variant": "",
+    "round": 3,
+    "rounds": 3,
+    "iterations": 30
+  },
+  "wallMs": 51655.29,
+  "counts": {
+    "COMPLETED": 3000,
+    "BUSINESS_FAIL": 0,
+    "SYSTEM_FAIL": 0
+  },
+  "latencyMs": {
+    "n": 3000,
+    "min": 73.88,
+    "p50": 609.45,
+    "p95": 721.93,
+    "p99": 883.38,
+    "max": 1056.39
+  },
+  "groups": {
+    "wallet_get": {
+      "counts": {
+        "COMPLETED": 3000,
+        "BUSINESS_FAIL": 0,
+        "SYSTEM_FAIL": 0
+      },
+      "latencyMs": {
+        "n": 3000,
+        "min": 19.08,
+        "p50": 517.19,
+        "p95": 622.58,
+        "p99": 799.03,
+        "max": 969.23
+      },
+      "throughputRps": 58.08,
+      "systemFailRatePct": 0,
+      "businessFailRatePct": 0,
+      "verdict": {
+        "latencyBasis": "p99",
+        "latencyOk": true,
+        "systemFailOk": true
+      }
+    },
+    "charge": {
+      "counts": {
+        "COMPLETED": 3000,
+        "BUSINESS_FAIL": 0,
+        "SYSTEM_FAIL": 0
+      },
+      "latencyMs": {
+        "n": 3000,
+        "min": 33.97,
+        "p50": 599.41,
+        "p95": 715.51,
+        "p99": 891.05,
+        "max": 1122.05
+      },
+      "throughputRps": 58.08,
+      "systemFailRatePct": 0,
+      "businessFailRatePct": 0,
+      "verdict": {
+        "latencyBasis": "p99",
+        "latencyOk": true,
+        "systemFailOk": true
+      }
+    },
+    "refund": {
+      "counts": {
+        "COMPLETED": 3000,
+        "BUSINESS_FAIL": 0,
+        "SYSTEM_FAIL": 0
+      },
+      "latencyMs": {
+        "n": 3000,
+        "min": 73.88,
+        "p50": 609.45,
+        "p95": 721.93,
+        "p99": 883.38,
+        "max": 1056.39
+      },
+      "throughputRps": 58.08,
+      "systemFailRatePct": 0,
+      "businessFailRatePct": 0,
+      "verdict": {
+        "latencyBasis": "p99",
+        "latencyOk": true,
+        "systemFailOk": true
+      }
+    }
+  },
+  "verdict": {
+    "passed": true
+  },
+  "checks": {
+    "invariantsOk": "측정하지 않음 (k6는 실행 뒤 사후 SQL과 대사로 점검)"
+  },
+  "timeouts": {
+    "WAL-010": 0,
+    "WAL-011": 0
+  }
+}

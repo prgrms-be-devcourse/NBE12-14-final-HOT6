@@ -1,0 +1,105 @@
+{
+  "scenario": "cashback/C3/C3-pay",
+  "label": "p75-r5",
+  "environment": {
+    "commit": "28e5967c",
+    "dirty": true,
+    "postgresVersion": "17.12 (Debian 17.12-1.pgdg13+1)",
+    "poolSize": 10,
+    "executedAt": "2026-12-02T20:23:10.383285700",
+    "javaVersion": "25",
+    "cpus": 12
+  },
+  "conditions": {
+    "threads": 60,
+    "amount": 10000,
+    "variant": "",
+    "run": "20261202-c3c4",
+    "proxy": false,
+    "lock_log": false,
+    "n": 60,
+    "stops": 3,
+    "stopAtPercent": 75,
+    "round": 5,
+    "rounds": 5
+  },
+  "wallMs": 450.46,
+  "counts": {
+    "COMPLETED": 80,
+    "CSH-012": 2,
+    "STOPPED": 1
+  },
+  "latencyMs": {
+    "n": 83,
+    "min": 24.47,
+    "p50": 244.32,
+    "p95": 427.87,
+    "max": 450.18
+  },
+  "groups": {
+    "late": {
+      "counts": {
+        "COMPLETED": 20
+      },
+      "latencyMs": {
+        "n": 20,
+        "min": 334.77,
+        "p50": 391.76,
+        "p95": 438.63,
+        "max": 444.07
+      }
+    },
+    "pay": {
+      "counts": {
+        "COMPLETED": 60
+      },
+      "latencyMs": {
+        "n": 60,
+        "min": 24.47,
+        "p50": 180.3,
+        "p95": 329.84,
+        "max": 450.18
+      }
+    },
+    "stop": {
+      "counts": {
+        "CSH-012": 2,
+        "STOPPED": 1
+      },
+      "latencyMs": {
+        "n": 3,
+        "min": 296.56,
+        "p50": 297.71,
+        "p95": 302.68,
+        "max": 302.68
+      }
+    }
+  },
+  "checks": {
+    "invariantsOk": true,
+    "completed": 60,
+    "earnedPayments": 51,
+    "stoppedPayments": 29,
+    "lateRequests": 20,
+    "lateCompleted": 20,
+    "lateEarned": 0,
+    "midRun": true,
+    "doneWhenStopStarted": 45,
+    "stopOutcomes": "{CSH-012=2, STOPPED=1}",
+    "finalStatus": "STOPPED",
+    "history": "[ACTIVE>STOPPED:OPERATOR_EMERGENCY_STOP]",
+    "monthlyReserved": 15300,
+    "annualReservedDelta": 15300,
+    "pendingRows": 51,
+    "limitUsedSum": 15300,
+    "walletsWithLimit": 51,
+    "walletsBalanceNotZero": 0,
+    "ledgerMismatch": 0,
+    "wrongLedgerLines": 0,
+    "stopExecP50Ms": 35.98,
+    "stopExecMaxMs": 42.09
+  },
+  "exampleMessages": {
+    "CSH-012": "이미 중단됐거나 마감된 월 예산입니다"
+  }
+}

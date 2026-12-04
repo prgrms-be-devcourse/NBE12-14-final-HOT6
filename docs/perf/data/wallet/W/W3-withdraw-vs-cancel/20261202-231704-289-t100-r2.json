@@ -1,0 +1,88 @@
+{
+  "scenario": "wallet/W/W3-withdraw-vs-cancel",
+  "label": "t100-r2",
+  "environment": {
+    "commit": "104645f8",
+    "dirty": false,
+    "postgresVersion": "17.11 (Debian 17.11-1.pgdg13+2)",
+    "poolSize": 10,
+    "executedAt": "2026-12-02T23:17:04.289656",
+    "javaVersion": "25.0.2",
+    "cpus": 8
+  },
+  "conditions": {
+    "threads": 100,
+    "amount": 10000,
+    "variant": "",
+    "run": "20261202-w07",
+    "proxy": false,
+    "lock_log": false,
+    "round": 2,
+    "rounds": 5
+  },
+  "wallMs": 87.54,
+  "counts": {
+    "AUTH-008": 50,
+    "CANCELED": 50
+  },
+  "latencyMs": {
+    "n": 100,
+    "min": 13.61,
+    "p50": 52.83,
+    "p95": 83.21,
+    "max": 85.89
+  },
+  "groups": {
+    "cancel": {
+      "counts": {
+        "CANCELED": 50
+      },
+      "latencyMs": {
+        "n": 50,
+        "min": 13.61,
+        "p50": 34.29,
+        "p95": 55.28,
+        "max": 58.25
+      }
+    },
+    "settle": {
+      "counts": {
+        "AUTH-008": 50
+      },
+      "latencyMs": {
+        "n": 50,
+        "min": 49.72,
+        "p50": 67.89,
+        "p95": 84.81,
+        "max": 85.89
+      }
+    }
+  },
+  "checks": {
+    "invariantsOk": true,
+    "winner": "cancel",
+    "walletBalance": 10000,
+    "walletLedgerSum": 10000,
+    "cancelLines": 1,
+    "refundLines": 0,
+    "accountBalance": 5000000,
+    "userStatus": "ACTIVE",
+    "earningStatus": "CANCELED",
+    "outcomes": "{AUTH-008=50, CANCELED=50}",
+    "throughput_rps": 1142.33,
+    "ms_per_req": 0.88,
+    "error_rate_pct": 0.0,
+    "pool_pending_max": 57,
+    "pool_active_max": 10,
+    "pool_size": 10,
+    "pool_samples": 2,
+    "lock_wait_ratio_pct": 93.55,
+    "lock_wait_sample_pct": 100.0,
+    "db_samples": 5,
+    "deadlocks": 0,
+    "top_blockers": ["Blocker[pair=select p1_0.id,p1_0.amount,p1_0.applied_policy_id,p1_0.applied_rate,p1_0.canceled_at,p1_0.canceled_b <- select p1_0.id,p1_0.amount,p1_0.applied_policy_id,p1_0.applied_rate,p1_0.canceled_at,p1_0.canceled_b, count=16]", "Blocker[pair=select w1_0.id,w1_0.balance,w1_0.cashback_balance,w1_0.pending_cashback,w1_0.status,w1_0.updated_at, <- select w1_0.id,w1_0.balance,w1_0.cashback_balance,w1_0.pending_cashback,w1_0.status,w1_0.updated_at,, count=14]"]
+  },
+  "exampleMessages": {
+    "AUTH-008": "환불 금액이 바뀌었습니다. 현재 환불 금액은 10000원입니다. 다시 확인해 주세요"
+  }
+}

@@ -152,7 +152,7 @@ function ReceiptBody() {
           <button type="button" className="btn btn-primary" onClick={() => pending.current && void poll(pending.current)}>다시 조회</button>
           {/* 서버가 받은 적 없는 요청(계속 404)이면 같은 키로 다시 결제해도 중복되지 않는다 */}
           <button type="button" className="btn btn-outline" onClick={() => pending.current && void submit(pending.current)}>같은 요청으로 다시 결제</button>
-          <Link href="/pay/history" className="btn btn-outline">결제 내역 보기</Link>
+          <Link href="/wallet/history" className="btn btn-outline">이용내역 보기</Link>
         </div>
       </div>
     );

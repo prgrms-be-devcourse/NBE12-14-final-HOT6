@@ -1,0 +1,30 @@
+{
+  "scenario" : "W1-mixed-locked-rows",
+  "tool" : "pageinspect",
+  "commit" : "3f79bdac",
+  "executedAt" : "2026-12-03T00:01:40.681365",
+  "transactions" : [ {
+    "lockOrder" : "wallet > account",
+    "lockedRows" : {
+      "wallet" : 1,
+      "account" : 1
+    }
+  }, {
+    "lockOrder" : "wallet > account",
+    "lockedRows" : {
+      "wallet" : 1,
+      "account" : 1
+    }
+  }, {
+    "lockOrder" : "payment > qr_code > wallet > cashback_monthly_limit > cashback_annual_budget > cashback_monthly_budget",
+    "lockedRows" : {
+      "payment" : 1,
+      "qr_code" : 1,
+      "wallet" : 1,
+      "cashback_monthly_limit" : 1,
+      "cashback_annual_budget" : 1,
+      "cashback_monthly_budget" : 1
+    }
+  } ],
+  "note" : "요청 1건씩 이 순서로 센 값: 충전, 환불, 결제(결제가 트랜잭션을 나누면 여러 묶음으로 나온다)"
+}

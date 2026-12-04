@@ -13,6 +13,10 @@ import com.back.nbe1214finalhot6.domain.auth.repository.UserRepository;
 import com.back.nbe1214finalhot6.domain.cashback.dto.CashbackExclusionReason;
 import com.back.nbe1214finalhot6.domain.cashback.service.CashbackService;
 import com.back.nbe1214finalhot6.domain.merchant.entity.Merchant;
+import com.back.nbe1214finalhot6.domain.merchant.entity.MerchantClosure;
+import com.back.nbe1214finalhot6.domain.merchant.entity.MerchantStatus;
+import com.back.nbe1214finalhot6.domain.merchant.exception.MerchantErrorCode;
+import com.back.nbe1214finalhot6.domain.merchant.repository.MerchantClosureRepository;
 import com.back.nbe1214finalhot6.domain.merchant.repository.MerchantRepository;
 import com.back.nbe1214finalhot6.domain.payment.PaymentTestFixture;
 import com.back.nbe1214finalhot6.domain.payment.dto.PaymentRequest;
@@ -27,6 +31,7 @@ import com.back.nbe1214finalhot6.domain.wallet.repository.WalletRepository;
 import com.back.nbe1214finalhot6.domain.wallet.repository.WalletTransactionRepository;
 import com.back.nbe1214finalhot6.domain.wallet.service.WalletService;
 import com.back.nbe1214finalhot6.support.IntegrationTest;
+import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
@@ -35,6 +40,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
+import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * T2(본처리) 단위 검증. Facade 를 거치지 않고 T1 로 PROCESSING 행을 직접 만든 뒤 tx() 를 호출한다.
@@ -54,6 +60,9 @@ class PaymentTxServiceTest {
   @Autowired UserRepository userRepository;
   @Autowired MerchantRepository merchantRepository;
   @Autowired WalletService walletService;
+  @Autowired MerchantClosureRepository closureRepository;
+  @Autowired TransactionTemplate transactionTemplate;
+  @Autowired Clock clock; // 통합 테스트의 시계는 실제 시각이 아니다
 
   // QR 은 Mock: 대상 조회만 stub 하고, 사용 처리는 아무것도 안 하거나 예외를 던지게 한다
   @MockitoBean QrService qrService;
@@ -99,6 +108,26 @@ class PaymentTxServiceTest {
     var wallet = walletRepository.findById(request.walletId()).orElseThrow();
     assertThat(wallet.getBalance()).isZero();
     assertThat(wallet.getCashbackBalance()).isZero();
+  }
+
+  @Test
+  @DisplayName("접수 뒤 해지 신청일이 지나면 => MER-003, 지갑은 그대로 (#455)")
+  void 해지신청일이_지난_결제는_거절() {
+    // given : 접수한 뒤 가맹점이 어제 해지를 신청한 상태가 된다
+    PaymentRequest request = preparedRequest(10_000L, 10_000L, 0L, 0L);
+    Long paymentId = claimPayment(request);
+    Long merchantId = paymentRepository.findById(paymentId).orElseThrow().getMerchantId();
+    transactionTemplate.executeWithoutResult(
+        status ->
+            merchantRepository.updateStatusIfCurrent(
+                merchantId, MerchantStatus.ACTIVE, MerchantStatus.CLOSING));
+    closureRepository.save(MerchantClosure.create(merchantId, LocalDateTime.now(clock).minusDays(1)));
+    // when & then
+    assertThatThrownBy(() -> paymentTxService.tx(paymentId))
+        .isInstanceOf(BusinessException.class)
+        .extracting("errorCode")
+        .isEqualTo(MerchantErrorCode.MERCHANT_CLOSING);
+    assertThat(walletRepository.findById(request.walletId()).orElseThrow().getBalance()).isEqualTo(10_000L);
   }
 
   @Test

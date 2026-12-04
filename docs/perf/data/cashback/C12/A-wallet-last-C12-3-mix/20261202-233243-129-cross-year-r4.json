@@ -1,0 +1,110 @@
+{
+  "scenario": "cashback/C12/A-wallet-last-C12-3-mix",
+  "label": "cross-year-r4",
+  "environment": {
+    "commit": "8629f985",
+    "dirty": true,
+    "postgresVersion": "17.12 (Debian 17.12-1.pgdg13+1)",
+    "poolSize": 10,
+    "executedAt": "2026-12-02T23:32:43.129877500",
+    "javaVersion": "25",
+    "cpus": 12
+  },
+  "conditions": {
+    "threads": 1,
+    "earnings": 320,
+    "variant": "wallet-last",
+    "run": "20261202-wl",
+    "proxy": false,
+    "lock_log": false,
+    "crossYear": true,
+    "wallets": 16,
+    "perMonth": 10,
+    "round": 4,
+    "rounds": 5
+  },
+  "wallMs": 2930.01,
+  "counts": {
+    "CannotAcquireLockException": 1,
+    "OK": 8
+  },
+  "latencyMs": {
+    "n": 9,
+    "min": 79.05,
+    "p50": 1935.0,
+    "p95": 2929.96,
+    "max": 2929.96
+  },
+  "groups": {
+    "cancel": {
+      "counts": {
+        "CannotAcquireLockException": 1,
+        "OK": 3
+      },
+      "latencyMs": {
+        "n": 4,
+        "min": 1935.0,
+        "p50": 1950.21,
+        "p95": 1967.72,
+        "max": 1967.72
+      }
+    },
+    "payout": {
+      "counts": {
+        "OK": 1
+      },
+      "latencyMs": {
+        "n": 1,
+        "min": 2929.96,
+        "p50": 2929.96,
+        "p95": 2929.96,
+        "max": 2929.96
+      }
+    },
+    "withdraw": {
+      "counts": {
+        "OK": 4
+      },
+      "latencyMs": {
+        "n": 4,
+        "min": 79.05,
+        "p50": 150.91,
+        "p95": 281.05,
+        "max": 281.05
+      }
+    }
+  },
+  "checks": {
+    "invariantsOk": false,
+    "tasksOk": 8,
+    "paid": 223,
+    "withdrawn": 4,
+    "errors": {
+      "CannotAcquireLockException": "PSQLException: ERROR: deadlock detected\n  세부 정보: Process 5985 waits for ShareLock on transaction 1559915; blocked by process 5983.\nProcess 5983 waits for ShareLock on transaction 1559917; blocked by process 5985.\n  힌트: See server log for query details.\n  위치: while updating tuple (1,53) in relation \""
+    },
+    "ok": true,
+    "budgetOk": true,
+    "pendingSum": 300,
+    "paidSum": 63300,
+    "clawedBackSum": 3600,
+    "limitMismatchRows": 0,
+    "walletCashbackSum": 63300,
+    "ledgerMismatchWallets": 0,
+    "duplicateEarnLines": 0,
+    "throughput_rps": 3.07,
+    "ms_per_req": 325.56,
+    "error_rate_pct": 11.11,
+    "pool_pending_max": 0,
+    "pool_active_max": 6,
+    "pool_size": 10,
+    "pool_samples": 59,
+    "lock_wait_ratio_pct": 88.85,
+    "lock_wait_sample_pct": 77.65,
+    "db_samples": 147,
+    "deadlocks": 2,
+    "top_blockers": ["Blocker[pair=select w1_0.id,w1_0.balance,w1_0.cashback_balance,w1_0.pending_cashback,w1_0.status,w1_0.updated_at, <- select w1_0.id,w1_0.balance,w1_0.cashback_balance,w1_0.pending_cashback,w1_0.status,w1_0.updated_at,, count=100]", "Blocker[pair=select w1_0.id,w1_0.balance,w1_0.cashback_balance,w1_0.pending_cashback,w1_0.status,w1_0.updated_at, <- update cashback_annual_budget cab1_0 set reserved_amount=(cab1_0.reserved_amount-$1) where cab1_0.bu, count=50]", "Blocker[pair=update cashback_monthly_limit cml1_0 set used_amount=(cml1_0.used_amount-$1) where cml1_0.wallet_id= <- select w1_0.id,w1_0.balance,w1_0.cashback_balance,w1_0.pending_cashback,w1_0.status,w1_0.updated_at,, count=50]"]
+  },
+  "exampleMessages": {
+    "CannotAcquireLockException": "PSQLException: ERROR: deadlock detected\n  세부 정보: Process 5985 waits for ShareLock on transaction 1559915; blocked by process 5983.\nProcess 5983 waits for ShareLock on transaction 1559917; blocked by process 5985.\n  힌트: See server log for query details.\n  위치: while updating tuple (1,53) in relation \""
+  }
+}

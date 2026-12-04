@@ -1,0 +1,70 @@
+{
+  "scenario": "C1-budget",
+  "label": "t100-r4",
+  "environment": {
+    "commit": "6294891",
+    "dirty": true,
+    "postgresVersion": "17.12 (Debian 17.12-1.pgdg13+1)",
+    "poolSize": 10,
+    "executedAt": "2026-12-02T14:12:30.083871600",
+    "javaVersion": "25",
+    "cpus": 12
+  },
+  "conditions": {
+    "threads": 100,
+    "amount": 10000,
+    "variant": "",
+    "run": "20261202-05",
+    "proxy": false,
+    "round": 4,
+    "rounds": 5
+  },
+  "wallMs": 514.54,
+  "counts": {
+    "RESERVED": 100
+  },
+  "latencyMs": {
+    "n": 100,
+    "min": 14.27,
+    "p50": 260.71,
+    "p95": 490.61,
+    "max": 513.48
+  },
+  "groups": {
+    "reserve": {
+      "counts": {
+        "RESERVED": 100
+      },
+      "latencyMs": {
+        "n": 100,
+        "min": 14.27,
+        "p50": 260.71,
+        "p95": 490.61,
+        "max": 513.48
+      }
+    }
+  },
+  "checks": {
+    "invariantsOk": true,
+    "earningRows": 100,
+    "reservedDelta": 30000,
+    "expectedReservedDelta": 30000,
+    "expectedOutcome": "RESERVED",
+    "throughput_rps": 194.35,
+    "ms_per_req": 5.15,
+    "error_rate_pct": 0.0,
+    "pool_pending_max": 85,
+    "pool_active_max": 10,
+    "pool_size": 10,
+    "pool_samples": 11,
+    "lock_wait_ratio_pct": 93.53,
+    "lock_wait_sample_pct": 100.0,
+    "db_samples": 26,
+    "deadlocks": 0,
+    "top_blockers": ["Blocker[pair=update cashback_monthly_budget cmb1_0 set status=$1 where cmb1_0.budget_year=$2 and cmb1_0.budget_mo <- update cashback_annual_budget cab1_0 set reserved_amount=(cab1_0.reserved_amount+$1) where cab1_0.bu, count=53]", "Blocker[pair=update cashback_annual_budget cab1_0 set reserved_amount=(cab1_0.reserved_amount+$1) where cab1_0.bu <- update cashback_annual_budget cab1_0 set reserved_amount=(cab1_0.reserved_amount+$1) where cab1_0.bu, count=35]", "Blocker[pair=COMMIT <- update cashback_annual_budget cab1_0 set reserved_amount=(cab1_0.reserved_amount+$1) where cab1_0.bu, count=26]"],
+    "excluded_wall_ms": 50.32,
+    "budget_cost_ms_per_req": 4.64,
+    "throughput_ratio_vs_excluded": 0.1
+  },
+  "exampleMessages": {}
+}

@@ -1,0 +1,90 @@
+{
+  "scenario": "cashback/C19-2/A-exp-merchant-lock-C19-2a-merchant-surge",
+  "label": "hot1-ref-r1",
+  "environment": {
+    "commit": "fc9ab40f",
+    "dirty": true,
+    "postgresVersion": "17.12 (Debian 17.12-1.pgdg13+1)",
+    "poolSize": 10,
+    "executedAt": "2026-12-03T12:07:37.594972300",
+    "javaVersion": "25",
+    "cpus": 12
+  },
+  "conditions": {
+    "threads": 100,
+    "amount": 10000,
+    "variant": "exp-merchant-lock",
+    "run": "20261203-115917",
+    "proxy": false,
+    "lock_log": false,
+    "level": "ref",
+    "users": 20,
+    "callsPerUser": 5,
+    "paceMs": 200,
+    "merchants": 1,
+    "arrivalRate": 0,
+    "round": 1,
+    "rounds": 2
+  },
+  "wallMs": 19821.24,
+  "counts": {
+    "OK": 20
+  },
+  "latencyMs": {
+    "n": 20,
+    "min": 16023.15,
+    "p50": 17821.8,
+    "p95": 19621.64,
+    "max": 19821.01
+  },
+  "groups": {
+    "user": {
+      "counts": {
+        "OK": 20
+      },
+      "latencyMs": {
+        "n": 20,
+        "min": 16023.15,
+        "p50": 17821.8,
+        "p95": 19621.64,
+        "max": 19821.01
+      }
+    }
+  },
+  "checks": {
+    "invariantsOk": true,
+    "completed": 100,
+    "notCompleted": 0,
+    "p99Enforced": true,
+    "completedPaymentRows": 100,
+    "pendingEarningRows": 100,
+    "earningAmountSum": 30000,
+    "expectedEarningAmount": 30000,
+    "monthlyReservedDelta": 30000,
+    "annualReservedDelta": 30000,
+    "limitUsedSum": 30000,
+    "walletBalanceSum": 0,
+    "debitLines": 100,
+    "usedQr": 100,
+    "merchants": 1,
+    "callP50Ms": 22.3,
+    "callP95Ms": 25.1,
+    "callP99Ms": 26.54,
+    "callMaxMs": 26.73,
+    "p99LimitMs": 1000.0,
+    "p99WithinLimit": true,
+    "throughput_rps": 5.05,
+    "ms_per_req": 198.21,
+    "error_rate_pct": 0.0,
+    "pool_pending_max": 0,
+    "pool_active_max": 0,
+    "pool_size": 10,
+    "pool_samples": 397,
+    "lock_wait_ratio_pct": 0.0,
+    "lock_wait_sample_pct": 0.0,
+    "db_samples": 992,
+    "deadlocks": 0,
+    "top_blockers": []
+  },
+  "exampleMessages": {}
+}

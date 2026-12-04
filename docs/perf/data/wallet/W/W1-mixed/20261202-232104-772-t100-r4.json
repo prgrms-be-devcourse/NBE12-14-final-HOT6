@@ -1,0 +1,107 @@
+{
+  "scenario": "wallet/W/W1-mixed",
+  "label": "t100-r4",
+  "environment": {
+    "commit": "104645f8",
+    "dirty": false,
+    "postgresVersion": "17.11 (Debian 17.11-1.pgdg13+2)",
+    "poolSize": 10,
+    "executedAt": "2026-12-02T23:21:04.772607",
+    "javaVersion": "25.0.2",
+    "cpus": 8
+  },
+  "conditions": {
+    "threads": 100,
+    "amount": 10000,
+    "variant": "",
+    "run": "20261202-w08",
+    "proxy": false,
+    "lock_log": true,
+    "round": 4,
+    "rounds": 5
+  },
+  "wallMs": 573.87,
+  "counts": {
+    "COMPLETED": 34,
+    "OK": 66
+  },
+  "latencyMs": {
+    "n": 100,
+    "min": 10.58,
+    "p50": 234.8,
+    "p95": 533.55,
+    "max": 572.92
+  },
+  "groups": {
+    "charge": {
+      "counts": {
+        "OK": 33
+      },
+      "latencyMs": {
+        "n": 33,
+        "min": 10.58,
+        "p50": 94.25,
+        "p95": 169.44,
+        "max": 174.97
+      }
+    },
+    "pay": {
+      "counts": {
+        "COMPLETED": 34
+      },
+      "latencyMs": {
+        "n": 34,
+        "min": 306.53,
+        "p50": 435.56,
+        "p95": 566.43,
+        "max": 572.92
+      }
+    },
+    "refund": {
+      "counts": {
+        "OK": 33
+      },
+      "latencyMs": {
+        "n": 33,
+        "min": 179.16,
+        "p50": 234.8,
+        "p95": 318.09,
+        "max": 321.73
+      }
+    }
+  },
+  "checks": {
+    "invariantsOk": true,
+    "requests": 100,
+    "succeeded": 100,
+    "walletBalance": 330000,
+    "expectedWalletBalance": 330000,
+    "walletLedgerSum": 330000,
+    "accountBalance": 5000000,
+    "expectedAccountBalance": 5000000,
+    "accountLedgerSum": 5000000,
+    "outcomes": "{COMPLETED=34, OK=66}",
+    "throughput_rps": 174.26,
+    "ms_per_req": 5.74,
+    "error_rate_pct": 0.0,
+    "pool_pending_max": 89,
+    "pool_active_max": 10,
+    "pool_size": 10,
+    "pool_samples": 24,
+    "lock_wait_ratio_pct": 98.27,
+    "lock_wait_sample_pct": 100.0,
+    "db_samples": 58,
+    "deadlocks": 0,
+    "top_blockers": ["Blocker[pair=select w1_0.id,w1_0.balance,w1_0.cashback_balance,w1_0.pending_cashback,w1_0.status,w1_0.updated_at, <- select w1_0.id,w1_0.balance,w1_0.cashback_balance,w1_0.pending_cashback,w1_0.status,w1_0.updated_at,, count=202]", "Blocker[pair=update cashback_monthly_budget cmb1_0 set status=$1 where cmb1_0.budget_year=$2 and cmb1_0.budget_mo <- select w1_0.id,w1_0.balance,w1_0.cashback_balance,w1_0.pending_cashback,w1_0.status,w1_0.updated_at,, count=5]", "Blocker[pair=select wt1_0.id from wallet_transaction wt1_0 where wt1_0.type=$1 and wt1_0.ref_key=$2 fetch first $ <- select w1_0.id,w1_0.balance,w1_0.cashback_balance,w1_0.pending_cashback,w1_0.status,w1_0.updated_at,, count=4]"],
+    "lock_wait_log_n": 399,
+    "lock_wait_log_total_ms": 2834.78,
+    "lock_wait_log_p50_ms": 7.24,
+    "lock_wait_log_max_ms": 13.52,
+    "lock_wait_log_by_object": {
+      "transaction": 57,
+      "tuple": 342
+    },
+    "lock_wait_log_threshold_ms": 5.0
+  },
+  "exampleMessages": {}
+}

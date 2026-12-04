@@ -92,6 +92,12 @@ body {
 input, textarea { caret-color: var(--color-brand-600); }
 :focus-visible { outline: 2px solid var(--color-brand-600); outline-offset: 2px; }
 * { scrollbar-width: thin; scrollbar-color: var(--color-slate-300) transparent; }
+/* 목록 상자의 스크롤바. macOS 는 위 표준 속성만 쓰면 스크롤할 때만 보여 주므로, 지원하는 브라우저에서는 직접 그려 늘 보이게 한다 */
+@supports selector(::-webkit-scrollbar) {
+  .scrollbar-show { scrollbar-width: auto; scrollbar-color: auto; }
+  .scrollbar-show::-webkit-scrollbar { width: 6px; }
+  .scrollbar-show::-webkit-scrollbar-thumb { background: var(--color-slate-300); border-radius: 9999px; }
+}
 
 @layer components {
   .web-zoom { zoom: var(--web-zoom); }
@@ -130,6 +136,8 @@ input, textarea { caret-color: var(--color-brand-600); }
   .badge-ok { @apply bg-emerald-50 text-emerald-700; }
   .badge-warn { @apply bg-amber-100 text-amber-800; }
   .badge-bad { @apply bg-red-50 text-red-700; }
+  /* 운영자 화면: 배경 없이 글자색만 남긴 상태 글자. 색은 badge-* 를 함께 쓴다 */
+  .badge-plain { @apply !rounded-none !bg-transparent !p-0 !text-[13px]; }
 
   .amt-in { @apply text-blue-600; }
   .amt-out { @apply text-red-600; }

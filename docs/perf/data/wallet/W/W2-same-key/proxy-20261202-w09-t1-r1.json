@@ -1,0 +1,106 @@
+{
+  "kind" : "diagnose",
+  "tool" : "datasource-proxy",
+  "scenario" : "wallet/W/W2-same-key",
+  "run" : "20261202-w09",
+  "label" : "t1-r1",
+  "conditions" : {
+    "threads" : 1
+  },
+  "environment" : {
+    "commit" : "3f79bdac",
+    "dirty" : false,
+    "javaVersion" : "25.0.2",
+    "cpus" : 8,
+    "executedAt" : "2026-12-03T00:01:40.783848"
+  },
+  "events" : 22,
+  "dropped" : 0,
+  "transactions" : 1,
+  "unfinished" : 0,
+  "paths" : {
+    "wallet > account" : {
+      "count" : 1,
+      "rollbacks" : 0,
+      "tx_ms" : {
+        "p50" : 6.542,
+        "max" : 6.542,
+        "n" : 1
+      },
+      "stmt_per_req" : {
+        "p50" : 19.0,
+        "max" : 19.0,
+        "n" : 1
+      },
+      "lock_hold_ms" : {
+        "wallet" : {
+          "p50" : 5.736,
+          "max" : 5.736,
+          "n" : 1
+        },
+        "account" : {
+          "p50" : 5.126,
+          "max" : 5.126,
+          "n" : 1
+        }
+      },
+      "segment_ms" : {
+        "(none)" : {
+          "p50" : 0.327,
+          "max" : 0.327,
+          "n" : 1
+        },
+        "wallet" : {
+          "p50" : 1.314,
+          "max" : 1.314,
+          "n" : 1
+        },
+        "charge" : {
+          "p50" : 0.521,
+          "max" : 0.521,
+          "n" : 1
+        },
+        "account" : {
+          "p50" : 0.709,
+          "max" : 0.709,
+          "n" : 1
+        },
+        "operator_setting_schedule" : {
+          "p50" : 0.442,
+          "max" : 0.442,
+          "n" : 1
+        },
+        "operator_setting" : {
+          "p50" : 0.459,
+          "max" : 0.459,
+          "n" : 1
+        },
+        "wallet_transaction" : {
+          "p50" : 0.808,
+          "max" : 0.808,
+          "n" : 1
+        },
+        "account_transaction" : {
+          "p50" : 0.326,
+          "max" : 0.326,
+          "n" : 1
+        },
+        "(commit)" : {
+          "p50" : 0.442,
+          "max" : 0.442,
+          "n" : 1
+        },
+        "(문장 사이 앱 시간)" : {
+          "p50" : 1.197,
+          "max" : 1.197,
+          "n" : 1
+        }
+      }
+    }
+  },
+  "pool_acquire_ms" : {
+    "p50" : 0.026,
+    "max" : 0.026,
+    "n" : 1
+  }
+}

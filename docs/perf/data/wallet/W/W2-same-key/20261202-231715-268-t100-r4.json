@@ -1,0 +1,73 @@
+{
+  "scenario": "wallet/W/W2-same-key",
+  "label": "t100-r4",
+  "environment": {
+    "commit": "104645f8",
+    "dirty": false,
+    "postgresVersion": "17.11 (Debian 17.11-1.pgdg13+2)",
+    "poolSize": 10,
+    "executedAt": "2026-12-02T23:17:15.268409",
+    "javaVersion": "25.0.2",
+    "cpus": 8
+  },
+  "conditions": {
+    "threads": 100,
+    "amount": 10000,
+    "variant": "",
+    "run": "20261202-w07",
+    "proxy": false,
+    "lock_log": false,
+    "round": 4,
+    "rounds": 5
+  },
+  "wallMs": 73.52,
+  "counts": {
+    "OK": 100
+  },
+  "latencyMs": {
+    "n": 100,
+    "min": 7.16,
+    "p50": 41.1,
+    "p95": 69.34,
+    "max": 72.65
+  },
+  "groups": {
+    "charge": {
+      "counts": {
+        "OK": 100
+      },
+      "latencyMs": {
+        "n": 100,
+        "min": 7.16,
+        "p50": 41.1,
+        "p95": 69.34,
+        "max": 72.65
+      }
+    }
+  },
+  "checks": {
+    "invariantsOk": true,
+    "requests": 100,
+    "succeeded": 100,
+    "chargeRows": 1,
+    "chargeLines": 1,
+    "walletBalance": 10000,
+    "expectedWalletBalance": 10000,
+    "accountBalance": 4990000,
+    "expectedAccountBalance": 4990000,
+    "outcomes": "{OK=100}",
+    "throughput_rps": 1360.17,
+    "ms_per_req": 0.74,
+    "error_rate_pct": 0.0,
+    "pool_pending_max": 43,
+    "pool_active_max": 10,
+    "pool_size": 10,
+    "pool_samples": 2,
+    "lock_wait_ratio_pct": 92.86,
+    "lock_wait_sample_pct": 100.0,
+    "db_samples": 4,
+    "deadlocks": 0,
+    "top_blockers": ["Blocker[pair=select w1_0.id,w1_0.balance,w1_0.cashback_balance,w1_0.pending_cashback,w1_0.status,w1_0.updated_at, <- select w1_0.id,w1_0.balance,w1_0.cashback_balance,w1_0.pending_cashback,w1_0.status,w1_0.updated_at,, count=24]", "Blocker[pair=select c1_0.id,c1_0.amount,c1_0.created_at,c1_0.idempotency_key,c1_0.wallet_id from charge c1_0 wher <- select w1_0.id,w1_0.balance,w1_0.cashback_balance,w1_0.pending_cashback,w1_0.status,w1_0.updated_at,, count=1]", "Blocker[pair=(알 수 없음) <- select w1_0.id,w1_0.balance,w1_0.cashback_balance,w1_0.pending_cashback,w1_0.status,w1_0.updated_at,, count=1]"]
+  },
+  "exampleMessages": {}
+}

@@ -24,7 +24,12 @@ public enum WalletErrorCode implements ErrorCode {
 
   // 모의계좌
   ACCOUNT_NOT_FOUND("WAL-008", HttpStatus.NOT_FOUND, "모의계좌를 찾을 수 없습니다"),
-  INSUFFICIENT_ACCOUNT_BALANCE("WAL-009", HttpStatus.CONFLICT, "모의계좌 잔액이 부족합니다");
+  INSUFFICIENT_ACCOUNT_BALANCE("WAL-009", HttpStatus.CONFLICT, "모의계좌 잔액이 부족합니다"),
+
+  // 시간 제한(충전·환불·탈퇴 정산). 두 경우 모두 트랜잭션이 통째로 롤백돼 돈은 움직이지 않는다
+  LOCK_TIMEOUT("WAL-010", HttpStatus.SERVICE_UNAVAILABLE, "다른 요청을 처리하는 중입니다. 잠시 후 다시 시도해 주세요"),
+  PROCESSING_TIMEOUT(
+      "WAL-011", HttpStatus.REQUEST_TIMEOUT, "처리 시간이 길어져 요청을 취소했습니다. 잠시 후 다시 시도해 주세요");
 
   private final String code;
   private final HttpStatus status;

@@ -60,7 +60,7 @@ export default function PayoutRunModal({ runId, onClose }: { runId: number; onCl
                   <tbody>
                     {d.items.map((i) => (
                       <tr key={i.earningId}>
-                        <td><span className={`badge ${RESULT[i.result].badge}`}>{RESULT[i.result].label}</span></td>
+                        <td><span className={`badge badge-plain ${RESULT[i.result].badge}`}>{RESULT[i.result].label}</span></td>
                         <td className="tabular-nums">{i.earningId}</td>
                         <td className="tabular-nums">PAY-{String(i.paymentId).padStart(4, "0")}</td>
                         <td className="tabular-nums">{i.walletId}</td>

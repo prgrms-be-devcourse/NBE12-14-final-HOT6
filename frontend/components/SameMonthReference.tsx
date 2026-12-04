@@ -1,6 +1,7 @@
 "use client";
 
 import { getSameMonthReference } from "@/lib/adminApi";
+import HelpNote, { HelpList } from "@/components/HelpNote";
 import { useLoad } from "@/lib/useLoad";
 
 const change = (v: number) => `${v > 0 ? "+" : ""}${(v * 100).toFixed(1)}%`;
@@ -13,10 +14,11 @@ export default function SameMonthReference() {
   if (!data) return null;
 
   return (
-    <div className="mt-4 space-y-2 border-t border-slate-200 pt-3">
-      <h3 className="text-[15px] font-bold">지난 해 {data.month}월</h3>
+    <details className="mt-4 space-y-2 border-t border-slate-200 pt-3">
+      <summary className="cursor-pointer text-[15px] font-bold">
+        지난 해 {data.month}월 <span className="tabular-nums">{data.changeRate != null ? `평균 ${change(data.changeRate)}` : "자료 없음"}</span>
+      </summary>
       <p className="text-[13px] text-slate-600">하루 평균 결제금액의 전월 대비 증감률, 자료가 있는 최근 3개 해 평균</p>
-      <p className="text-[20px] font-bold tabular-nums">{data.changeRate != null ? `평균 ${change(data.changeRate)}` : "자료 없음"}</p>
       {data.history.length > 0 && (
         <div className="overflow-x-auto">
           <table className="table whitespace-nowrap">
@@ -34,9 +36,16 @@ export default function SameMonthReference() {
           </table>
         </div>
       )}
-      <p className="note">
-        참고용이며 소진 예측과 요율 제안에는 넣지 않아요. 같은 해에 두 자료가 있으면 먼저 평균 내요. 요율 변경 같은 그때의 사정이 섞인 값이에요. 인천e음 출처: 인천광역시 인천e음 결제금액(공공데이터포털).
-      </p>
-    </div>
+      <div className="flex flex-wrap items-center gap-2">
+        <p className="note">인천e음 출처: 인천광역시 인천e음 결제금액(공공데이터포털)</p>
+        <HelpNote label="지난 해 같은 달 지표">
+          <HelpList items={[
+            "참고용. 소진 예측·요율 제안에는 미반영",
+            "인천e음 자료 우선, 없는 달만 우리 서비스 기록",
+            "당시 요율 변경 같은 사정이 섞인 값",
+          ]} />
+        </HelpNote>
+      </div>
+    </details>
   );
 }

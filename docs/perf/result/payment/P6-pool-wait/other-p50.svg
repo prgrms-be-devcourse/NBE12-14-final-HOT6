@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 340" width="680" height="340" font-family="Apple SD Gothic Neo, Malgun Gothic, Noto Sans KR, sans-serif">
+<rect width="680" height="340" fill="#ffffff"/>
+<text x="70.0" y="30.0" font-size="16" fill="#1f2430" text-anchor="start" font-weight="600">조건별 응답 시간 p50 (장애 등, 빨강 = 불변 조건 위반)</text>
+<line x1="70" x2="650" y1="284.0" y2="284.0" stroke="#e5e7eb"/>
+<text x="62.0" y="288.0" font-size="11" fill="#6b7280" text-anchor="end" font-weight="400">0</text>
+<line x1="70" x2="650" y1="238.4" y2="238.4" stroke="#e5e7eb"/>
+<text x="62.0" y="242.4" font-size="11" fill="#6b7280" text-anchor="end" font-weight="400">1,000</text>
+<line x1="70" x2="650" y1="192.8" y2="192.8" stroke="#e5e7eb"/>
+<text x="62.0" y="196.8" font-size="11" fill="#6b7280" text-anchor="end" font-weight="400">2,000</text>
+<line x1="70" x2="650" y1="147.2" y2="147.2" stroke="#e5e7eb"/>
+<text x="62.0" y="151.2" font-size="11" fill="#6b7280" text-anchor="end" font-weight="400">3,000</text>
+<line x1="70" x2="650" y1="101.6" y2="101.6" stroke="#e5e7eb"/>
+<text x="62.0" y="105.6" font-size="11" fill="#6b7280" text-anchor="end" font-weight="400">4,000</text>
+<line x1="70" x2="650" y1="56.0" y2="56.0" stroke="#e5e7eb"/>
+<text x="62.0" y="60.0" font-size="11" fill="#6b7280" text-anchor="end" font-weight="400">5,000</text>
+<text x="14.0" y="46.0" font-size="11" fill="#6b7280" text-anchor="start" font-weight="400">p50 (ms)</text>
+<rect x="138.7" y="149.5" width="56.0" height="134.5" rx="3" fill="#2563eb"/>
+<text x="166.7" y="143.5" font-size="11" fill="#1f2430" text-anchor="middle" font-weight="600">2,949ms</text>
+<text x="166.7" y="302.0" font-size="11" fill="#1f2430" text-anchor="middle" font-weight="400">hold3s · pay</text>
+<text x="166.7" y="318.0" font-size="10" fill="#6b7280" text-anchor="middle" font-weight="400">P6-pool-wait</text>
+<rect x="332.0" y="162.3" width="56.0" height="121.7" rx="3" fill="#2563eb"/>
+<text x="360.0" y="156.3" font-size="11" fill="#1f2430" text-anchor="middle" font-weight="600">2,668ms</text>
+<text x="360.0" y="302.0" font-size="11" fill="#1f2430" text-anchor="middle" font-weight="400">hold3s · read</text>
+<text x="360.0" y="318.0" font-size="10" fill="#6b7280" text-anchor="middle" font-weight="400">P6-pool-wait</text>
+<rect x="525.3" y="283.1" width="56.0" height="1.5" rx="3" fill="#2563eb"/>
+<text x="553.3" y="277.1" font-size="11" fill="#1f2430" text-anchor="middle" font-weight="600">20ms</text>
+<text x="553.3" y="302.0" font-size="11" fill="#1f2430" text-anchor="middle" font-weight="400">reads-only · read</text>
+<text x="553.3" y="318.0" font-size="10" fill="#6b7280" text-anchor="middle" font-weight="400">P6-pool-wait</text>
+</svg>

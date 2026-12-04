@@ -1,0 +1,67 @@
+{
+  "scenario": "C1-same-wallet",
+  "label": "t10-r1",
+  "environment": {
+    "commit": "6294891",
+    "dirty": true,
+    "postgresVersion": "17.12 (Debian 17.12-1.pgdg13+1)",
+    "poolSize": 10,
+    "executedAt": "2026-12-02T14:12:20.326506700",
+    "javaVersion": "25",
+    "cpus": 12
+  },
+  "conditions": {
+    "threads": 10,
+    "amount": 10000,
+    "variant": "",
+    "run": "20261202-05",
+    "proxy": false,
+    "round": 1,
+    "rounds": 5
+  },
+  "wallMs": 132.3,
+  "counts": {
+    "RESERVED": 10
+  },
+  "latencyMs": {
+    "n": 10,
+    "min": 25.45,
+    "p50": 74.32,
+    "p95": 132.18,
+    "max": 132.18
+  },
+  "groups": {
+    "reserve": {
+      "counts": {
+        "RESERVED": 10
+      },
+      "latencyMs": {
+        "n": 10,
+        "min": 25.45,
+        "p50": 74.32,
+        "p95": 132.18,
+        "max": 132.18
+      }
+    }
+  },
+  "checks": {
+    "invariantsOk": true,
+    "earningRows": 10,
+    "reservedDelta": 3000,
+    "expectedReservedDelta": 3000,
+    "expectedOutcome": "RESERVED",
+    "throughput_rps": 75.59,
+    "ms_per_req": 13.23,
+    "error_rate_pct": 0.0,
+    "pool_pending_max": 1,
+    "pool_active_max": 7,
+    "pool_size": 10,
+    "pool_samples": 3,
+    "lock_wait_ratio_pct": 88.89,
+    "lock_wait_sample_pct": 85.71,
+    "db_samples": 7,
+    "deadlocks": 0,
+    "top_blockers": ["Blocker[pair=select used_amount from cashback_monthly_limit where wallet_id = $1 and limit_month = $2 for update <- select used_amount from cashback_monthly_limit where wallet_id = $1 and limit_month = $2 for update, count=12]", "Blocker[pair=insert into cashback_earning (amount,applied_policy_id,applied_rate,canceled_at,created_at,exclusion <- insert into cashback_monthly_limit (wallet_id, limit_month, used_amount) values ($1, $2, 0) on confl, count=6]", "Blocker[pair=update cashback_annual_budget cab1_0 set reserved_amount=(cab1_0.reserved_amount+$1) where cab1_0.bu <- select used_amount from cashback_monthly_limit where wallet_id = $1 and limit_month = $2 for update, count=2]"]
+  },
+  "exampleMessages": {}
+}

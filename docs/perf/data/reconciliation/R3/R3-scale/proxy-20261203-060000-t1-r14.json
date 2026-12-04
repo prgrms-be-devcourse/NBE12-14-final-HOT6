@@ -1,0 +1,120 @@
+{
+  "kind" : "diagnose",
+  "tool" : "datasource-proxy",
+  "scenario" : "reconciliation/R3/R3-scale",
+  "run" : "20261203-060000",
+  "label" : "t1-r14",
+  "conditions" : {
+    "threads" : 1
+  },
+  "environment" : {
+    "commit" : "0fc3551b",
+    "dirty" : false,
+    "javaVersion" : "25.0.2",
+    "cpus" : 16,
+    "executedAt" : "2026-12-03T01:11:20.984920600"
+  },
+  "events" : 55,
+  "dropped" : 0,
+  "transactions" : 17,
+  "unfinished" : 0,
+  "paths" : {
+    "(락 없음)" : {
+      "count" : 17,
+      "rollbacks" : 0,
+      "tx_ms" : {
+        "p50" : 1.84,
+        "max" : 83.416,
+        "n" : 17
+      },
+      "stmt_per_req" : {
+        "p50" : 1.0,
+        "max" : 6.0,
+        "n" : 17
+      },
+      "lock_hold_ms" : { },
+      "segment_ms" : {
+        "account" : {
+          "p50" : 0.888,
+          "max" : 0.888,
+          "n" : 1
+        },
+        "wallet" : {
+          "p50" : 0.935,
+          "max" : 1.282,
+          "n" : 2
+        },
+        "cashback_monthly_budget" : {
+          "p50" : 1.353,
+          "max" : 1.353,
+          "n" : 1
+        },
+        "cashback_annual_budget" : {
+          "p50" : 1.29,
+          "max" : 1.29,
+          "n" : 1
+        },
+        "cashback_earning" : {
+          "p50" : 0.448,
+          "max" : 0.448,
+          "n" : 1
+        },
+        "wallet_transaction" : {
+          "p50" : 0.432,
+          "max" : 0.432,
+          "n" : 1
+        },
+        "charge" : {
+          "p50" : 0.49,
+          "max" : 0.49,
+          "n" : 1
+        },
+        "payment" : {
+          "p50" : 20.121,
+          "max" : 83.416,
+          "n" : 2
+        },
+        "daily_settlement" : {
+          "p50" : 1.317,
+          "max" : 2.086,
+          "n" : 4
+        },
+        "merchant" : {
+          "p50" : 0.955,
+          "max" : 1.079,
+          "n" : 2
+        },
+        "merchant_closure_deduction" : {
+          "p50" : 0.526,
+          "max" : 0.526,
+          "n" : 1
+        },
+        "monthly_settlement" : {
+          "p50" : 0.482,
+          "max" : 0.482,
+          "n" : 1
+        },
+        "refund" : {
+          "p50" : 0.464,
+          "max" : 0.464,
+          "n" : 1
+        },
+        "(commit)" : {
+          "p50" : 0.0,
+          "max" : 0.793,
+          "n" : 17
+        },
+        "(문장 사이 앱 시간)" : {
+          "p50" : 0.0,
+          "max" : 1.297,
+          "n" : 17
+        }
+      }
+    }
+  },
+  "pool_acquire_ms" : {
+    "p50" : 0.004,
+    "max" : 0.037,
+    "n" : 17
+  }
+}

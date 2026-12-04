@@ -41,7 +41,9 @@ public class SettlementRunService {
    * 끝나서, 일 정산이 덜 끝난 합계로 만들면 부족분을 지급할 방법이 없다. 스케줄러는 지켜보는 사람이 없어 대기 건만 지급하고 넘어가지만, 수동 실행은 운영자가
    * 결과를 바로 보므로 막은 이유를 알려 준다.
    *
-   * @throws BusinessException 이번 달 이후이면 STL-003, 일 정산이 끝나지 않았으면 STL-005
+   * <p>일 정산이 시작되기 전의 결제가 있으면(첫 일 정산일 앞의 매출이 빠져 있으면) 그 합계로 건을 만들 수 없어 막고, 빠진 구간을 메시지에 담는다.
+   *
+   * @throws BusinessException 이번 달 이후이면 STL-003, 일 정산이 끝나지 않았으면 STL-005, 일 정산에서 빠진 결제가 있으면 STL-006
    */
   public MonthlySettlementRunResult runMonthly(YearMonth month) {
     if (!month.isBefore(YearMonth.now(clock))) {
@@ -51,6 +53,16 @@ public class SettlementRunService {
     if (daily.stream().anyMatch(result -> result.failed() > 0)) {
       throw new BusinessException(SettlementErrorCode.DAILY_SETTLEMENT_INCOMPLETE);
     }
+    dailySettlementService
+        .findUnsettledPeriod(month)
+        .ifPresent(
+            period -> {
+              throw new BusinessException(
+                  SettlementErrorCode.DAILY_SETTLEMENT_NOT_STARTED,
+                  String.format(
+                      "일 정산이 시작되기 전의 결제가 있어 월 정산을 만들 수 없습니다(일 정산에서 빠진 구간: %s~%s). 빠진 구간의 처리 방법을 정한 뒤 실행해 주세요",
+                      period.from(), period.to()));
+            });
     return monthlySettlementService.settle(month);
   }
 }

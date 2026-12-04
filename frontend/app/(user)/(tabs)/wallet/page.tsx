@@ -8,6 +8,7 @@ import Header from "@/components/Header";
 import HomeNoticePopup from "@/components/HomeNoticePopup";
 import { HelpButton, HelpTip } from "@/components/Help";
 import { ICONS } from "@/components/icons";
+import LimitUsageBar, { limitTone, usedPctOf } from "@/components/LimitUsageBar";
 import PromoBanner from "@/components/PromoBanner";
 import { getCashbackSummary, getMonthlyLimit } from "@/lib/cashbackApi";
 import { getMyWallet } from "@/lib/endpoints";
@@ -36,20 +37,6 @@ function HistoryLink({ href, children }: { href: string; children: React.ReactNo
   );
 }
 
-// 월 적립 한도를 10칸으로 나눠 채운다. 마지막 칸은 남은 비율만큼만 채운다
-function SegmentBar({ value, max }: { value: number; max: number }) {
-  const filled = max > 0 ? Math.min(1, Math.max(0, value / max)) * 10 : 0;
-  return (
-    <div className="grid grid-cols-10 gap-1" role="progressbar" aria-valuenow={value} aria-valuemin={0} aria-valuemax={max}>
-      {Array.from({ length: 10 }, (_, i) => (
-        <span key={i} className="h-2 overflow-hidden rounded-[3px] bg-emerald-100">
-          <span className="block h-full bg-emerald-600" style={{ width: `${Math.min(1, Math.max(0, filled - i)) * 100}%` }} />
-        </span>
-      ))}
-    </div>
-  );
-}
-
 function WalletBody() {
   const banner = doneBanner(useSearchParams());
   const wallet = useLoad(getMyWallet, []);
@@ -58,6 +45,9 @@ function WalletBody() {
   const [help, setHelp] = useState(false); // 적립 예정 안내
   const [limitHelp, setLimitHelp] = useState(false); // 월 적립 한도 안내
   const w = wallet.data;
+  // 월 적립 한도 막대와 남은 한도의 색은 결제창과 같은 기준으로 바꾼다
+  const usedPct = limit.data ? usedPctOf(limit.data.usedAmount, limit.data.limit) : 0;
+  const usedTone = limitTone(usedPct);
 
   return (
     <div className="px-5 pb-6">
@@ -133,19 +123,19 @@ function WalletBody() {
           {limit.data && (
             <>
               <div className="mt-2.5">
-                <SegmentBar value={limit.data.usedAmount} max={limit.data.limit} />
+                <LimitUsageBar usedPct={usedPct} track="bg-white" />
               </div>
               <div className="mt-3 flex items-center justify-between">
                 <span className="flex items-center gap-1.5">
                   <span className="text-[14px] leading-[18px] text-emerald-800">월 적립 한도 잔여</span>
                   <HelpButton open={limitHelp} onClick={() => setLimitHelp((v) => !v)} controls="limit-help" label="월 적립 한도 안내 보기" />
                 </span>
-                <span className="amt-cb text-[17px] font-semibold tabular-nums">{won(limit.data.remaining)}</span>
+                <span className={`text-[17px] font-semibold tabular-nums ${usedTone.text}`}>{won(limit.data.remaining)}</span>
               </div>
               <HelpTip id="limit-help" open={limitHelp} className={`mt-2 ${CARD_TIP}`}>
-                캐시백은 한도에 맞춰 적립
+                남은 한도까지만 적립돼요
                 <br />
-                (한도 : 3,000원 여유, 적립 예정 캐시백 : 5,000원 → 3,000원만 적립)
+                예: 한도가 3,000원 남으면 5,000원 중 3,000원만 적립
               </HelpTip>
               <p className="note mt-1.5">월 적립 한도 {won(limit.data.limit)} 중 {won(limit.data.usedAmount)} 적립 (적립 예정 포함)</p>
             </>

@@ -32,7 +32,7 @@ public class PinResetCodeService {
 
   private final PinResetCodeStore store; // 짧은 트랜잭션으로 저장·갱신하는 부분
   private final PinResetCodeRepository pinResetCodeRepository;
-  private final PinResetMailSender mailSender;
+  private final VerificationMailSender mailSender;
   private final PasswordEncoder passwordEncoder;
   private final Clock clock; // 테스트에서 시간을 옮길 수 있게 주입받는다
 
@@ -68,7 +68,7 @@ public class PinResetCodeService {
 
     // 4) 저장한 뒤에 보낸다. 먼저 보내면 저장에 실패했을 때 쓸 수 없는 인증번호가 메일로 간다
     try {
-      mailSender.send(email, code);
+      mailSender.send(email, code, VerificationMailSender.Purpose.PIN_RESET);
     } catch (RuntimeException e) {
       // 못 보낸 인증번호는 지운다. 남기면 1분 제한에 걸려 바로 다시 요청할 수 없다
       store.deleteUnsent(userId, codeHash);

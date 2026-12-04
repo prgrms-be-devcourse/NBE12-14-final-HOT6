@@ -1,0 +1,68 @@
+{
+  "scenario": "C1-pay-path",
+  "label": "t1-r2",
+  "environment": {
+    "commit": "6294891",
+    "dirty": true,
+    "postgresVersion": "17.12 (Debian 17.12-1.pgdg13+1)",
+    "poolSize": 10,
+    "executedAt": "2026-12-02T14:21:11.218469900",
+    "javaVersion": "25",
+    "cpus": 12
+  },
+  "conditions": {
+    "threads": 1,
+    "amount": 10000,
+    "variant": "",
+    "run": "20261202-06",
+    "proxy": false,
+    "lock_log": true,
+    "round": 2,
+    "rounds": 5
+  },
+  "wallMs": 32.02,
+  "counts": {
+    "COMPLETED": 1
+  },
+  "latencyMs": {
+    "n": 1,
+    "min": 31.99,
+    "p50": 31.99,
+    "p95": 31.99,
+    "max": 31.99
+  },
+  "groups": {
+    "pay": {
+      "counts": {
+        "COMPLETED": 1
+      },
+      "latencyMs": {
+        "n": 1,
+        "min": 31.99,
+        "p50": 31.99,
+        "p95": 31.99,
+        "max": 31.99
+      }
+    }
+  },
+  "checks": {
+    "invariantsOk": true,
+    "completed": 1,
+    "earningRows": 1,
+    "throughput_rps": 31.23,
+    "error_rate_pct": 0.0,
+    "pool_pending_max": 0,
+    "pool_active_max": 1,
+    "lock_wait_ratio_pct": null,
+    "lock_wait_sample_pct": null,
+    "deadlocks": 0,
+    "top_blockers": [],
+    "lock_wait_log_n": 0,
+    "lock_wait_log_total_ms": 0.0,
+    "lock_wait_log_p50_ms": 0.0,
+    "lock_wait_log_max_ms": 0.0,
+    "lock_wait_log_by_object": {},
+    "lock_wait_log_threshold_ms": 5.0
+  },
+  "exampleMessages": {}
+}

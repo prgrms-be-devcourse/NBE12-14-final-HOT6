@@ -20,13 +20,14 @@ const TABS: { label: string; filters: Filter[] }[] = [
     label: "전체 내역",
     filters: [
       { label: "전체", match: () => true },
-      { label: "결제 내역", match: (i) => i.kind === "payment" },
+      { label: "결제", match: (i) => i.kind === "payment" },
+      { label: "결제 취소", match: (i) => i.kind === "payment" && i.payment.status === "CANCELED" },
     ],
   },
   {
     label: "데브머니 내역",
     filters: [
-      { label: "전체", match: (i) => i.kind !== "payment" },
+      { label: "전체", match: (i) => i.kind === "charge" || i.kind === "refund" },
       { label: "충전", match: (i) => i.kind === "charge" },
       { label: "환불", match: (i) => i.kind === "refund" },
     ],
@@ -74,7 +75,7 @@ function UsageHistory() {
         ))}
       </div>
       <HelpTip id="devmoney-help" open={help} className="mx-5 mt-3">
-        데브머니 내역은 지갑에서 충전과 환불만 노출
+        충전과 환불만 보여요
       </HelpTip>
 
       <div className="px-5 pb-4 pt-3">
@@ -96,7 +97,7 @@ function UsageHistory() {
 
         <ul className="space-y-2.5">
           {rows.slice(current * PAGE_SIZE, (current + 1) * PAGE_SIZE).map((item) =>
-            item.kind === "payment" ? (
+            "payment" in item ? (
               <PaymentCard key={item.key} payment={item.payment} onClick={() => setSel(item)} />
             ) : (
               <HistoryCard

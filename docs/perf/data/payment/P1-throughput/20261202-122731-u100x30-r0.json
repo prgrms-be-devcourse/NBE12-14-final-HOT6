@@ -1,0 +1,56 @@
+{
+  "scenario": "P1-throughput",
+  "label": "u100x30-r0",
+  "description": "k6로 이용자 100명이 각자 30번, 점주 QR 생성 후 결제를 쉬지 않고 반복하는 지속 부하 테스트(HTTP, 로컬 서버).",
+  "focus": "중점: 부하 속 처리량(rps)과 p99 3초·시스템 실패율 1% 합격 여부, 끝난 뒤 원장 대사(잔액 합계 일치).",
+  "tool": "k6",
+  "environment": {
+    "commit": "dee9ae7",
+    "dirty": false,
+    "k6_version": "v2.4.0",
+    "base_url": "http://localhost:8083",
+    "db": "devpay_load",
+    "executed_at": "2026-12-02T03:27:31.114Z"
+  },
+  "conditions": {
+    "users": 100,
+    "requests_per_user": 30,
+    "amount": 1000,
+    "think_ms": 0,
+    "cashback_eligible": false,
+    "round": 0,
+    "rounds": 3,
+    "warmup": true
+  },
+  "counts": {
+    "total": 3000,
+    "completed": 3000,
+    "business_fail": 0,
+    "system_fail": 0
+  },
+  "latency_p50_ms": 885.84,
+  "latency_p95_ms": 1609.96,
+  "latency_p99_ms": 2025.85,
+  "latency_max_ms": 2727.86,
+  "error_rate_pct": 0,
+  "throughput_rps": 59.5,
+  "wall_seconds": 50.42,
+  "invariants_ok": true,
+  "checks": {
+    "ledger_mismatch_users": 0,
+    "server_completed_total": 3000,
+    "client_completed_total": 3000,
+    "qr_create_p50_ms": 730.18,
+    "qr_create_p99_ms": 1866.19
+  },
+  "judgement": {
+    "p99_within": true,
+    "system_fail_within": true,
+    "invariants_ok": true,
+    "criteria": {
+      "p99_ms": 3000,
+      "system_fail_rate_pct": 1,
+      "samples": 3000
+    }
+  }
+}

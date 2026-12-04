@@ -1,0 +1,101 @@
+{
+  "kind" : "diagnose",
+  "tool" : "datasource-proxy",
+  "scenario" : "wallet/W/W2-same-key",
+  "run" : "20261202-w07",
+  "label" : "t1-r5",
+  "conditions" : {
+    "threads" : 1
+  },
+  "environment" : {
+    "commit" : "104645f8",
+    "dirty" : false,
+    "javaVersion" : "25.0.2",
+    "cpus" : 8,
+    "executedAt" : "2026-12-02T23:19:43.786930"
+  },
+  "events" : 21,
+  "dropped" : 0,
+  "transactions" : 1,
+  "unfinished" : 0,
+  "paths" : {
+    "wallet > account" : {
+      "count" : 1,
+      "rollbacks" : 0,
+      "tx_ms" : {
+        "p50" : 5.995,
+        "max" : 5.995,
+        "n" : 1
+      },
+      "stmt_per_req" : {
+        "p50" : 18.0,
+        "max" : 18.0,
+        "n" : 1
+      },
+      "lock_hold_ms" : {
+        "wallet" : {
+          "p50" : 5.49,
+          "max" : 5.49,
+          "n" : 1
+        },
+        "account" : {
+          "p50" : 4.79,
+          "max" : 4.79,
+          "n" : 1
+        }
+      },
+      "segment_ms" : {
+        "wallet" : {
+          "p50" : 1.27,
+          "max" : 1.27,
+          "n" : 1
+        },
+        "charge" : {
+          "p50" : 0.522,
+          "max" : 0.522,
+          "n" : 1
+        },
+        "account" : {
+          "p50" : 0.742,
+          "max" : 0.742,
+          "n" : 1
+        },
+        "operator_setting_schedule" : {
+          "p50" : 0.424,
+          "max" : 0.424,
+          "n" : 1
+        },
+        "operator_setting" : {
+          "p50" : 0.441,
+          "max" : 0.441,
+          "n" : 1
+        },
+        "wallet_transaction" : {
+          "p50" : 0.762,
+          "max" : 0.762,
+          "n" : 1
+        },
+        "account_transaction" : {
+          "p50" : 0.247,
+          "max" : 0.247,
+          "n" : 1
+        },
+        "(commit)" : {
+          "p50" : 0.496,
+          "max" : 0.496,
+          "n" : 1
+        },
+        "(문장 사이 앱 시간)" : {
+          "p50" : 1.092,
+          "max" : 1.092,
+          "n" : 1
+        }
+      }
+    }
+  },
+  "pool_acquire_ms" : {
+    "p50" : 0.038,
+    "max" : 0.038,
+    "n" : 1
+  }
+}

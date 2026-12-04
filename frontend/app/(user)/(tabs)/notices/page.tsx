@@ -4,16 +4,21 @@ import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import Header from "@/components/Header";
 import NoticeChange from "@/components/NoticeChange";
+import Pager from "@/components/Pager";
 import { ICONS } from "@/components/icons";
 import { getNotices, mmdd, NOTICE_BADGE, NOTICE_LABEL } from "@/lib/cashbackApi";
 import { useLoad } from "@/lib/useLoad";
 
+const PAGE_SIZE = 10;
+
 // 뒤로 가기는 마이페이지에서 오면(?from=my) 마이페이지, 그 밖에는 홈으로 간다.
-// ?id=공지번호 면 그 공지를 펼친 채 내려가 테두리로 표시한다(홈 공지의 바로가기)
+// ?id=공지번호 면 그 공지를 펼친 채 내려가 테두리로 표시한다(홈 공지의 바로가기).
+// 홈에는 최신 공지만 보이므로 바로가기로 온 공지는 첫 쪽에 있다
 function NoticesBody() {
   const params = useSearchParams();
   const focusId = Number(params.get("id")) || null;
-  const list = useLoad(() => getNotices(undefined, 0, 50), []);
+  const [page, setPage] = useState(0);
+  const list = useLoad(() => getNotices(undefined, page, PAGE_SIZE), [page]);
   const loaded = !!list.data;
   // 직접 누른 공지의 펼침 여부. 누른 적이 없으면 바로가기로 온 공지만 펼친다
   const [toggled, setToggled] = useState<Record<number, boolean>>({});
@@ -56,6 +61,7 @@ function NoticesBody() {
             );
           })}
         </ul>
+        {list.data && <Pager page={page} totalPages={list.data.totalPages} onChange={setPage} />}
       </div>
     </>
   );

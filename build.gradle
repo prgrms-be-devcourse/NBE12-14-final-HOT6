@@ -1,5 +1,6 @@
 plugins {
     id 'java'
+    id 'jacoco'
     id 'org.springframework.boot' version '4.1.2'
     id 'io.spring.dependency-management' version '1.1.7'
 }
@@ -30,6 +31,8 @@ dependencies {
     developmentOnly 'org.springframework.boot:spring-boot-devtools'
     annotationProcessor 'org.projectlombok:lombok'
     testImplementation 'org.springframework.boot:spring-boot-starter-security-test'
+    // 측정 브랜치 전용(dev 에 머지하지 않음): 문장 계측
+    testImplementation 'net.ttddyy:datasource-proxy:1.11.0'
     testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
     testImplementation 'org.springframework.boot:spring-boot-starter-data-jpa-test'
     testCompileOnly 'org.projectlombok:lombok'
@@ -50,10 +53,24 @@ tasks.named('test') {
         // 성능 측정(@Tag("perf"))은 느리고 시간에 따라 결과가 흔들려서 일반 테스트에서 뺀다. 측정은 perfTest 로만 돌린다
         excludeTags 'perf'
     }
+    finalizedBy 'jacocoTestReport' // 테스트가 끝나면 커버리지 리포트를 만든다
 }
 
-// 성능 측정 전용: ./gradlew perfTest (특정 시나리오만: ./gradlew perfTest --tests '*S1*')
-// 결과 JSON 은 docs/perf/data/ 에 쌓이고, 측정한 코드의 커밋 해시를 함께 남긴다
+// 테스트 커버리지 리포트: ./gradlew test → build/reports/jacoco/test/html/index.html
+jacoco {
+    toolVersion = '0.8.14' // Java 25 를 지원하는 버전
+}
+
+tasks.named('jacocoTestReport') {
+    dependsOn tasks.named('test')
+    reports {
+        html.required = true
+        xml.required = true
+    }
+}
+
+// 성능 측정 전용: ./gradlew perfTest (특정 시나리오만: ./gradlew perfTest --tests '*P1*')
+// 결과 JSON 은 docs/perf/data/<도메인>/ 에 쌓이고(결제는 payment/, 폴더는 시나리오가 정한다), 측정한 코드의 커밋 해시를 함께 남긴다
 def gitOutput = { List<String> args ->
     providers.exec {
         commandLine(['git'] + args)
@@ -71,6 +88,7 @@ tasks.register('perfTest', Test) {
     }
     maxParallelForks = 1 // 측정끼리 DB·CPU를 나눠 쓰지 않게 한 번에 하나씩
     outputs.upToDateWhen { false } // 코드가 그대로여도 매번 다시 측정한다
+    jacoco { enabled = false } // 커버리지 계측이 붙으면 지연·처리량 측정값이 달라진다
     testLogging {
         showStandardStreams = true // 시나리오별 요약 줄을 콘솔에서 바로 본다
     }
@@ -79,6 +97,27 @@ tasks.register('perfTest', Test) {
     systemProperty 'perf.threads', findProperty('perfThreads') ?: '2,10,50'
     systemProperty 'perf.rounds', findProperty('perfRounds') ?: '5'
     systemProperty 'perf.variant', findProperty('perfVariant') ?: ''
+    // 지갑 시간 제한을 끄고 개선 전 동작으로 재현할 때: -PperfWalletLockTimeoutMs=0 -PperfWalletTxTimeoutSeconds=-1 (-PperfVariant 로 이름도 붙인다)
+    if (findProperty('perfWalletLockTimeoutMs') != null) systemProperty 'wallet.lock-timeout-ms', findProperty('perfWalletLockTimeoutMs')
+    if (findProperty('perfWalletTxTimeoutSeconds') != null) systemProperty 'wallet.tx-timeout-seconds', findProperty('perfWalletTxTimeoutSeconds')
+    // 정산 배치의 병렬 스레드 수: -PperfBatchThreads=4 (없으면 테스트 설정값 1)
+    if (findProperty('perfBatchThreads') != null) systemProperty 'settlement.batch.threads', findProperty('perfBatchThreads')
+    // 문장 계측(진단 실행 전용): -PperfProxy=true. 지연·TPS 를 재는 실행에서는 켜지 않는다
+    systemProperty 'perf.proxy', findProperty('perfProxy') ?: 'false'
+    // 락 대기 시간 직접 측정(DB 로그): -PperfLockLog=true. 측정 연결마다 log_lock_waits 를 켜고 임계값을 낮춘다(측정 DB 만 영향). 이 실행의 지연·TPS 는 쓰지 않는다
+    systemProperty 'perf.lockLog', findProperty('perfLockLog') ?: 'false'
+    systemProperty 'perf.lockLog.thresholdMs', findProperty('perfLockLogMs') ?: '5'
+    systemProperty 'perf.lockLog.init', (findProperty('perfLockLog') == 'true') ? "set log_lock_waits = on; set deadlock_timeout = '${findProperty('perfLockLogMs') ?: '5'}ms'" : 'select 1'
+    // 실행 번호: 하네스 결과·문장 계측·DB 표집 파일을 짝짓는 값. -PperfRun=20261202-01 (없으면 실행 시각)
+    systemProperty 'perf.run', findProperty('perfRun') ?: new Date().format('yyyyMMdd-HHmmss')
+    // 결제 T2 시간 제한(락 대기 2초, 트랜잭션 3초)을 바꿔 돌릴 때. 개선 전과 같게 끄려면 -PperfLockTimeoutMs=0 -PperfTxTimeoutSeconds=-1
+    // 주지 않으면 application.yaml 의 payment.lock-timeout-ms, payment.tx-timeout-seconds 값을 쓴다
+    if (findProperty('perfLockTimeoutMs') != null) {
+        systemProperty 'payment.lock-timeout-ms', findProperty('perfLockTimeoutMs')
+    }
+    if (findProperty('perfTxTimeoutSeconds') != null) {
+        systemProperty 'payment.tx-timeout-seconds', findProperty('perfTxTimeoutSeconds')
+    }
     systemProperty 'perf.commit', gitOutput(['rev-parse', '--short', 'HEAD']).get()
     // 커밋하지 않은 수정이 있으면 측정한 코드가 커밋과 다를 수 있어 표시해 둔다
     systemProperty 'perf.dirty', String.valueOf(!gitOutput(['status', '--porcelain', '--', 'src']).get().isEmpty())

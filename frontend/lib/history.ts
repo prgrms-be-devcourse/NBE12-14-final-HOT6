@@ -37,6 +37,7 @@ export const getEarningStatuses = async () => new Map((await getAllEarnings()).m
 const newestFirst = (a: { at: string }, b: { at: string }) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0);
 
 // 이용내역: 결제(완료·취소)와 데브머니 충전·환불
+// 취소한 결제도 항목은 하나다. 최신순 목록이라 지난 결제를 오늘 취소해도 맨 위에서 보이도록 취소한 시각(at)에 둔다
 export type UsageItem =
   | { kind: "payment"; key: string; at: string; payment: UserPaymentItem; earningStatus?: EarningStatus }
   | { kind: "charge" | "refund"; key: string; at: string; amount: number; balanceAfter: number };
@@ -48,7 +49,8 @@ export async function getUsageHistory(): Promise<UsageItem[]> {
     getEarningStatuses(),
   ]);
   const paid: UsageItem[] = payments.map((payment) => ({
-    kind: "payment", key: `payment-${payment.paymentId}`, at: payment.completedAt ?? "", payment,
+    kind: "payment", key: `payment-${payment.paymentId}`,
+    at: (payment.status === "CANCELED" ? payment.canceledAt : null) ?? payment.completedAt ?? "", payment,
     earningStatus: statuses.get(payment.paymentId),
   }));
   const moves: UsageItem[] = transactions

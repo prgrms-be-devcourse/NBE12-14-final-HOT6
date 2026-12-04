@@ -1,0 +1,97 @@
+{
+  "scenario": "wallet/W/W3-withdraw-vs-cancel",
+  "label": "t50-r4",
+  "environment": {
+    "commit": "3f79bdac",
+    "dirty": false,
+    "postgresVersion": "17.11 (Debian 17.11-1.pgdg13+2)",
+    "poolSize": 10,
+    "executedAt": "2026-12-03T00:02:18.847737",
+    "javaVersion": "25.0.2",
+    "cpus": 8
+  },
+  "conditions": {
+    "threads": 50,
+    "amount": 10000,
+    "variant": "",
+    "run": "20261202-w10",
+    "proxy": false,
+    "lock_log": true,
+    "round": 4,
+    "rounds": 5
+  },
+  "wallMs": 46.06,
+  "counts": {
+    "AUTH-008": 25,
+    "CANCELED": 25
+  },
+  "latencyMs": {
+    "n": 50,
+    "min": 12.13,
+    "p50": 30.55,
+    "p95": 44.31,
+    "max": 45.06
+  },
+  "groups": {
+    "cancel": {
+      "counts": {
+        "CANCELED": 25
+      },
+      "latencyMs": {
+        "n": 25,
+        "min": 12.13,
+        "p50": 21.76,
+        "p95": 35.07,
+        "max": 36.64
+      }
+    },
+    "settle": {
+      "counts": {
+        "AUTH-008": 25
+      },
+      "latencyMs": {
+        "n": 25,
+        "min": 27.17,
+        "p50": 39.14,
+        "p95": 44.71,
+        "max": 45.06
+      }
+    }
+  },
+  "checks": {
+    "invariantsOk": true,
+    "winner": "cancel",
+    "walletBalance": 10000,
+    "walletLedgerSum": 10000,
+    "cancelLines": 1,
+    "refundLines": 0,
+    "accountBalance": 5000000,
+    "userStatus": "ACTIVE",
+    "earningStatus": "CANCELED",
+    "outcomes": "{AUTH-008=25, CANCELED=25}",
+    "throughput_rps": 1085.54,
+    "ms_per_req": 0.92,
+    "error_rate_pct": 0.0,
+    "pool_pending_max": 40,
+    "pool_active_max": 10,
+    "pool_size": 10,
+    "pool_samples": 14,
+    "lock_wait_ratio_pct": 100.0,
+    "lock_wait_sample_pct": 100.0,
+    "db_samples": 34,
+    "deadlocks": 0,
+    "top_blockers": ["Blocker[pair=select w1_0.id,w1_0.balance,w1_0.cashback_balance,w1_0.pending_cashback,w1_0.status,w1_0.updated_at, <- select w1_0.id,w1_0.balance,w1_0.cashback_balance,w1_0.pending_cashback,w1_0.status,w1_0.updated_at,, count=6]"],
+    "lock_wait_log_n": 25,
+    "lock_wait_log_total_ms": 196.73,
+    "lock_wait_log_p50_ms": 7.33,
+    "lock_wait_log_max_ms": 9.71,
+    "lock_wait_log_by_object": {
+      "transaction": 1,
+      "tuple": 24
+    },
+    "lock_wait_log_threshold_ms": 5.0
+  },
+  "exampleMessages": {
+    "AUTH-008": "환불 금액이 바뀌었습니다. 현재 환불 금액은 10000원입니다. 다시 확인해 주세요"
+  }
+}

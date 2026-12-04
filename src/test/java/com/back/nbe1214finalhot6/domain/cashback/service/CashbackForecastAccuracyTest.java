@@ -90,7 +90,7 @@ class CashbackForecastAccuracyTest {
     assertThat(saved.getSlowDailyDemand()).isEqualByComparingTo("70000");
     assertThat(saved.getMidExhaustionDate()).isEqualTo(LocalDate.of(2026, 11, 28));
     assertThat(saved.getNoticeLineDate()).isEqualTo(LocalDate.of(2026, 11, 27));
-    assertThat(saved.getModelVersion()).isEqualTo("v1");
+    assertThat(saved.getModelVersion()).isEqualTo("v2");
     clock.advance(Duration.ofDays(1));
     assertThat(accuracyService.recordToday()).isTrue();
     assertThat(snapshotRepository.count()).isEqualTo(2);

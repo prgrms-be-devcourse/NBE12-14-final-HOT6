@@ -1,0 +1,13 @@
+{
+  "scenario" : "C1-locked-rows",
+  "tool" : "pageinspect",
+  "commit" : "6294891",
+  "executedAt" : "2026-12-02T14:12:31.103242800",
+  "lockedRows" : {
+    "cashback_monthly_limit" : 1,
+    "cashback_annual_budget" : 1,
+    "cashback_monthly_budget" : 1,
+    "cashback_earning" : 0
+  },
+  "note" : "reserve 한 번(적립 대상)이 커밋 전에 잡고 있는 행 수. 갱신(UPDATE)·잠금(FOR UPDATE)한 행은 그 행의 xmax 가 이 트랜잭션이라 센다. 이 트랜잭션이 새로 만든 버전(INSERT·UPDATE 결과)은 세지 않아 행당 1로 센다"
+}

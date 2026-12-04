@@ -19,6 +19,8 @@ spring:
       ddl-auto: update
     # JPA 가 테이블을 만든 뒤에 schema.sql 을 실행한다(부분 유니크 인덱스)
     defer-datasource-initialization: true
+    # 켜 두면(기본값) 요청이 끝날 때까지 DB 연결을 놓지 않아, 메일 발송처럼 트랜잭션 밖에서 오래 걸리는 작업이 연결 풀을 바닥낸다.
+    open-in-view: false
     show-sql: true
     properties:
       hibernate:
@@ -74,6 +76,13 @@ springdoc:
     persist-authorization: true # 새로고침해도 Authorize 에 넣은 토큰을 유지한다
     groups-order: asc
   default-produces-media-type: application/json
+
+# 지갑 흐름(충전·환불·탈퇴 정산)의 시간 제한. 이 세 트랜잭션에만 걸리고 다른 도메인의 트랜잭션에는 영향이 없다.
+# 락 대기 상한은 트랜잭션 타임아웃보다 짧아야 락 때문에 막힌 경우 WAL-010 이 정확히 나온다.
+# 끄려면(개선 전과 같은 동작, 비교 측정용) lock-timeout-ms 를 0, tx-timeout-seconds 를 -1 로 둔다.
+wallet:
+  lock-timeout-ms: 2000 # 락(지갑 → 계좌)을 기다리는 시간 상한. 넘으면 WAL-010(503)
+  tx-timeout-seconds: 3 # 트랜잭션 전체 시간 상한. 넘으면 WAL-011(408)
 
 # 서버가 시작할 때 올해 연 예산이 없으면 이 금액으로 한 번 만든다(이미 있으면 건드리지 않는다).
 # 월 예산은 운영자가 정책·예산 화면에서 배정한다. 테스트는 application-test.yaml 에서 끈다.

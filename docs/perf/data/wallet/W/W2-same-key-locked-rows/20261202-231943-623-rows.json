@@ -1,0 +1,13 @@
+{
+  "scenario" : "W2-same-key-locked-rows",
+  "tool" : "pageinspect",
+  "commit" : "104645f8",
+  "executedAt" : "2026-12-02T23:19:43.623425",
+  "transactions" : [ {
+    "lockOrder" : "wallet",
+    "lockedRows" : {
+      "wallet" : 1
+    }
+  } ],
+  "note" : "같은 멱등키로 온 두 번째 충전 요청 1건(이미 반영돼 건너뛰는 경로)"
+}
