@@ -2,6 +2,7 @@
 
 import { useCallback, useState } from "react";
 import Toast from "@/components/Toast";
+import HelpNote, { HelpList } from "@/components/HelpNote";
 import NoticeEditModal from "@/components/NoticeEditModal";
 import Pager from "@/components/Pager";
 import { getAdminNotices, type AdminNotice } from "@/lib/adminApi";
@@ -35,6 +36,10 @@ export default function AdminNoticesPage() {
       <h1 className="text-2xl font-extrabold">공지 관리</h1>
       <Toast message={saved} />
       <section className="card overflow-x-auto !p-5">
+        <div className="mb-2 flex items-center gap-2">
+          <h2 className="text-lg font-bold">공지 목록</h2>
+          <HelpNote label="공지 목록"><HelpList items={["줄을 누르면 공지를 고침", "새 공지는 정책 관리에서 변경할 때와 적립 중단 때 만들어짐"]} /></HelpNote>
+        </div>
         {load.error && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-[13px] font-medium text-red-600">{load.error}</p>}
         {!data && load.loading && <p role="status" className="note">공지를 불러오는 중…</p>}
         {data && data.content.length === 0 && <p className="note">아직 공지가 없어요.</p>}
@@ -63,7 +68,6 @@ export default function AdminNoticesPage() {
           </table>
         )}
         {data && <Pager page={page} totalPages={data.totalPages} onChange={setPage} />}
-        <p className="note mt-2">줄을 누르면 공지를 고칠 수 있어요. 새 공지는 정책 관리에서 변경할 때와 적립 중단 때 만들어져요.</p>
       </section>
       {selected && <NoticeEditModal key={selected.notice.noticeId} item={selected} onClose={close} onSaved={onSaved} />}
     </div>
