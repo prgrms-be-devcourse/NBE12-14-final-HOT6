@@ -3,6 +3,8 @@ package com.back.nbe1214finalhot6.domain.payment.service;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verifyNoInteractions;
 
 import com.back.nbe1214finalhot6.common.exception.BusinessException;
 import com.back.nbe1214finalhot6.common.response.CommonErrorCode;
@@ -31,6 +33,8 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 class PaymentFacadeTest {
 
   @Autowired PaymentFacade paymentFacade;
+  @Autowired PaymentCancelService paymentCancelService; // 취소된 결제를 만들기 위해
+  @Autowired PaymentIdempotencyService paymentIdempotencyService;
   @Autowired PaymentRepository paymentRepository;
   @Autowired WalletRepository walletRepository;
   @Autowired MutableClock clock;
@@ -263,5 +267,73 @@ class PaymentFacadeTest {
     // then : 새로 처리하지 않고 기존 행의 실패 결과를 그대로 돌려준다
     assertThat(currentResponse.paymentId()).isEqualTo(pastResponse.paymentId());
     assertThat(currentResponse.status()).isEqualTo(PaymentStatus.FAILED);
+  }
+
+  @Test
+  @DisplayName("취소된 결제를 같은 멱등키로 다시 보내면 저장된 '취소' 결과를 돌려주고 다시 결제하지 않는다")
+  void 같은멱등키같은요청인데취소상태() {
+    // given : 결제를 완료한 뒤 취소해 돈이 돌아온 상태
+    Long merchantId = fixture.saveMerchant();
+    Long walletId = fixture.saveWallet(10_000L, 0L);
+    PaymentRequest request =
+        new PaymentRequest(walletId, fixture.stubQr(qrService, merchantId, 10_000L), 0L);
+    String key = UUID.randomUUID().toString();
+    PaymentResponse paid = paymentFacade.pay(key, request);
+    paymentCancelService.cancel(merchantId, paid.paymentId());
+    // when
+    PaymentResponse retried = paymentFacade.pay(key, request);
+    // then : 새 결제가 아니라 같은 행의 CANCELED, 환급된 돈은 다시 빠지지 않는다
+    assertThat(retried.paymentId()).isEqualTo(paid.paymentId());
+    assertThat(retried.status()).isEqualTo(PaymentStatus.CANCELED);
+    assertThat(walletRepository.findById(walletId).orElseThrow().getBalance()).isEqualTo(10_000L);
+  }
+
+  @Test
+  @DisplayName("캐시백 사용분을 생략하면(null) 0원으로 보고 결제 금액 전부를 충전금에서 낸다")
+  void 캐시백사용분_생략하면_0원() {
+    // given : 캐시백이 3,000원 있어도 사용분을 보내지 않으면 건드리지 않는다
+    Long walletId = fixture.saveWallet(10_000L, 3_000L);
+    String qrToken = fixture.stubQr(qrService, fixture.saveMerchant(), 10_000L);
+    PaymentRequest request = new PaymentRequest(walletId, qrToken, null);
+    // when
+    PaymentResponse response = paymentFacade.pay(UUID.randomUUID().toString(), request);
+    // then
+    assertThat(response.status()).isEqualTo(PaymentStatus.COMPLETED);
+    assertThat(response.cashbackUsedAmount()).isZero();
+    assertThat(response.walletUsedAmount()).isEqualTo(10_000L);
+    var wallet = walletRepository.findById(walletId).orElseThrow();
+    assertThat(wallet.getBalance()).isZero();
+    assertThat(wallet.getCashbackBalance()).isEqualTo(3_000L);
+  }
+
+  @Test
+  @DisplayName("저장된 결과가 아직 '처리 중'이면 T2 를 시작하지 않고 IDEMPOTENCY_IN_PROGRESS 로 끝낸다 (방어 분기)")
+  void 저장된결과가_처리중이면_T2를_시작하지않는다() {
+    // given : 실제 조회 서비스는 처리 중이면 스스로 예외를 던지므로, Mock 이 PROCESSING 결과를 돌려주게 한다
+    PaymentIdempotencyService idempotency = mock(PaymentIdempotencyService.class);
+    PaymentTxService tx = mock(PaymentTxService.class);
+    PaymentFailureService failure = mock(PaymentFailureService.class);
+    PaymentRequest request = new PaymentRequest(1L, "qr-token", 0L);
+    given(idempotency.exists("key", request)).willReturn(true);
+    given(idempotency.findExistingResult("key", request))
+        .willReturn(PaymentResponse.of(Payment.builder().status(PaymentStatus.PROCESSING).build()));
+    PaymentFacade facade = new PaymentFacade(idempotency, tx, failure);
+    // when & then
+    assertThatThrownBy(() -> facade.pay("key", request))
+        .isInstanceOf(BusinessException.class)
+        .extracting(e -> ((BusinessException) e).getErrorCode())
+        .isEqualTo(CommonErrorCode.IDEMPOTENCY_IN_PROGRESS);
+    verifyNoInteractions(tx, failure);
+  }
+
+  @Test
+  @DisplayName("충돌 뒤에 기존 행이 보이지 않으면 '처리 중'(IDEMPOTENCY_IN_PROGRESS)으로 본다")
+  void 기존행을_찾지못하면_처리중으로_본다() {
+    PaymentRequest request = new PaymentRequest(1L, "qr-token", 0L);
+    String unknownKey = UUID.randomUUID().toString();
+    assertThatThrownBy(() -> paymentIdempotencyService.findExistingResult(unknownKey, request))
+        .isInstanceOf(BusinessException.class)
+        .extracting(e -> ((BusinessException) e).getErrorCode())
+        .isEqualTo(CommonErrorCode.IDEMPOTENCY_IN_PROGRESS);
   }
 }
