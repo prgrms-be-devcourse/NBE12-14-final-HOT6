@@ -170,7 +170,7 @@ class CashbackStatisticsServiceTest {
   void dailyRates() {
     monthlyBudgetRepository.saveAndFlush(
         CashbackMonthlyBudget.create(
-            2026, 11, 1_000_000L, new BigDecimal("0.1"), new BigDecimal("0.1")));
+            2026, 11, 1_000_000L, 10, 50, new BigDecimal("0.1")));
     LocalDateTime past = TODAY.minusDays(30).atStartOfDay();
     policyRepository.saveAndFlush(
         CashbackPolicy.create(
@@ -205,7 +205,7 @@ class CashbackStatisticsServiceTest {
   void dailyRates_skipsEndedSegment() {
     monthlyBudgetRepository.saveAndFlush(
         CashbackMonthlyBudget.create(
-            2026, 11, 1_000_000L, new BigDecimal("0.1"), new BigDecimal("0.1")));
+            2026, 11, 1_000_000L, 10, 50, new BigDecimal("0.1")));
     LocalDateTime past = TODAY.minusDays(30).atStartOfDay();
     policyRepository.saveAndFlush(
         CashbackPolicy.create(

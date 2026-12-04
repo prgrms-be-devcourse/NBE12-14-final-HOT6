@@ -44,8 +44,6 @@ class CashbackInitDataConcurrencyTest {
   private CashbackInitData initData(long amount) {
     CashbackProperties properties =
         new CashbackProperties(
-            new BigDecimal("0.10"),
-            new BigDecimal("0.5"),
             3,
             3,
             0,

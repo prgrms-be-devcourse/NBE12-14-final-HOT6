@@ -1,17 +1,22 @@
 package com.back.nbe1214finalhot6.setting.controller;
 
+import com.back.nbe1214finalhot6.common.exception.BusinessException;
 import com.back.nbe1214finalhot6.common.response.ApiResponse;
 import com.back.nbe1214finalhot6.common.response.PageResponse;
+import com.back.nbe1214finalhot6.setting.SettingKey;
 import com.back.nbe1214finalhot6.setting.dto.SettingHistoryResponse;
+import com.back.nbe1214finalhot6.setting.dto.SettingNoticeRequest;
 import com.back.nbe1214finalhot6.setting.dto.SettingResetRequest;
 import com.back.nbe1214finalhot6.setting.dto.SettingResponse;
 import com.back.nbe1214finalhot6.setting.dto.SettingScheduleRequest;
 import com.back.nbe1214finalhot6.setting.dto.SettingUpdateRequest;
+import com.back.nbe1214finalhot6.setting.exception.SettingErrorCode;
 import com.back.nbe1214finalhot6.setting.service.OperatorSettingAdminService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Min;
+import java.util.Arrays;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -58,6 +63,7 @@ public class OperatorSettingAdminController {
   @PutMapping("/{key}")
   public ResponseEntity<ApiResponse<SettingResponse>> put(
       @PathVariable String key, @Valid @RequestBody SettingUpdateRequest request) {
+    requireNoticeIfUsed(key, request.notice());
     return ResponseEntity.ok(
         ApiResponse.ok(settingService.put(key, request.value(), request.notice())));
   }
@@ -68,8 +74,18 @@ public class OperatorSettingAdminController {
   @DeleteMapping("/{key}")
   public ResponseEntity<ApiResponse<SettingResponse>> reset(
       @PathVariable String key,
-      @Valid @RequestBody SettingResetRequest request) {
-    return ResponseEntity.ok(ApiResponse.ok(settingService.reset(key, request.notice())));
+      @Valid @RequestBody(required = false) SettingResetRequest request) {
+    SettingNoticeRequest notice = request != null ? request.notice() : null;
+    requireNoticeIfUsed(key, notice);
+    return ResponseEntity.ok(ApiResponse.ok(settingService.reset(key, notice)));
+  }
+
+  // 공지를 쓰는 키는 한도 변경을 항상 알려야 하므로 공지가 없으면 거절한다. 없는 키는 서비스가 SET-001 로 거절한다
+  private void requireNoticeIfUsed(String key, SettingNoticeRequest notice) {
+    boolean noticeKey = Arrays.stream(SettingKey.values()).anyMatch(k -> k.name().equals(key) && k.schedulable());
+    if (noticeKey && notice == null) {
+      throw new BusinessException(SettingErrorCode.INVALID_SETTING, "변경 공지(notice)가 필요합니다");
+    }
   }
 
   @Operation(

@@ -14,6 +14,8 @@ import com.back.nbe1214finalhot6.domain.cashback.entity.CashbackMonthlyBudget;
 import com.back.nbe1214finalhot6.domain.cashback.exception.CashbackErrorCode;
 import com.back.nbe1214finalhot6.domain.cashback.repository.CashbackAnnualBudgetRepository;
 import com.back.nbe1214finalhot6.domain.cashback.repository.CashbackMonthlyBudgetRepository;
+import com.back.nbe1214finalhot6.setting.SettingKey;
+import com.back.nbe1214finalhot6.setting.service.OperatorSettingAdminService;
 import com.back.nbe1214finalhot6.support.IntegrationTest;
 import java.math.BigDecimal;
 import org.junit.jupiter.api.DisplayName;
@@ -29,6 +31,7 @@ class CashbackBudgetServiceTest {
   @Autowired private CashbackBudgetService budgetService;
   @Autowired private CashbackAnnualBudgetRepository annualBudgetRepository;
   @Autowired private CashbackMonthlyBudgetRepository monthlyBudgetRepository;
+  @Autowired private OperatorSettingAdminService settingAdminService;
 
   // 목적: 없는 연도에 PUT 하면 새로 만들어지고 DB에 저장되는지 확인한다.
   @Test
@@ -337,5 +340,77 @@ class CashbackBudgetServiceTest {
     assertThatThrownBy(() -> budgetService.settleBudget(2026, 11, 100_000L))
         .isInstanceOf(BusinessException.class)
         .hasFieldOrPropertyWithValue("errorCode", CashbackErrorCode.INVALID_BUDGET);
+  }
+
+  // ---- 대비금·긴급중단선 전역 설정 ----
+
+  private void setPercents(long contingency, long emergency) {
+    settingAdminService.put(SettingKey.CASHBACK_CONTINGENCY_PERCENT.name(), contingency);
+    settingAdminService.put(SettingKey.CASHBACK_EMERGENCY_PERCENT.name(), emergency);
+  }
+
+  private CashbackMonthlyBudget storedMonth(int year, int month) {
+    return monthlyBudgetRepository.findByBudgetYearAndBudgetMonth(year, month).orElseThrow();
+  }
+
+  // 목적: 설정을 바꾸지 않았으면 기본값(대비금 10%, 긴급선 50%)으로 월 예산이 만들어지고 응답에 긴급선 비율이 담기는지 확인한다.
+  @Test
+  @DisplayName("설정을 바꾸지 않으면 기본 비율(10%, 50%)로 배정된다")
+  void putMonthly_defaultPercents() {
+    budgetService.putAnnual(2026, new AnnualBudgetRequest(12_000_000L));
+
+    MonthlyBudgetResponse response = putMonthly(2026, 12, 1_000_000L);
+
+    assertThat(response.contingencyAmount()).isEqualTo(100_000L);
+    assertThat(response.emergencyPercent()).isEqualTo(50);
+    assertThat(storedMonth(2026, 12).emergencyPercent()).isEqualTo(50);
+  }
+
+  // 목적: 월 배정 때 지금 전역 설정값을 읽어 그 달 행에 저장하고, 이후 설정을 바꿔도 이미 배정된 달은 그대로인지 확인한다.
+  @Test
+  @DisplayName("배정할 때 읽은 전역 비율을 그 달에 저장하고 이후 설정 변경에 영향받지 않는다")
+  void putMonthly_snapshotsGlobalPercents() {
+    budgetService.putAnnual(2026, new AnnualBudgetRequest(12_000_000L));
+    setPercents(20, 30);
+
+    MonthlyBudgetResponse response = putMonthly(2026, 12, 1_000_000L);
+    setPercents(5, 10);
+
+    assertThat(response.contingencyAmount()).isEqualTo(200_000L);
+    assertThat(response.emergencyPercent()).isEqualTo(30);
+    CashbackMonthlyBudget stored = storedMonth(2026, 12);
+    assertThat(stored.getContingencyAmount()).isEqualTo(200_000L);
+    assertThat(stored.emergencyPercent()).isEqualTo(30);
+  }
+
+  // 목적: 사용 시작 전에 같은 달을 다시 배정하면 그 시점의 전역 설정값을 다시 읽는지 확인한다.
+  @Test
+  @DisplayName("사용 시작 전 재배정은 전역 비율을 다시 읽는다")
+  void putMonthly_reallocationRereadsGlobalPercents() {
+    budgetService.putAnnual(2026, new AnnualBudgetRequest(12_000_000L));
+    putMonthly(2026, 12, 1_000_000L);
+    setPercents(25, 40);
+
+    MonthlyBudgetResponse response = putMonthly(2026, 12, 2_000_000L);
+
+    assertThat(response.contingencyAmount()).isEqualTo(500_000L);
+    assertThat(response.emergencyPercent()).isEqualTo(40);
+  }
+
+  // 목적: 사용이 시작된 달은 재배정이 거절되어 저장된 비율이 바뀌지 않는지 확인한다.
+  @Test
+  @DisplayName("사용이 시작된 달은 재배정해도 저장된 비율이 바뀌지 않는다")
+  void putMonthly_afterUsageKeepsStoredPercents() {
+    budgetService.putAnnual(2026, new AnnualBudgetRequest(12_000_000L));
+    putMonthly(2026, 12, 1_000_000L);
+    CashbackMonthlyBudget month = storedMonth(2026, 12);
+    ReflectionTestUtils.setField(month, "reservedAmount", 10_000L);
+    monthlyBudgetRepository.saveAndFlush(month);
+    setPercents(25, 40);
+
+    assertErrorOnMonthly(2026, 12, 2_000_000L, CashbackErrorCode.BUDGET_IN_USE);
+
+    assertThat(storedMonth(2026, 12).emergencyPercent()).isEqualTo(50);
+    assertThat(storedMonth(2026, 12).getContingencyAmount()).isEqualTo(100_000L);
   }
 }

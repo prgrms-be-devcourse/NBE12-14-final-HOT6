@@ -7,8 +7,6 @@ import org.springframework.boot.context.properties.bind.DefaultValue;
 /**
  * 캐시백 설정값. 숫자는 코드에 박지 않고 여기서 조정한다.
  *
- * @param contingencyRate 대비금 비율. 월 배정 × 비율을 월 시작 시 확정한다
- * @param emergencyRatio 긴급선 비율. 대비금 × 비율까지 남으면 즉시 중단한다
  * @param noticeDays 공지 후 중단까지의 일수. 공지일 + N일 00:00(KST)에 중단한다
  * @param payoutDelayDays 지급 지연 일수. 결제 다음날 00:00 + N일에 지급한다
  * @param rateChangeNoticeDays 요율 인하 예고 일수. 적용 시각은 현재 분 + N일 이후여야 한다(0 이면 즉시 가능)
@@ -18,8 +16,6 @@ import org.springframework.boot.context.properties.bind.DefaultValue;
  */
 @ConfigurationProperties(prefix = "cashback")
 public record CashbackProperties(
-    @DefaultValue("0.10") BigDecimal contingencyRate,
-    @DefaultValue("0.5") BigDecimal emergencyRatio,
     @DefaultValue("3") int noticeDays,
     @DefaultValue("3") int payoutDelayDays,
     @DefaultValue("0") int rateChangeNoticeDays,

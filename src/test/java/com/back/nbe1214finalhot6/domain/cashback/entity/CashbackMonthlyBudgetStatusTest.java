@@ -12,12 +12,9 @@ import org.springframework.test.util.ReflectionTestUtils;
 /** 월 예산의 소진율·남은 비율·대비금 경고. 배정 1,000,000 이면 대비금은 100,000, 긴급선은 50,000 이다. */
 class CashbackMonthlyBudgetStatusTest {
 
-  private static final BigDecimal EMERGENCY_RATIO = new BigDecimal("0.5");
-
   private CashbackMonthlyBudget budget(long allocated, long carriedIn, long reserved, long paid) {
     CashbackMonthlyBudget budget =
-        CashbackMonthlyBudget.create(
-            2026, 12, allocated, new BigDecimal("0.10"), new BigDecimal("0.03"));
+        CashbackMonthlyBudget.create(2026, 12, allocated, 10, 50, new BigDecimal("0.03"));
     ReflectionTestUtils.setField(budget, "carriedInAmount", carriedIn);
     ReflectionTestUtils.setField(budget, "reservedAmount", reserved);
     ReflectionTestUtils.setField(budget, "paidAmount", paid);
@@ -65,13 +62,13 @@ class CashbackMonthlyBudgetStatusTest {
   @DisplayName("이월 유출로 남은 예산이 줄면 경고 단계가 올라간다")
   void warning_followsCarriedOut() {
     CashbackMonthlyBudget budget = budget(1_000_000L, 0L, 0L, 0L);
-    assertThat(budget.warning(EMERGENCY_RATIO)).isEqualTo(BudgetWarning.NONE);
+    assertThat(budget.warning()).isEqualTo(BudgetWarning.NONE);
 
     ReflectionTestUtils.setField(budget, "carriedOutAmount", 900_000L);
 
-    assertThat(budget.warning(EMERGENCY_RATIO)).isEqualTo(BudgetWarning.NOTICE_LINE);
+    assertThat(budget.warning()).isEqualTo(BudgetWarning.NOTICE_LINE);
     ReflectionTestUtils.setField(budget, "carriedOutAmount", 950_000L);
-    assertThat(budget.warning(EMERGENCY_RATIO)).isEqualTo(BudgetWarning.EMERGENCY_LINE);
+    assertThat(budget.warning()).isEqualTo(BudgetWarning.EMERGENCY_LINE);
   }
 
   // 목적: 나누어 떨어지지 않는 비율이 소수 넷째 자리에서 반올림되는지 확인한다. 1 ÷ 3 = 0.3333.
@@ -99,17 +96,30 @@ class CashbackMonthlyBudgetStatusTest {
   void warning_byRemaining(long remaining, BudgetWarning expected) {
     CashbackMonthlyBudget budget = budget(1_000_000L, 0L, 1_000_000L - remaining, 0L);
 
-    assertThat(budget.warning(EMERGENCY_RATIO)).isEqualTo(expected);
+    assertThat(budget.warning()).isEqualTo(expected);
   }
 
-  // 목적: 긴급선 비율 설정이 기준선에 반영되는지 확인한다. 비율 0.2 면 긴급선은 20,000 이다.
+  // 목적: 그 달에 저장된 긴급중단선 비율이 기준선에 반영되는지 확인한다. 비율 20 이면 긴급선은 20,000, 50 이면 50,000 이다.
   @Test
-  @DisplayName("긴급선은 설정한 비율을 따른다")
-  void warning_followsEmergencyRatio() {
+  @DisplayName("긴급선은 그 달에 저장된 비율을 따른다")
+  void warning_followsEmergencyPercent() {
     CashbackMonthlyBudget budget = budget(1_000_000L, 0L, 960_000L, 0L);
 
-    assertThat(budget.warning(new BigDecimal("0.2"))).isEqualTo(BudgetWarning.NOTICE_LINE);
-    assertThat(budget.warning(new BigDecimal("0.5"))).isEqualTo(BudgetWarning.EMERGENCY_LINE);
+    ReflectionTestUtils.setField(budget, "emergencyPercent", 20);
+    assertThat(budget.warning()).isEqualTo(BudgetWarning.NOTICE_LINE);
+    ReflectionTestUtils.setField(budget, "emergencyPercent", 50);
+    assertThat(budget.warning()).isEqualTo(BudgetWarning.EMERGENCY_LINE);
+  }
+
+  // 목적: 긴급중단선 비율을 저장하기 전에 만든 행(null)은 예전처럼 대비금의 절반(50)으로 판정하는지 확인한다.
+  @Test
+  @DisplayName("긴급중단선 비율이 비어 있는 이전 행은 50 으로 본다")
+  void warning_legacyRowWithoutEmergencyPercent() {
+    CashbackMonthlyBudget budget = budget(1_000_000L, 0L, 960_000L, 0L);
+    ReflectionTestUtils.setField(budget, "emergencyPercent", null);
+
+    assertThat(budget.emergencyPercent()).isEqualTo(50);
+    assertThat(budget.warning()).isEqualTo(BudgetWarning.EMERGENCY_LINE);
   }
 
   // 목적: 전체 예산이 0 이하일 때 비율이 오류 없이 0 이 되는지 확인한다(0 으로 나누지 않음). 배정은 0 이 될 수 없어서 값을 직접 맞춘다.
@@ -131,6 +141,6 @@ class CashbackMonthlyBudgetStatusTest {
     CashbackMonthlyBudget paid = budget(1_000_000L, 0L, 0L, 920_000L);
 
     assertThat(paid.remainingRate()).isEqualByComparingTo(reserved.remainingRate());
-    assertThat(paid.warning(EMERGENCY_RATIO)).isEqualTo(reserved.warning(EMERGENCY_RATIO));
+    assertThat(paid.warning()).isEqualTo(reserved.warning());
   }
 }

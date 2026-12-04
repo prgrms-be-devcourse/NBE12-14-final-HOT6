@@ -25,8 +25,6 @@ class CashbackInitDataTest {
   private CashbackInitData initData(boolean enabled, long amount) {
     CashbackProperties properties =
         new CashbackProperties(
-            new BigDecimal("0.10"),
-            new BigDecimal("0.5"),
             3,
             3,
             0,

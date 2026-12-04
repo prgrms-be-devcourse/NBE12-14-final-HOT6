@@ -33,7 +33,7 @@ class CashbackAnnualOverviewUnitTest {
     CashbackPolicyRepository policyRepository = mock(CashbackPolicyRepository.class);
     CashbackMonthlyBudget october =
         CashbackMonthlyBudget.create(
-            2026, 10, 1_000_000L, new BigDecimal("0.1"), new BigDecimal("0.03"));
+            2026, 10, 1_000_000L, 10, 50, new BigDecimal("0.03"));
     ReflectionTestUtils.setField(october, "paidAmount", 300_000L);
     given(monthlyRepository.findByBudgetYearAndBudgetMonth(2026, 10)).willReturn(Optional.of(october));
     given(policyRepository.findRateSegments()).willReturn(List.of());

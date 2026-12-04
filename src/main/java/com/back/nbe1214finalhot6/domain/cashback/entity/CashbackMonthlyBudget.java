@@ -67,6 +67,13 @@ public class CashbackMonthlyBudget {
   @Column(name = "contingency_amount", nullable = false)
   private long contingencyAmount;
 
+  // 긴급중단선 비율을 저장하기 전에 만든 행에 적용하던 값(대비금의 절반). 판정 쿼리의 coalesce 값과 같아야 한다
+  private static final int LEGACY_EMERGENCY_PERCENT = 50;
+
+  // 월 배정 때 정한 긴급중단선 비율(대비금 대비 %). 이전에 만든 행은 비어 있고, 그때는 50 으로 본다
+  @Column(name = "emergency_percent")
+  private Integer emergencyPercent;
+
   // 그 달의 기본 요율(소수 비율). 달 중 인하 구간이 없을 때 적용한다. 이전에 만든 행은 비어 있을 수 있다
   @Column(name = "base_rate", precision = 5, scale = CashbackPolicy.RATE_SCALE)
   private BigDecimal baseRate;
@@ -84,11 +91,13 @@ public class CashbackMonthlyBudget {
       int budgetMonth,
       long allocatedAmount,
       long contingencyAmount,
+      int emergencyPercent,
       BigDecimal baseRate) {
     this.budgetYear = budgetYear;
     this.budgetMonth = budgetMonth;
     this.allocatedAmount = allocatedAmount;
     this.contingencyAmount = contingencyAmount;
+    this.emergencyPercent = emergencyPercent;
     this.baseRate = baseRate;
     this.status = BudgetStatus.ACTIVE;
   }
@@ -96,7 +105,8 @@ public class CashbackMonthlyBudget {
   /**
    * 월 예산을 만든다.
    *
-   * @param contingencyRate 대비금 비율. 배정 × 비율을 내림해 확정한다
+   * @param contingencyPercent 대비금 비율(%). 배정 × 비율을 내림해 확정한다
+   * @param emergencyPercent 긴급중단선 비율(대비금 대비 %). 이 달 행에 저장해 이후 판정에 쓴다
    * @param baseRate 그 달의 기본 요율
    * @throws BusinessException 연이 4자리가 아니거나 월이 1~12가 아니거나 배정이 0 이하이거나 기본 요율이 올바르지 않을 때
    */
@@ -104,7 +114,8 @@ public class CashbackMonthlyBudget {
       int budgetYear,
       int budgetMonth,
       long allocatedAmount,
-      BigDecimal contingencyRate,
+      int contingencyPercent,
+      int emergencyPercent,
       BigDecimal baseRate) {
     if (budgetYear < 1000 || budgetYear > 9999) {
       throw new BusinessException(CashbackErrorCode.INVALID_BUDGET, "연도는 4자리여야 합니다");
@@ -116,18 +127,19 @@ public class CashbackMonthlyBudget {
         budgetYear,
         budgetMonth,
         allocatedAmount,
-        contingency(allocatedAmount, contingencyRate),
+        contingency(allocatedAmount, contingencyPercent),
+        emergencyPercent,
         baseRate.setScale(CashbackPolicy.RATE_SCALE));
   }
 
   /**
-   * 배정을 바꾸고 대비금을 다시 확정한다.
+   * 배정을 바꾸고 대비금과 긴급중단선을 다시 확정한다.
    *
    * @param baseRate 새 기본 요율. null 이면 기존 값을 유지한다
    * @throws BusinessException 배정이나 기본 요율이 올바르지 않을 때, 예약·지급이 이미 시작되었을 때
    */
   public void changeAllocated(
-      long allocatedAmount, BigDecimal contingencyRate, BigDecimal baseRate) {
+      long allocatedAmount, int contingencyPercent, int emergencyPercent, BigDecimal baseRate) {
     validateAllocated(allocatedAmount);
     if (baseRate != null) {
       CashbackPolicy.validateRate(baseRate);
@@ -136,7 +148,8 @@ public class CashbackMonthlyBudget {
       throw new BusinessException(CashbackErrorCode.BUDGET_IN_USE);
     }
     this.allocatedAmount = allocatedAmount;
-    this.contingencyAmount = contingency(allocatedAmount, contingencyRate);
+    this.contingencyAmount = contingency(allocatedAmount, contingencyPercent);
+    this.emergencyPercent = emergencyPercent;
     if (baseRate != null) {
       this.baseRate = baseRate.setScale(CashbackPolicy.RATE_SCALE);
     }
@@ -162,16 +175,22 @@ public class CashbackMonthlyBudget {
     return ratio(remainingAmount());
   }
 
+  /** 이 달의 긴급중단선 비율(대비금 대비 %). 이전에 만든 행은 비어 있어 50 으로 본다. */
+  public int emergencyPercent() {
+    return emergencyPercent != null ? emergencyPercent : LEGACY_EMERGENCY_PERCENT;
+  }
+
   /**
-   * 대비금 경고 단계. 남은 예산이 대비금 × 긴급선 비율 이하면 긴급선, 대비금 이하면 공지선이고 그 위는 경고 없음이다. 기준선과 같은 금액은 해당 단계로
-   * 본다. 저장된 값이 아니라 현재 금액으로 계산한다.
-   *
-   * @param emergencyRatio 긴급선 비율(예: 0.5 = 대비금의 절반)
+   * 대비금 경고 단계. 남은 예산이 대비금 × 이 달 긴급중단선 비율 이하면 긴급선, 대비금 이하면 공지선이고 그 위는 경고 없음이다. 기준선과 같은 금액은 해당
+   * 단계로 본다. 저장된 값이 아니라 현재 금액으로 계산한다.
    */
-  public BudgetWarning warning(BigDecimal emergencyRatio) {
+  public BudgetWarning warning() {
     long remaining = remainingAmount();
     if (BigDecimal.valueOf(remaining)
-            .compareTo(BigDecimal.valueOf(contingencyAmount).multiply(emergencyRatio))
+            .multiply(BigDecimal.valueOf(100))
+            .compareTo(
+                BigDecimal.valueOf(contingencyAmount)
+                    .multiply(BigDecimal.valueOf(emergencyPercent())))
         <= 0) {
       return BudgetWarning.EMERGENCY_LINE;
     }
@@ -202,10 +221,10 @@ public class CashbackMonthlyBudget {
     }
   }
 
-  private static long contingency(long allocatedAmount, BigDecimal rate) {
+  private static long contingency(long allocatedAmount, int percent) {
     return BigDecimal.valueOf(allocatedAmount)
-        .multiply(rate)
-        .setScale(0, RoundingMode.DOWN)
+        .multiply(BigDecimal.valueOf(percent))
+        .divide(BigDecimal.valueOf(100), 0, RoundingMode.DOWN)
         .longValue();
   }
 }

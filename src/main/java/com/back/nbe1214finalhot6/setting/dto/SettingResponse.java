@@ -14,6 +14,7 @@ import java.time.LocalDateTime;
  * @param hardMax 하드 상한. 상한이 없으면 null
  * @param updatedAt 운영자가 마지막으로 바꾼 시각. 기본값을 쓰면 null
  * @param updatedBy 변경한 운영자 ID. 인증이 머지되기 전까지, 또는 기본값을 쓰면 null
+ * @param schedulable 변경 공지와 날짜 예약을 쓰는 키인지. false 면 공지·예약 없이 바로 바꾸기만 한다(대비금·긴급중단선)
  */
 public record SettingResponse(
     SettingKey key,
@@ -25,7 +26,8 @@ public record SettingResponse(
     Long hardMax,
     LocalDateTime updatedAt,
     Long updatedBy,
-    ScheduledChange scheduled) {
+    ScheduledChange scheduled,
+    boolean schedulable) {
 
   /**
    * 아직 적용되지 않은 예약.
@@ -36,6 +38,23 @@ public record SettingResponse(
    * @param noticeId 예약을 알린 공지 ID
    */
   public record ScheduledChange(long value, boolean reset, LocalDate effectiveDate, Long noticeId) {}
+
+  /** 공지·예약 사용 여부는 키에서 정한다. */
+  public SettingResponse(
+      SettingKey key,
+      String description,
+      long value,
+      SettingSource source,
+      long defaultValue,
+      long minValue,
+      Long hardMax,
+      LocalDateTime updatedAt,
+      Long updatedBy,
+      ScheduledChange scheduled) {
+    this(
+        key, description, value, source, defaultValue, minValue, hardMax, updatedAt, updatedBy,
+        scheduled, key.schedulable());
+  }
 
   /** 예약이 없는 응답. */
   public SettingResponse(
@@ -76,6 +95,7 @@ public record SettingResponse(
                 schedule.appliedValue(),
                 schedule.getSettingValue() == null,
                 schedule.getEffectiveDate(),
-                schedule.getNoticeId()));
+                schedule.getNoticeId()),
+        key.schedulable());
   }
 }
