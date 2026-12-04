@@ -278,4 +278,92 @@ class CashbackBudgetTimeseriesServiceTest {
         .hasFieldOrPropertyWithValue("errorCode", CashbackErrorCode.INVALID_BUDGET);
     assertThat(timeseriesService.getTimeseries(LocalDate.of(2025, 11, 18), LocalDate.of(2026, 11, 18))).isNotNull();
   }
+
+  // 목적: 시작이나 끝이 비어 있어도 기간 오류(CSH-007)로 거절하는지 확인한다.
+  @Test
+  @DisplayName("시작이나 끝이 없는 기간은 거절한다")
+  void nullRange() {
+    assertThatThrownBy(() -> timeseriesService.getTimeseries(null, LocalDate.of(2026, 11, 18)))
+        .isInstanceOf(BusinessException.class)
+        .hasFieldOrPropertyWithValue("errorCode", CashbackErrorCode.INVALID_BUDGET);
+    assertThatThrownBy(() -> timeseriesService.getTimeseries(LocalDate.of(2026, 11, 1), null))
+        .isInstanceOf(BusinessException.class)
+        .hasFieldOrPropertyWithValue("errorCode", CashbackErrorCode.INVALID_BUDGET);
+  }
+
+  // 목적: 조회 기간이 어떤 월 예산의 마지막 변동일보다 뒤에서 시작하면 그 달은 결과에서 빠지는지 확인한다.
+  @Test
+  @DisplayName("이미 끝난 달은 뒤에서 시작하는 조회에 나오지 않는다")
+  void monthEndedBeforeFromIsSkipped() {
+    at(LocalDate.of(2026, 12, 10));
+
+    List<BudgetMonthSeries> list =
+        timeseriesService.getTimeseries(LocalDate.of(2026, 12, 1), LocalDate.of(2026, 12, 10));
+
+    assertThat(only(list).month()).isEqualTo(12);
+  }
+
+  // 목적: 월 말 이후에 한 이월이 그 달 시리즈를 이월한 날까지 이어 가는지 확인한다.
+  @Test
+  @DisplayName("월 말 이후의 이월은 그 달 시리즈를 이월한 날까지 이어 준다")
+  void transferAfterMonthEndExtendsSeries() {
+    at(LocalDate.of(2026, 12, 5));
+    transferService.transfer(new BudgetTransferRequest(2026, 11, 200_000L));
+    at(LocalDate.of(2026, 12, 8));
+
+    List<BudgetMonthSeries> list =
+        timeseriesService.getTimeseries(LocalDate.of(2026, 11, 28), LocalDate.of(2026, 12, 8));
+
+    BudgetMonthSeries november = list.get(0);
+    assertThat(november.points().get(november.points().size() - 1).date())
+        .isEqualTo(LocalDate.of(2026, 12, 5));
+    assertThat(point(november, LocalDate.of(2026, 12, 5)).remainingAmount()).isEqualTo(800_000L);
+  }
+
+  // 목적: 한 달에 지급이 늦은 날, 취소가 이른 날이 함께 있으면 시리즈가 더 늦은 지급일까지 이어지는지 확인한다.
+  @Test
+  @DisplayName("취소보다 늦은 지급이 있으면 시리즈는 지급일까지 이어진다")
+  void latestPaidAfterEarlierCancel() {
+    reserve(1L, LocalDate.of(2026, 11, 29), true);
+    reserve(2L, LocalDate.of(2026, 11, 29), true);
+    at(LocalDate.of(2026, 12, 1));
+    cashbackService.cancel(1L); // 지급 전 취소
+    at(LocalDate.of(2026, 12, 4));
+    payoutService.run(); // 2번 지급
+    at(LocalDate.of(2026, 12, 10));
+
+    List<BudgetMonthSeries> list =
+        timeseriesService.getTimeseries(LocalDate.of(2026, 11, 28), LocalDate.of(2026, 12, 8));
+
+    BudgetMonthSeries november = list.get(0);
+    assertThat(november.points().get(november.points().size() - 1).date())
+        .isEqualTo(LocalDate.of(2026, 12, 4));
+  }
+
+  // 목적: 지급 없이 취소만 있는 달도, 지급 뒤에 더 늦게 취소한 달도 시리즈가 마지막 취소일까지 이어지는지 확인한다.
+  @Test
+  @DisplayName("취소만 있거나 취소가 지급보다 늦어도 시리즈는 마지막 날까지 이어진다")
+  void cancelDefinesSeriesEnd() {
+    reserve(1L, LocalDate.of(2026, 11, 29), true);
+    at(LocalDate.of(2026, 12, 1));
+    cashbackService.cancel(1L); // 지급 없이 취소만
+    at(LocalDate.of(2026, 12, 10));
+    BudgetMonthSeries cancelOnly =
+        timeseriesService.getTimeseries(LocalDate.of(2026, 11, 28), LocalDate.of(2026, 12, 8)).get(0);
+    assertThat(cancelOnly.points().get(cancelOnly.points().size() - 1).date())
+        .isEqualTo(LocalDate.of(2026, 12, 1));
+
+    at(LocalDate.of(2026, 11, 29));
+    reserve(2L, LocalDate.of(2026, 11, 29), true);
+    reserve(3L, LocalDate.of(2026, 11, 30), true);
+    at(LocalDate.of(2026, 12, 3));
+    payoutService.run(); // 2번만 지급(3번은 12/4 지급 예정)
+    at(LocalDate.of(2026, 12, 6));
+    cashbackService.cancel(3L); // 지급보다 늦은 취소
+    at(LocalDate.of(2026, 12, 10));
+    BudgetMonthSeries later =
+        timeseriesService.getTimeseries(LocalDate.of(2026, 11, 28), LocalDate.of(2026, 12, 8)).get(0);
+    assertThat(later.points().get(later.points().size() - 1).date())
+        .isEqualTo(LocalDate.of(2026, 12, 6));
+  }
 }

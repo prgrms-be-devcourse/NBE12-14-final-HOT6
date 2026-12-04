@@ -223,4 +223,32 @@ class CashbackAnnualOverviewServiceTest {
         .isInstanceOf(BusinessException.class)
         .hasFieldOrPropertyWithValue("errorCode", CashbackErrorCode.INVALID_BUDGET);
   }
+
+  @Test
+  @DisplayName("연도가 9999 를 넘어도 거절한다")
+  void invalidYear_tooLarge() {
+    assertThatThrownBy(() -> overviewService.overview(10_000))
+        .isInstanceOf(BusinessException.class)
+        .hasFieldOrPropertyWithValue("errorCode", CashbackErrorCode.INVALID_BUDGET);
+  }
+
+  // 목적: 기준 달의 평균 요율이 0 이면 요율로 나눌 수 없으므로 보정하지 않고 달 흐름 비율만 쓰는지 확인한다.
+  @Test
+  @DisplayName("기준 달의 평균 요율이 0 이면 요율 보정을 하지 않는다")
+  void zeroBaseRate_noRateAdjustment() {
+    october();
+    reduction("0.0000", LocalDateTime.of(2026, 10, 1, 0, 0), LocalDateTime.of(2026, 11, 1, 0, 0));
+
+    assertThat(month(overviewService.overview(2026), 12).forecastAmount()).isEqualTo(291_648L);
+  }
+
+  // 목적: 기준 달의 기본 요율이 비어 있는 예전 월 예산이어도 오류 없이 요율 보정 없이 예상하는지 확인한다.
+  @Test
+  @DisplayName("기준 달의 기본 요율이 비어 있어도 보정 없이 예상한다")
+  void legacyBaseWithoutRate_noAdjustment() {
+    october();
+    setBudget(10, "base_rate = null");
+
+    assertThat(month(overviewService.overview(2026), 12).forecastAmount()).isEqualTo(291_648L);
+  }
 }

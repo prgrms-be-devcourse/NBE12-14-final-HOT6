@@ -219,7 +219,7 @@ public class CashbackBudgetStateService {
           properties.noticeDays(),
           scheduledStopAt(now).toLocalDate(),
           now);
-    } else if (to == BudgetStatus.STOPPED && reason != StateChangeReason.SCHEDULED_TIME) {
+    } else if (reason != StateChangeReason.SCHEDULED_TIME) { // 전이는 공지 또는 중단뿐이라 여기서는 중단이다
       noticeService.registerEmergencyStop(now);
     }
   }

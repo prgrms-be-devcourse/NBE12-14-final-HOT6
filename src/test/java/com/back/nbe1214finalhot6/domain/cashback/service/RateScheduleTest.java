@@ -52,4 +52,21 @@ class RateScheduleTest {
     assertThat(schedule.monthRateSum(YearMonth.of(2026, 11), null)).isNull();
     assertThat(schedule.dayRate(LocalDate.of(2026, 11, 21), null)).isNull();
   }
+
+  // 목적: 종료가 없는 구간(무기한 인하)이 시작 시각부터 계속 적용되고, 하루 평균에도 반영되는지 확인한다.
+  @Test
+  @DisplayName("종료가 없는 구간은 시작 이후 계속 적용된다")
+  void openEndedSegment() {
+    RateSchedule openEnded =
+        new RateSchedule(
+            List.of(
+                new RateSegment(new BigDecimal("0.04"), LocalDateTime.of(2026, 11, 20, 12, 0), null)));
+
+    assertThat(openEnded.rateAt(LocalDateTime.of(2026, 11, 20, 11, 59), BASE))
+        .isEqualByComparingTo("0.10");
+    assertThat(openEnded.rateAt(LocalDateTime.of(2027, 1, 1, 0, 0), BASE))
+        .isEqualByComparingTo("0.04");
+    assertThat(openEnded.dayRate(LocalDate.of(2026, 11, 20), BASE)).isEqualByComparingTo("0.07");
+    assertThat(openEnded.dayRate(LocalDate.of(2026, 11, 21), BASE)).isEqualByComparingTo("0.04");
+  }
 }

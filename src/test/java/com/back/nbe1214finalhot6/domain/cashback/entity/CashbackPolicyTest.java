@@ -135,4 +135,34 @@ class CashbackPolicyTest {
     assertThat(snapshot.getEndsAt()).isNull();
     assertThat(snapshot.getRate()).isEqualByComparingTo("0.03");
   }
+
+  // 목적: 시작 시각이 없거나 구간의 종료 이후면 재예약을 거절하고, 종료가 없는 무기한 구간은 어떤 시작이든 받는지 확인한다.
+  @Test
+  @DisplayName("재예약의 시작 시각은 있어야 하고 구간의 종료보다 빨라야 한다")
+  void reschedule_startValidation() {
+    CashbackPolicy bounded = CashbackPolicy.create(new BigDecimal("0.03"), START, END, NOW);
+    CashbackPolicy openEnded = CashbackPolicy.create(new BigDecimal("0.03"), START, null, NOW);
+
+    assertThatThrownBy(() -> bounded.reschedule(new BigDecimal("0.02"), null))
+        .isInstanceOf(BusinessException.class);
+    assertThatThrownBy(() -> bounded.reschedule(new BigDecimal("0.02"), END))
+        .isInstanceOf(BusinessException.class);
+    assertThatCode(() -> openEnded.reschedule(new BigDecimal("0.02"), END.plusDays(30)))
+        .doesNotThrowAnyException();
+    assertThat(openEnded.getStartsAt()).isEqualTo(END.plusDays(30));
+  }
+
+  // 목적: 종료를 옮길 때 값이 없거나 시작보다 늦지 않으면 거절하고, 시작보다 늦으면 옮겨지는지 확인한다.
+  @Test
+  @DisplayName("구간의 종료는 시작보다 늦은 시각으로만 옮긴다")
+  void moveEnd_validation() {
+    CashbackPolicy policy = CashbackPolicy.create(new BigDecimal("0.03"), START, END, NOW);
+
+    assertThatThrownBy(() -> policy.moveEnd(null)).isInstanceOf(BusinessException.class);
+    assertThatThrownBy(() -> policy.moveEnd(START)).isInstanceOf(BusinessException.class);
+
+    policy.moveEnd(END.plusDays(1));
+
+    assertThat(policy.getEndsAt()).isEqualTo(END.plusDays(1));
+  }
 }

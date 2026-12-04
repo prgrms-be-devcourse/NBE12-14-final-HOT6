@@ -217,4 +217,18 @@ class CashbackBudgetStateServiceTest {
     assertThat(status(MONTH)).isEqualTo(BudgetStatus.STOPPED);
     assertThat(logs(MONTH).get(0).getFromStatus()).isEqualTo(BudgetStatus.ACTIVE);
   }
+
+  // 목적: 전체 예산을 모두 다음 달로 넘겨 전체 예산이 0 인 달도 공지·중단 이력이 오류 없이 남고 남은 비율이 0 인지 확인한다.
+  @Test
+  @DisplayName("전체 예산이 0 인 달도 공지와 긴급 중단을 처리한다")
+  void zeroTotal_noticeAndEmergencyStop() {
+    transferService.transfer(new BudgetTransferRequest(YEAR, MONTH, 1_000_000L));
+
+    stateService.noticeStopManually(YEAR, MONTH);
+    stateService.emergencyStopManually(YEAR, MONTH);
+
+    assertThat(status(MONTH)).isEqualTo(BudgetStatus.STOPPED);
+    assertThat(logs(MONTH)).extracting(CashbackBudgetStateLog::getRemainingRate)
+        .allSatisfy(rate -> assertThat(rate).isEqualByComparingTo("0"));
+  }
 }

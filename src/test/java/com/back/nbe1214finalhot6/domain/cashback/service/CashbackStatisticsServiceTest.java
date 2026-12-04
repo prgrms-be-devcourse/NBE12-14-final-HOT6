@@ -184,4 +184,39 @@ class CashbackStatisticsServiceTest {
     assertThat(days.get(26).rate()).isEqualByComparingTo("0.07");
     assertThat(days.get(29).rate()).isEqualByComparingTo("0.07");
   }
+
+  // 목적: 연이 없이 월만 있거나 연·월이 범위를 벗어나면 각각 거절하는지 확인한다.
+  @Test
+  @DisplayName("연이 없거나 연·월이 범위를 벗어나면 거절한다")
+  void rejectsOutOfRangeYearAndMonth() {
+    assertThatThrownBy(() -> statisticsService.dailyEarnings(null, 11))
+        .isInstanceOf(BusinessException.class);
+    assertThatThrownBy(() -> statisticsService.dailyEarnings(0, 11))
+        .isInstanceOf(BusinessException.class);
+    assertThatThrownBy(() -> statisticsService.dailyEarnings(10_000, 11))
+        .isInstanceOf(BusinessException.class);
+    assertThatThrownBy(() -> statisticsService.dailyEarnings(2026, 0))
+        .isInstanceOf(BusinessException.class);
+  }
+
+  // 목적: 이미 끝난 구간과 아직 시작하지 않은 구간은 건너뛰고 그 시각에 유효한 구간의 요율을 쓰는지 확인한다.
+  @Test
+  @DisplayName("끝난 구간은 건너뛰고 유효한 구간의 요율을 쓴다")
+  void dailyRates_skipsEndedSegment() {
+    monthlyBudgetRepository.saveAndFlush(
+        CashbackMonthlyBudget.create(
+            2026, 11, 1_000_000L, new BigDecimal("0.1"), new BigDecimal("0.1")));
+    LocalDateTime past = TODAY.minusDays(30).atStartOfDay();
+    policyRepository.saveAndFlush(
+        CashbackPolicy.create(
+            new BigDecimal("0.06"), TODAY.minusDays(10).atStartOfDay(), TODAY.minusDays(5).atStartOfDay(), past));
+    policyRepository.saveAndFlush(
+        CashbackPolicy.create(new BigDecimal("0.08"), TODAY.minusDays(2).atStartOfDay(), null, past));
+
+    List<DailyEarningResponse> days = statisticsService.dailyEarnings().days();
+
+    assertThat(days.get(22).rate()).isEqualByComparingTo("0.06"); // 11/11 첫 구간 안
+    assertThat(days.get(25).rate()).isEqualByComparingTo("0.1"); // 구간 사이: 월 기본 요율
+    assertThat(days.get(29).rate()).isEqualByComparingTo("0.08"); // 끝이 없는 구간
+  }
 }

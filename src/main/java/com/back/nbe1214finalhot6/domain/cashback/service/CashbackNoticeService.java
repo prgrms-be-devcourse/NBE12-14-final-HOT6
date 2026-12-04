@@ -231,7 +231,7 @@ public class CashbackNoticeService {
     }
     LocalDate today = LocalDate.now(clock);
     LocalDate earliest =
-        effectiveFrom != null && effectiveFrom.isAfter(today) ? effectiveFrom : today;
+        effectiveFrom.isAfter(today) ? effectiveFrom : today;
     if (homeUntil == null || homeUntil.isBefore(earliest)) {
       throw new BusinessException(
           CashbackErrorCode.INVALID_NOTICE, "홈에 띄우려면 오늘과 적용일 이후의 종료일이 필요합니다");

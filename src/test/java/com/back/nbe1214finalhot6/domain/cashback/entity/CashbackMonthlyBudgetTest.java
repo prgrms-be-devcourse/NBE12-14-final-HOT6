@@ -154,4 +154,17 @@ class CashbackMonthlyBudgetTest {
 
     assertThat(budget.remainingAmount()).isEqualTo(750_000L);
   }
+
+  // 목적: 연도가 네 자리가 아니면(1000 미만, 9999 초과) 월 예산을 만들 수 없는지 확인한다.
+  @ParameterizedTest
+  @ValueSource(ints = {999, 10000})
+  @DisplayName("연도가 4자리가 아니면 월 예산을 만들 수 없다")
+  void create_invalidYear(int year) {
+    assertThatThrownBy(
+            () ->
+                CashbackMonthlyBudget.create(
+                    year, 11, 1_000_000L, new BigDecimal("0.10"), new BigDecimal("0.03")))
+        .isInstanceOf(BusinessException.class)
+        .hasFieldOrPropertyWithValue("errorCode", CashbackErrorCode.INVALID_BUDGET);
+  }
 }
