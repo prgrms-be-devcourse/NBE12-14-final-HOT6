@@ -50,6 +50,17 @@ class WalletTimeoutsTest {
   }
 
   @Test
+  @DisplayName("JPA·Spring 의 시간 초과 예외도 종류에 맞게 분류한다")
+  void JPA_Spring_시간초과() {
+    assertThat(WalletTimeouts.classify(new jakarta.persistence.LockTimeoutException("락")))
+        .contains(WalletErrorCode.LOCK_TIMEOUT);
+    assertThat(WalletTimeouts.classify(new org.springframework.dao.QueryTimeoutException("쿼리")))
+        .contains(WalletErrorCode.PROCESSING_TIMEOUT);
+    assertThat(WalletTimeouts.classify(new jakarta.persistence.QueryTimeoutException("쿼리")))
+        .contains(WalletErrorCode.PROCESSING_TIMEOUT);
+  }
+
+  @Test
   @DisplayName("교착이나 시간 제한과 무관한 예외는 바꾸지 않는다")
   void 그밖의_예외() {
     assertThat(WalletTimeouts.classify(new DeadlockLoserDataAccessException("교착", null))).isEmpty();
