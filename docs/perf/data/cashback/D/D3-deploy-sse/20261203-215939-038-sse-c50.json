@@ -1,0 +1,29 @@
+{
+  "scenario": "D3-deploy-sse",
+  "label": "sse-c50",
+  "description": "배포 서버 SSE 시험(S3): 연결 50개를 60초에 걸쳐 늘리고 120초 유지, 연결 1회 60초씩 붙들기.",
+  "focus": "중점: 연결 거절·연결 실패 0건, 끊김(서버가 먼저 끊은 연결) 수. 응답 시간 기준은 적용하지 않음.",
+  "environment": {
+    "commit": "0db8bbde",
+    "dirty": false,
+    "postgresVersion": "17.12 (Debian 17.12-1.pgdg13+1)",
+    "poolSize": 10,
+    "executedAt": "2026-12-03T21:59:39.038",
+    "javaVersion": "21.0.12.1",
+    "cpus": 2
+  },
+  "conditions": {
+    "users": 10,
+    "connections": 50,
+    "rampSec": 60,
+    "holdSec": 120,
+    "cycleSec": 60
+  },
+  "wallMs": 244559.61,
+  "counts": {
+    "HELD": 153,
+    "DROPPED": 0,
+    "REJECTED": 0,
+    "CONNECT_FAIL": 0
+  }
+}
