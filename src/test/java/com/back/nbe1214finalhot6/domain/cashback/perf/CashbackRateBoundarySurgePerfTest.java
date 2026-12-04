@@ -405,7 +405,7 @@ class CashbackRateBoundarySurgePerfTest {
     if (!linesApply) {
       return new Model(requests, (long) requests * earn, status, history);
     }
-    BigDecimal emergencyLine = contingency.multiply(properties.emergencyRatio());
+    BigDecimal emergencyLine = contingency.multiply(new BigDecimal("0.5"));
     for (int i = 0; i < requests; i++) {
       if (status.equals("STOPPED") || allocated - reservedAmount < earn) {
         break;

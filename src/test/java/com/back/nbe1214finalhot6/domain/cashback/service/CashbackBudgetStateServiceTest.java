@@ -24,6 +24,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
@@ -230,5 +231,41 @@ class CashbackBudgetStateServiceTest {
     assertThat(status(MONTH)).isEqualTo(BudgetStatus.STOPPED);
     assertThat(logs(MONTH)).extracting(CashbackBudgetStateLog::getRemainingRate)
         .allSatisfy(rate -> assertThat(rate).isEqualByComparingTo("0"));
+  }
+
+  private void setEmergencyPercent(int month, Integer percent) {
+    CashbackMonthlyBudget budget =
+        monthlyBudgetRepository.findByBudgetYearAndBudgetMonth(YEAR, month).orElseThrow();
+    ReflectionTestUtils.setField(budget, "emergencyPercent", percent);
+    entityManager.flush();
+  }
+
+  // 목적: 긴급중단선은 전역 설정이 아니라 그 달 행에 저장된 비율로 판정하는지 확인한다(비율 20 이면 대비금 100,000 의 20% = 20,000 에서 중단).
+  @Test
+  @DisplayName("긴급중단선은 그 달에 저장된 비율로 판정한다")
+  void emergencyLine_usesStoredPercent() {
+    setEmergencyPercent(12, 20);
+    budgetService.reserveBudget(YEAR, 12, 900_000L);
+    budgetService.reserveBudget(YEAR, 12, 50_000L);
+    assertThat(status(12)).isEqualTo(BudgetStatus.NOTICED);
+    budgetService.reserveBudget(YEAR, 12, 29_999L);
+    assertThat(status(12)).isEqualTo(BudgetStatus.NOTICED);
+
+    budgetService.reserveBudget(YEAR, 12, 1L);
+
+    assertThat(status(12)).isEqualTo(BudgetStatus.STOPPED);
+  }
+
+  // 목적: 긴급중단선 비율을 저장하기 전에 만든 달(값이 비어 있음)은 예전처럼 대비금의 절반(50,000)에서 중단하는지 확인한다.
+  @Test
+  @DisplayName("긴급중단선 비율이 비어 있는 이전 달은 대비금의 절반에서 중단한다")
+  void emergencyLine_legacyRowWithoutPercent() {
+    setEmergencyPercent(12, null);
+    budgetService.reserveBudget(YEAR, 12, 949_999L);
+    assertThat(status(12)).isEqualTo(BudgetStatus.NOTICED);
+
+    budgetService.reserveBudget(YEAR, 12, 1L);
+
+    assertThat(status(12)).isEqualTo(BudgetStatus.STOPPED);
   }
 }

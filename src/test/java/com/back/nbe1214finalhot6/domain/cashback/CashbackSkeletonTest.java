@@ -23,8 +23,6 @@ class CashbackSkeletonTest {
   @Test
   @DisplayName("프로필에서 바꾸지 않은 설정은 기본값이 적용된다")
   void 나머지설정은기본값() {
-    assertThat(properties.contingencyRate()).isEqualByComparingTo("0.10");
-    assertThat(properties.emergencyRatio()).isEqualByComparingTo("0.5");
     assertThat(properties.noticeDays()).isEqualTo(3);
     assertThat(properties.payoutDelayDays()).isEqualTo(3);
     assertThat(properties.scheduler().payoutIntervalSeconds()).isEqualTo(3600);

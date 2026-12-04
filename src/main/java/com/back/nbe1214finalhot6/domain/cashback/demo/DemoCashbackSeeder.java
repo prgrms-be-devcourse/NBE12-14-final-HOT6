@@ -37,6 +37,9 @@ class DemoCashbackSeeder {
   /** 실제 결제 번호와 겹치지 않는 가짜 결제 번호의 시작값. */
   private static final long FAKE_PAYMENT_ID = 1_000_000_000L;
 
+  // 데모 달 예산의 대비금 비율(월 배정 대비). 데모 데이터는 운영자 설정과 무관하게 고정한다
+  private static final BigDecimal DEMO_CONTINGENCY_RATE = new BigDecimal("0.10");
+
   private static final int HISTORY_YEARS = 3;
   private static final int EARNINGS_PER_DAY = 4;
   // 3년 전부터 올해까지의 달 적립 규모와 기본 요율
@@ -227,7 +230,7 @@ class DemoCashbackSeeder {
       if (current) {
         double remainingDemand =
             recentDailyDemand(earnings, today) * (month.lengthOfMonth() - today.getDayOfMonth());
-        double kept = 1 - properties.contingencyRate().doubleValue();
+        double kept = 1 - DEMO_CONTINGENCY_RATE.doubleValue();
         allocated =
             Math.max(
                 roundUp((long) ((used - carry + 0.85 * remainingDemand) / kept), 10_000),
@@ -261,7 +264,7 @@ class DemoCashbackSeeder {
           baseRate(today, b.month().getYear()),
           b.carriedIn(),
           b.carriedOut(),
-          b.contingency(properties.contingencyRate()),
+          b.contingency(DEMO_CONTINGENCY_RATE),
           b.paid(),
           b.reserved(),
           b.month().equals(thisMonth) ? "ACTIVE" : "CLOSED");
@@ -340,7 +343,7 @@ class DemoCashbackSeeder {
           sumBetween(earnings, r.start().withDayOfMonth(1), r.start()) - reserved;
       long remaining =
           budget.allocated() + budget.carriedIn() - Math.max(0, paid) - reserved;
-      long contingency = budget.contingency(properties.contingencyRate());
+      long contingency = budget.contingency(DEMO_CONTINGENCY_RATE);
       double demand = recentDailyDemand(earnings, r.start());
       LocalDateTime changedAt = r.start().minusDays(1).atTime(17, 30);
       jdbc.update(
@@ -442,7 +445,7 @@ class DemoCashbackSeeder {
           money(mid * (1 + range)),
           money(mid * (1 - range)),
           budget.allocated() + budget.carriedIn() - sumBetween(earnings, day.withDayOfMonth(1), day),
-          budget.contingency(properties.contingencyRate()));
+          budget.contingency(DEMO_CONTINGENCY_RATE));
     }
   }
 

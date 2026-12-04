@@ -37,7 +37,7 @@ class CashbackBudgetCloseUnitTest {
 
   private CashbackMonthlyBudget budget(int year, int month) {
     return CashbackMonthlyBudget.create(
-        year, month, 1_000_000L, new BigDecimal("0.10"), new BigDecimal("0.03"));
+        year, month, 1_000_000L, 10, 50, new BigDecimal("0.03"));
   }
 
   // 목적: 월 예산이 없거나 이미 마감된 건은 아무것도 바꾸지 않고 넘어가는지 확인한다.

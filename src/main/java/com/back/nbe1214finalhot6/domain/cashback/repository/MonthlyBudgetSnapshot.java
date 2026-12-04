@@ -13,4 +13,7 @@ public interface MonthlyBudgetSnapshot {
 
   /** 대비금. 월 시작 시 확정한 값이다. */
   long getContingency();
+
+  /** 이 달의 긴급중단선 비율(대비금 대비 %). 이전에 만든 행은 50 이다. */
+  int getEmergencyPercent();
 }
