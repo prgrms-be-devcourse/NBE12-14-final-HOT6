@@ -92,6 +92,29 @@ class MerchantClosureCheckTest {
   }
 
   @Test
+  @DisplayName("해지 신청일 뒤에 결제가 일 정산에 반영됐어도 청산되지 않은 돈이 있어 AFTER 다")
+  void 신청일_뒤_결제() {
+    Long merchantId = saveClosedMerchant();
+    saveDaily(merchantId, DAY, 30_000, 0, 0);
+    savePaid(merchantId, 30_000);
+    // 신청 뒤에 결제 5,000원이 들어왔다
+    saveDaily(merchantId, DAY.plusDays(2), 5_000, 0, 0);
+
+    assertThat(check.check(CHECK_DATE).mismatches()).contains(ref(merchantId) + ":AFTER");
+  }
+
+  @Test
+  @DisplayName("신청일에 일 정산 장부가 없으면 갚을 부족분이 없는 것으로 보고 일치한다")
+  void 신청일_장부없음_부족분없음() {
+    Long merchantId = saveClosedMerchant();
+    saveDaily(merchantId, DAY.minusDays(1), 30_000, 0, 0);
+    savePaid(merchantId, 30_000);
+
+    assertThat(check.check(CHECK_DATE).mismatches())
+        .noneMatch(ref -> ref.startsWith(ref(merchantId) + ":"));
+  }
+
+  @Test
   @DisplayName("신청일 뒤에 부족분만 넘긴 행은 결제·취소가 없으므로 AFTER 가 아니다")
   void 신청일_뒤_이월만() {
     Long merchantId = saveClosingMerchant();
