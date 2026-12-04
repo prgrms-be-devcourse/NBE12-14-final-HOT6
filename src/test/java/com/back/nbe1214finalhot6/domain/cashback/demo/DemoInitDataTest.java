@@ -157,4 +157,21 @@ class DemoInitDataTest {
     assertThat(count("users")).isEqualTo(users);
     assertThat(count("cashback_earning")).isEqualTo(earnings);
   }
+
+  // 목적: 자정에 만들면 오늘 적립 시각이 지금보다 늦지 않게 지금으로 맞춰지는지(미래 시각의 적립이 없는지) 확인한다.
+  @org.junit.jupiter.api.Test
+  @DisplayName("자정에 만들어도 미래 시각의 적립은 없다")
+  void seedsAtMidnight_noFutureEarnings() {
+    ((MutableClock) clock)
+        .set(LocalDate.parse("2026-06-15").atStartOfDay().atZone(ZoneId.of("Asia/Seoul")).toInstant());
+
+    demo(true, PASSWORD, PIN).run(null);
+
+    assertThat(
+            jdbc.queryForObject(
+                "select count(*) from cashback_earning where requested_at > ?",
+                Long.class,
+                LocalDate.parse("2026-06-15").atStartOfDay()))
+        .isZero();
+  }
 }

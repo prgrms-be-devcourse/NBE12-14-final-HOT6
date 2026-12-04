@@ -25,17 +25,17 @@ class IncheonEumMonthlyData {
    */
   record Month(int days, long paymentTotal, String rateNote) {}
 
-  private final Map<YearMonth, Month> months = load();
+  private final Map<YearMonth, Month> months = load(PATH);
 
   Optional<Month> find(YearMonth month) {
     return Optional.ofNullable(months.get(month));
   }
 
-  private static Map<YearMonth, Month> load() {
+  static Map<YearMonth, Month> load(String path) {
     try (BufferedReader reader =
         new BufferedReader(
             new InputStreamReader(
-                new ClassPathResource(PATH).getInputStream(), StandardCharsets.UTF_8))) {
+                new ClassPathResource(path).getInputStream(), StandardCharsets.UTF_8))) {
       Map<YearMonth, Month> result = new HashMap<>();
       reader
           .lines()

@@ -1,5 +1,7 @@
 package com.back.nbe1214finalhot6.domain.cashback.controller;
 
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
@@ -9,6 +11,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.back.nbe1214finalhot6.common.config.SecurityConfig;
 import com.back.nbe1214finalhot6.common.response.PageResponse;
 import com.back.nbe1214finalhot6.domain.auth.jwt.JwtProvider;
+import com.back.nbe1214finalhot6.domain.cashback.dto.NoticeAdminResponse;
+import com.back.nbe1214finalhot6.domain.cashback.dto.NoticeUpdateRequest;
+import com.back.nbe1214finalhot6.domain.cashback.entity.NoticeStatus;
 import com.back.nbe1214finalhot6.domain.cashback.service.CashbackNoticeService;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
@@ -54,6 +59,24 @@ class CashbackNoticeAdminControllerTest {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"title\":\" \",\"content\":\"본문\",\"showOnHome\":false}"))
         .andExpect(status().isBadRequest());
+  }
+
+  // 목적: 올바른 제목과 본문으로 고치면 서비스 결과를 그대로 돌려주는지 확인한다.
+  @Test
+  @WithMockUser(roles = "ADMIN")
+  @DisplayName("운영자는 공지의 제목과 본문을 고친다")
+  void update_ok() throws Exception {
+    given(noticeService.update(eq(1L), any(NoticeUpdateRequest.class)))
+        .willReturn(new NoticeAdminResponse(null, NoticeStatus.PUBLISHED, true, null));
+
+    mockMvc
+        .perform(
+            patch("/api/admin/notices/1")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"title\":\"제목\",\"content\":\"본문\",\"showOnHome\":true}"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.data.status").value("PUBLISHED"))
+        .andExpect(jsonPath("$.data.showOnHome").value(true));
   }
 
   // 목적: 이용자 역할은 운영자 공지 API 를 쓸 수 없는지 확인한다.

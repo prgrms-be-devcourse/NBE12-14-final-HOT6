@@ -32,6 +32,19 @@ class CashbackPayoutSchedulerTest {
     verify(payoutService).runAndRecord(PayoutTrigger.SCHEDULED);
   }
 
+  // 목적: 지급이나 실패가 있었던 실행은 로그 분기를 타도 배치 호출은 한 번뿐이고 예외가 나지 않는지 확인한다.
+  @Test
+  @DisplayName("지급이나 실패가 있는 실행도 배치를 한 번만 호출한다")
+  void run_withPaidOrFailed_callsPayoutOnce() {
+    CashbackPayoutService payoutService = mock(CashbackPayoutService.class);
+    given(payoutService.runAndRecord(PayoutTrigger.SCHEDULED))
+        .willReturn(new PayoutRunResponse(2, 1, 1));
+
+    new CashbackPayoutScheduler(payoutService).run();
+
+    verify(payoutService).runAndRecord(PayoutTrigger.SCHEDULED);
+  }
+
   // 목적: 설정으로 스케줄러를 끄면 빈이 등록되지 않아 테스트 중 배치가 저절로 돌지 않는지 확인한다.
   @Test
   @DisplayName("스케줄러를 끄면 빈이 등록되지 않는다")
