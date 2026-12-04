@@ -109,7 +109,7 @@ public class CashbackForecastService {
     }
 
     long limit = settingService.getLong(SettingKey.CASHBACK_USER_MONTHLY_LIMIT);
-    long guaranteedUsers = limit <= 0 ? 0L : Math.max(0L, remaining) / limit;
+    long guaranteedUsers = Math.max(0L, remaining) / Math.max(1L, limit); // 한도는 설정에서 1 이상이다(0 으로 나누지 않게 막는다)
     return new ForecastResponse(
         year,
         month,
@@ -161,7 +161,8 @@ public class CashbackForecastService {
         .map(
             day -> {
               BigDecimal rate = rates.schedule().dayRate(day, rates.base());
-              if (rate == null || rates.current() == null || rates.current().signum() == 0) {
+              // 그날 요율이 있으면 월 기본 요율이 있고, 그러면 지금 요율도 항상 있다
+              if (rate == null || rates.current().signum() == 0) {
                 return dailyDemand;
               }
               return dailyDemand.multiply(rate).divide(rates.current(), 10, RoundingMode.HALF_UP);
