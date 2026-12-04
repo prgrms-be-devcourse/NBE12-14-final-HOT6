@@ -2,7 +2,9 @@ package com.back.nbe1214finalhot6.domain.auth;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.atLeast;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.verify;
@@ -16,6 +18,7 @@ import com.back.nbe1214finalhot6.domain.auth.entity.User;
 import com.back.nbe1214finalhot6.domain.auth.entity.UserRole;
 import com.back.nbe1214finalhot6.domain.auth.exception.AuthErrorCode;
 import com.back.nbe1214finalhot6.domain.auth.repository.UserRepository;
+import com.back.nbe1214finalhot6.domain.auth.service.SignupEmailCodePurgeScheduler;
 import com.back.nbe1214finalhot6.domain.auth.service.SignupEmailCodeService;
 import com.back.nbe1214finalhot6.support.IntegrationTest;
 import com.back.nbe1214finalhot6.support.MutableClock;
@@ -48,8 +51,10 @@ import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mail.MailSendException;
 import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
@@ -68,7 +73,9 @@ class SignupEmailFlowTest {
   @Autowired MutableClock clock;
   @Autowired SignupEmailCodeService emailCodes;
   @Autowired UserRepository userRepository;
+  @Autowired SignupEmailCodePurgeScheduler purgeScheduler;
   @MockitoBean JavaMailSender mailSender;
+  @MockitoSpyBean PasswordEncoder passwordEncoder;
 
   @BeforeEach
   void setUp() {
@@ -213,6 +220,38 @@ class SignupEmailFlowTest {
 
     clock.advance(Duration.ofMinutes(25));
     assertThat(emailCodes.purgeExpired()).isOne();
+    assertThat(count("signup_email_code")).isZero();
+  }
+
+  // 번호를 비교하는 동안 다른 요청이 번호를 새로 받은 상황. 비교를 통과해도 옛 번호로는 토큰을 주지 않아야 한다
+  @Test
+  @DisplayName("확인하는 사이에 인증번호가 바뀌면 AUTH-011 이고 토큰을 주지 않는다")
+  void codeChangedWhileVerifying() throws Exception {
+    sendCode("users", EMAIL).andExpect(status().isOk());
+    String code = lastCode();
+    doAnswer(
+            call -> {
+              Object matched = call.callRealMethod();
+              jdbcTemplate.update("update signup_email_code set code_hash = 'renewed'");
+              return matched;
+            })
+        .when(passwordEncoder)
+        .matches(any(CharSequence.class), anyString());
+
+    assertError(verifyCode(EMAIL, code), 400, "AUTH-011");
+    assertThat(column("token_hash")).isNull();
+  }
+
+  @Test
+  @DisplayName("정리 스케줄러는 만료된 인증 기록을 지우고, 지울 것이 없어도 끝난다")
+  void purgeScheduler() throws Exception {
+    sendCode("users", EMAIL).andExpect(status().isOk());
+
+    purgeScheduler.purge();
+    assertThat(count("signup_email_code")).isOne();
+
+    clock.advance(Duration.ofMinutes(5));
+    purgeScheduler.purge();
     assertThat(count("signup_email_code")).isZero();
   }
 
