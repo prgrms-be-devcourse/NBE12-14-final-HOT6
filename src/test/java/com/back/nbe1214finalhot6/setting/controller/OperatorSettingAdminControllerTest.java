@@ -258,4 +258,21 @@ class OperatorSettingAdminControllerTest {
         .perform(delete("/api/admin/settings/" + KEY + "/schedule"))
         .andExpect(status().isForbidden());
   }
+
+  // 목적: 공지를 쓰지 않는 키(대비금·긴급중단선)는 공지 없이 바꾸고 되돌릴 수 있고, 서비스에는 공지 null 이 넘어가는지 확인한다.
+  @Test
+  @DisplayName("대비금·긴급중단선은 공지 없이 변경과 되돌리기가 된다")
+  void percentKey_withoutNotice() throws Exception {
+    String key = "CASHBACK_CONTINGENCY_PERCENT";
+    given(settingService.put(key, 20L, null)).willReturn(operatorValue(20L));
+    given(settingService.reset(key, null)).willReturn(operatorValue(10L));
+
+    mockMvc
+        .perform(
+            put("/api/admin/settings/" + key)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"value\": 20}"))
+        .andExpect(status().isOk());
+    mockMvc.perform(delete("/api/admin/settings/" + key)).andExpect(status().isOk());
+  }
 }

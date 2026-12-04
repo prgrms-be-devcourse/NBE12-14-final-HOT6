@@ -96,6 +96,7 @@ public class OperatorSettingAdminService {
   public SettingResponse put(String keyName, long value, SettingNoticeRequest notice) {
     SettingKey key = SettingKey.from(keyName);
     key.validate(value);
+    requireNoticeAllowed(key, notice);
     applyDueSchedule(key);
     requireNoSchedule(key);
     OperatorSetting stored = settingRepository.findWithLockBySettingKey(key).orElse(null);
@@ -133,6 +134,7 @@ public class OperatorSettingAdminService {
   @Transactional
   public SettingResponse reset(String keyName, SettingNoticeRequest notice) {
     SettingKey key = SettingKey.from(keyName);
+    requireNoticeAllowed(key, notice);
     applyDueSchedule(key);
     requireNoSchedule(key);
     OperatorSetting stored = settingRepository.findWithLockBySettingKey(key).orElse(null);
@@ -159,6 +161,10 @@ public class OperatorSettingAdminService {
   @Transactional
   public SettingResponse schedule(String keyName, SettingScheduleRequest request) {
     SettingKey key = SettingKey.from(keyName);
+    if (!key.schedulable()) {
+      throw new BusinessException(
+          SettingErrorCode.INVALID_SETTING, key.description() + "은(는) 날짜 예약을 쓰지 않습니다");
+    }
     if (request.value() != null) {
       key.validate(request.value());
     }
@@ -202,6 +208,14 @@ public class OperatorSettingAdminService {
       notifier.withdraw(schedule.getNoticeId());
     }
     return response(key, settingRepository.findById(key).orElse(null));
+  }
+
+  // 공지를 쓰지 않는 키는 공지가 함께 오면 거절한다
+  private void requireNoticeAllowed(SettingKey key, SettingNoticeRequest notice) {
+    if (notice != null && !key.schedulable()) {
+      throw new BusinessException(
+          SettingErrorCode.INVALID_SETTING, key.description() + "은(는) 변경 공지를 쓰지 않습니다");
+    }
   }
 
   private void requireNoSchedule(SettingKey key) {

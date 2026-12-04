@@ -34,6 +34,24 @@ class SettingKeyTest {
 
     assertThat(SettingKey.WALLET_MONTHLY_CHARGE_LIMIT.defaultValue()).isEqualTo(1_000_000L);
     assertThat(SettingKey.WALLET_MONTHLY_CHARGE_LIMIT.hardMax()).isEqualTo(1_000_000L);
+
+    assertThat(SettingKey.CASHBACK_CONTINGENCY_PERCENT.defaultValue()).isEqualTo(10L);
+    assertThat(SettingKey.CASHBACK_CONTINGENCY_PERCENT.minValue()).isEqualTo(1L);
+    assertThat(SettingKey.CASHBACK_CONTINGENCY_PERCENT.hardMax()).isEqualTo(30L);
+    assertThat(SettingKey.CASHBACK_EMERGENCY_PERCENT.defaultValue()).isEqualTo(50L);
+    assertThat(SettingKey.CASHBACK_EMERGENCY_PERCENT.minValue()).isEqualTo(1L);
+    assertThat(SettingKey.CASHBACK_EMERGENCY_PERCENT.hardMax()).isEqualTo(50L);
+  }
+
+  // 목적: 대비금·긴급중단선만 공지·날짜 예약을 쓰지 않는 키로 정의되어 있는지 확인한다.
+  @Test
+  @DisplayName("공지·예약을 쓰지 않는 키는 대비금·긴급중단선뿐이다")
+  void schedulable_onlyPercentKeysAreFalse() {
+    assertThat(SettingKey.CASHBACK_CONTINGENCY_PERCENT.schedulable()).isFalse();
+    assertThat(SettingKey.CASHBACK_EMERGENCY_PERCENT.schedulable()).isFalse();
+    assertThat(SettingKey.CASHBACK_USER_MONTHLY_LIMIT.schedulable()).isTrue();
+    assertThat(SettingKey.WALLET_HOLDING_LIMIT.schedulable()).isTrue();
+    assertThat(SettingKey.WALLET_MONTHLY_CHARGE_LIMIT.schedulable()).isTrue();
   }
 
   // 목적: 최솟값 미만과 하드 상한 초과는 SET-001 로 거부하고, 경계값(최솟값, 상한과 같은 값)은 허용하는지 확인한다.
