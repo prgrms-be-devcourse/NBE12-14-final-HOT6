@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { getBudgetSeries, getCashbackRules, md, type Forecast } from "@/lib/adminApi";
+import { getBudgetSeries, md, type Forecast } from "@/lib/adminApi";
 import EmergencyMargin from "@/components/EmergencyMargin";
 import { riskOf } from "@/lib/risk";
 import { won } from "@/lib/format";
@@ -42,14 +42,14 @@ export function ForecastInputs({ forecast: f }: { forecast: Forecast }) {
 }
 
 // 소진 예측: 이번 달 실제 남은 예산에 빠름·중앙·느림 예상 선을 이어 월말까지 보여 준다
-export default function ForecastChart({ forecast: f }: { forecast: Forecast }) {
+// emergencyRatio: 이 달 월 예산에 저장된 긴급중단선 비율(대비금 대비). 없으면 선을 그리지 않는다
+export default function ForecastChart({ forecast: f, emergencyRatio }: { forecast: Forecast; emergencyRatio: number | null }) {
   const asOf = f.assumptions.asOf;
   const monthStart = `${asOf.slice(0, 8)}01`;
   const series = useLoad(() => getBudgetSeries(monthStart, asOf), [monthStart, asOf]);
   const svgRef = useRef<SVGSVGElement>(null);
-  const rules = useLoad(() => getCashbackRules(), []);
-  // 긴급 중단선. 설정값을 못 불러오면 선을 그리지 않는다
-  const stop = rules.data ? f.contingencyAmount * rules.data.emergencyRatio : null;
+  // 긴급 중단선. 이 달의 저장값을 모르면 선을 그리지 않는다
+  const stop = emergencyRatio != null ? f.contingencyAmount * emergencyRatio : null;
   const noticeDate = f.mid.noticeLineDate;
   // 중앙 예상으로 긴급 중단선까지 남은 날 수. 월말까지 도달하지 않으면 null
   const stopIndex = stop == null ? -1 : f.points.findIndex((p) => p.midRemaining <= stop);
@@ -163,7 +163,7 @@ export default function ForecastChart({ forecast: f }: { forecast: Forecast }) {
         )}
       </svg>
 
-      {rules.data && <EmergencyMargin remaining={f.remainingAmount} contingency={f.contingencyAmount} emergencyRatio={rules.data.emergencyRatio} daysToStop={daysToStop} />}
+      {emergencyRatio != null && <EmergencyMargin remaining={f.remainingAmount} contingency={f.contingencyAmount} emergencyRatio={emergencyRatio} daysToStop={daysToStop} />}
 
       <dl className="grid gap-3 sm:grid-cols-3">
         {([
