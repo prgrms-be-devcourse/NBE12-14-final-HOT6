@@ -122,7 +122,7 @@ function PolicyBody() {
         ) : !budget.data || !rules || !forecast.data ? (
           <p className="note rounded-lg bg-amber-50 px-3 py-3 text-amber-800">{month}월 예산이 아직 배정되지 않았어요. <Link href="/admin/budget?tab=plan" className="font-bold underline">예산 관리</Link>에서 이번 달을 배정하면 요율 시뮬레이션을 볼 수 있어요.</p>
         ) : (
-          <RateSimulator rate={rate} onRate={setRate} budget={budget.data} points={monthSeries?.points ?? []} today={today} daysInMonth={daysInMonth} currentRate={currentRate ?? 0} schedule={dailyRates(policies.data ?? [], year, month, baseRate ?? 0)} remaining={forecast.data.remainingAmount} dailyDemand={forecast.data.mid.dailyDemand} noticeDays={rules.noticeDays} emergencyRatio={rules.emergencyRatio} />
+          <RateSimulator rate={rate} onRate={setRate} budget={budget.data} points={monthSeries?.points ?? []} today={today} daysInMonth={daysInMonth} currentRate={currentRate ?? 0} schedule={dailyRates(policies.data ?? [], year, month, baseRate ?? 0)} remaining={forecast.data.remainingAmount} dailyDemand={forecast.data.mid.dailyDemand} noticeDays={rules.noticeDays} emergencyRatio={budget.data.emergencyPercent / 100} />
         )}
       </section>
 

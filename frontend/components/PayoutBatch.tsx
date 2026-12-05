@@ -81,7 +81,10 @@ export default function PayoutBatch({ onRan }: { onRan: () => void }) {
       </section>
 
       <section className="card overflow-x-auto !p-5">
-        <h2 className="mb-2 text-lg font-bold">실행 기록</h2>
+        <div className="mb-2 flex items-center gap-2">
+          <h2 className="text-lg font-bold">실행 기록</h2>
+          <HelpNote label="실행 기록"><HelpList items={["줄을 누르면 처리한 적립과 실패 사유를 봄", "자동 실행은 지급이나 실패가 있었던 것만 남음"]} /></HelpNote>
+        </div>
         {runs.error && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-[13px] font-medium text-red-600">{runs.error}</p>}
         {!data && runs.loading && <p role="status" className="note">실행 기록을 불러오는 중…</p>}
         {data && data.content.length === 0 && <p className="note">아직 실행 기록이 없어요.</p>}
@@ -105,7 +108,6 @@ export default function PayoutBatch({ onRan }: { onRan: () => void }) {
           </table>
         )}
         {data && <Pager page={page} totalPages={data.totalPages} onChange={setPage} />}
-        <p className="note mt-2">줄을 누르면 처리한 적립과 실패 사유를 볼 수 있어요. 자동 실행은 지급이나 실패가 있었던 것만 남아요.</p>
       </section>
 
       {selected != null && <PayoutRunModal runId={selected} onClose={close} />}

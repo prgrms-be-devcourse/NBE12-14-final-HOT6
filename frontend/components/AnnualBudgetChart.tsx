@@ -17,19 +17,21 @@ const shortWon = (n: number) => (n < 10_000 ? `${Math.round(n).toLocaleString("k
 const budgetOf = (m: AnnualOverviewMonth) => m.allocatedAmount + m.carriedInAmount - m.carriedOutAmount;
 const spendOf = (m: AnnualOverviewMonth) => m.paidAmount + m.reservedAmount + (m.forecastAmount ?? 0);
 
-// 예상 소모를 못 냈으면 왜인지 알려 준다
+// 예상 소모를 못 냈으면 왜인지 도움말에 적는다
 function forecastNote(d: AnnualOverview) {
   const base = `${d.baseMonth.slice(0, 4)}년 ${Number(d.baseMonth.slice(5))}월`;
-  if (d.forecastStatus === "NO_BASE_SPEND") return `직전에 끝난 ${base}의 소모가 없어 다음 달부터의 예상 소모와 부족은 표시하지 않아요.`;
-  if (d.forecastStatus === "NO_RATIO") return "12달 자료가 모두 있는 지난 해가 없어 다음 달부터의 예상 소모와 부족은 표시하지 않아요.";
+  if (d.forecastStatus === "NO_BASE_SPEND") return `${base} 소모가 없어 다음 달부터의 예상 소모·부족은 표시 안 함`;
+  if (d.forecastStatus === "NO_RATIO") return "12달 자료가 있는 지난 해가 없어 다음 달부터의 예상 소모·부족은 표시 안 함";
   return "";
 }
 
 // 예상 소모와 부족의 계산 방법
-function ForecastHelp({ data: d }: { data: AnnualOverview }) {
+function ForecastHelp({ data: d, hasPlanned }: { data: AnnualOverview; hasPlanned: boolean }) {
   const base = `${Number(d.baseMonth.slice(5))}월`;
   return (
     <HelpList items={[
+      d.forecastStatus !== "AVAILABLE" && forecastNote(d),
+      hasPlanned && "배정 예정: 연 예산에서 배정한 금액을 뺀 나머지를 미배정 달에 예측 지표 비율로 나눈 참고값. 배정을 저장해야 적용",
       "이번 달: 소진 예측(중앙)의 내일~월말 합계",
       d.forecastStatus === "AVAILABLE" && `다음 달부터: ${base} 소모 ${won(d.baseAmount)} × 달 흐름 비율${d.baseRate != null ? ` × 요율 비율(그 달 평균 ÷ ${base} 평균 ${pctText(d.baseRate)})` : ""}`,
       "예약·달 중 인하 반영",
@@ -72,7 +74,7 @@ export default function AnnualBudgetChart({ year, planned }: { year: number; pla
     <section className="card space-y-3 !p-5" aria-label="월별 예산 집행">
       <div className="flex flex-wrap items-center gap-2">
         <h3 className="font-bold">{year}년 월별 예산 집행</h3>
-        {data && <HelpNote label="예상 소모"><ForecastHelp data={data} /></HelpNote>}
+        {data && <HelpNote label="예상 소모"><ForecastHelp data={data} hasPlanned={hasPlanned} /></HelpNote>}
       </div>
       {load.error && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-[13px] font-medium text-red-600">{load.error}</p>}
       {!data && load.loading && <p role="status" className="note">불러오는 중…</p>}
@@ -162,8 +164,6 @@ export default function AnnualBudgetChart({ year, planned }: { year: number; pla
               </table>
             </div>
           </details>
-          {data.forecastStatus !== "AVAILABLE" && <p className="note">{forecastNote(data)}</p>}
-          {hasPlanned && <p className="note">배정 예정은 연 예산에서 배정한 금액을 뺀 나머지를 미배정 달에 예측 지표 비율로 나눈 참고값이에요. 아래에서 배정을 저장해야 적용돼요.</p>}
         </>
       )}
     </section>

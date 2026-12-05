@@ -9,6 +9,7 @@ export type MonthlyBudget = {
   budgetYear: number; budgetMonth: number; allocatedAmount: number; carriedInAmount: number; carriedOutAmount: number;
   reservedAmount: number; paidAmount: number; contingencyAmount: number; remainingAmount: number;
   usedRate: number; remainingRate: number; warning: BudgetWarning; baseRate: number | null; status: BudgetStatus;
+  emergencyPercent: number; // 그 달의 긴급중단선 비율(대비금 대비 %). 월 배정 때 정해 저장한다 (#499)
 };
 // 요율을 인하한 시점의 예산과 예측. 그 달 예산이 없었으면 직전 요율만 있다
 export type PolicyBasis = {
@@ -66,17 +67,20 @@ export const getPayoutRuns = (page = 0, size = 20) => api<PageResponse<PayoutRun
 export const getPayoutRun = (runId: number) => api<PayoutRunDetail>(`${BASE}/payouts/runs/${runId}`);
 export const runPayouts = () => api<PayoutRunResult>(`${BASE}/payouts/run`, { method: "POST" });
 // 운영자 설정 한도 (월 적립 한도, 지갑 보유·월 충전 한도). 범위와 기본값은 서버가 알려 준다
-export type SettingKey = "CASHBACK_USER_MONTHLY_LIMIT" | "WALLET_HOLDING_LIMIT" | "WALLET_MONTHLY_CHARGE_LIMIT";
+export type SettingKey =
+  | "CASHBACK_USER_MONTHLY_LIMIT" | "WALLET_HOLDING_LIMIT" | "WALLET_MONTHLY_CHARGE_LIMIT"
+  | "CASHBACK_CONTINGENCY_PERCENT" | "CASHBACK_EMERGENCY_PERCENT"; // 뒤의 둘은 % 값이고 공지·예약 없이 바로 바꾼다 (#499)
 export type OperatorSetting = {
   key: SettingKey; description: string; value: number; source: "DEFAULT" | "OPERATOR";
   defaultValue: number; minValue: number; hardMax: number | null; updatedAt: string | null;
+  schedulable: boolean; // false 면 공지·날짜 예약 없이 바로 바꾸기만 한다
   scheduled?: { value: number; reset: boolean; effectiveDate: string; noticeId: number | null } | null; // 대기 중인 예약 (#265)
 };
 export const getSettings = () => api<OperatorSetting[]>("/admin/settings");
 // 한도를 바꾸면서 알리는 공지
 export type SettingNotice = { title: string; content: string; showOnHome: boolean; homeUntil: string | null };
-export const updateSetting = (key: SettingKey, value: number, notice: SettingNotice) => api<OperatorSetting>(`/admin/settings/${key}`, { method: "PUT", body: { value, notice } });
-export const resetSetting = (key: SettingKey, notice: SettingNotice) => api<OperatorSetting>(`/admin/settings/${key}`, { method: "DELETE", body: { notice } });
+export const updateSetting = (key: SettingKey, value: number, notice: SettingNotice | null) => api<OperatorSetting>(`/admin/settings/${key}`, { method: "PUT", body: notice ? { value, notice } : { value } });
+export const resetSetting = (key: SettingKey, notice: SettingNotice | null) => api<OperatorSetting>(`/admin/settings/${key}`, { method: "DELETE", body: notice ? { notice } : undefined });
 // 적용일 00:00 부터 새 값을 쓴다. value 가 null 이면 기본값으로 되돌리는 예약
 export const scheduleSetting = (key: SettingKey, body: { value: number | null; effectiveDate: string; notice: SettingNotice }) => api<OperatorSetting>(`/admin/settings/${key}/schedule`, { method: "POST", body });
 export const cancelSchedule = (key: SettingKey) => api<OperatorSetting>(`/admin/settings/${key}/schedule`, { method: "DELETE" });

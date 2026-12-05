@@ -10,7 +10,7 @@ import { ApiError } from "@/lib/api";
 import {
   getAdminNotices, getAnnualBudget, getForecast, getMonthlyBudget, getPayoutStatus, getPolicies, getSettings, STATUS_TEXT, thisYearMonth,
 } from "@/lib/adminApi";
-import { LIMIT_NAME, mmdd, pctText } from "@/lib/cashbackApi";
+import { LIMIT_NAME, mmdd, pctText, settingValueText } from "@/lib/cashbackApi";
 import { ymd } from "@/lib/dates";
 import { won } from "@/lib/format";
 import { useLoad } from "@/lib/useLoad";
@@ -141,8 +141,8 @@ export default function AdminDashboardPage() {
             {settings.data?.map((s) => (
               <tr key={s.key}>
                 <td>{LIMIT_NAME[s.key] ?? s.description}</td>
-                <td className="font-bold tabular-nums">{won(s.value)}</td>
-                <td className="tabular-nums">{s.scheduled ? `${mmdd(s.scheduled.effectiveDate)}부터 ${won(s.scheduled.value)}` : "-"}</td>
+                <td className="font-bold tabular-nums">{settingValueText(s.key, s.value)}</td>
+                <td className="tabular-nums">{s.scheduled ? `${mmdd(s.scheduled.effectiveDate)}부터 ${settingValueText(s.key, s.scheduled.value)}` : "-"}</td>
               </tr>
             ))}
           </tbody>
@@ -159,7 +159,7 @@ export default function AdminDashboardPage() {
           )}
         </div>
         {forecast.error && <p className="note">{forecast.error}</p>}
-        {f && <ForecastChart forecast={f} />}
+        {f && <ForecastChart forecast={f} emergencyRatio={b ? b.emergencyPercent / 100 : null} />}
         <SameMonthReference />
         <ForecastAccuracyTable />
       </section>

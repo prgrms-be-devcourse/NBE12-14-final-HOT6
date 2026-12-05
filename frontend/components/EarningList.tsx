@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import HelpNote, { HelpList } from "@/components/HelpNote";
 import Pager from "@/components/Pager";
 import { getAdminEarnings, type EarningFilter } from "@/lib/adminApi";
 import { EXCLUSION_TEXT, pctText, STATUS_BADGE, STATUS_LABEL, type EarningStatus } from "@/lib/cashbackApi";
@@ -64,7 +65,10 @@ export default function EarningList({ refresh }: { refresh: number }) {
       </form>
 
       <section className="card overflow-x-auto !p-5">
-        <h2 className="mb-2 text-lg font-bold">조회 결과 {data && <span className="note">{data.totalElements.toLocaleString("ko-KR")}건</span>}</h2>
+        <div className="mb-2 flex items-center gap-2">
+          <h2 className="text-lg font-bold">조회 결과 {data && <span className="note">{data.totalElements.toLocaleString("ko-KR")}건</span>}</h2>
+          <HelpNote label="조회 결과"><HelpList items={["지갑 번호를 누르면 그 지갑의 적립만 봄", "접수일은 결제를 접수한 날"]} /></HelpNote>
+        </div>
         {load.error && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-[13px] font-medium text-red-600">{load.error}</p>}
         {load.loading && <p role="status" className="note">적립 내역을 불러오는 중…</p>}
         {!load.loading && data && data.content.length === 0 && <p className="note">조건에 맞는 적립이 없어요.</p>}
@@ -95,7 +99,6 @@ export default function EarningList({ refresh }: { refresh: number }) {
           </table>
         )}
         {data && <Pager page={page} totalPages={data.totalPages} onChange={(next) => apply(filter, next)} />}
-        <p className="note mt-2">지갑 번호를 누르면 그 지갑의 적립만 볼 수 있어요. 접수일은 결제를 접수한 날이에요.</p>
       </section>
     </div>
   );

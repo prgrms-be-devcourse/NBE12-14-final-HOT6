@@ -1,10 +1,10 @@
 "use client";
 
 import { Fragment, useState } from "react";
+import HelpNote, { HelpList } from "@/components/HelpNote";
 import PolicyBasisDetail from "@/components/PolicyBasisDetail";
 import { getPolicyHistory, getSettingHistory, type PolicyHistory } from "@/lib/adminApi";
-import { LIMIT_NAME, pctText } from "@/lib/cashbackApi";
-import { won } from "@/lib/format";
+import { LIMIT_NAME, pctText, settingValueText } from "@/lib/cashbackApi";
 import { useLoad } from "@/lib/useLoad";
 
 const SIZE = 20;
@@ -30,7 +30,7 @@ export default function PolicyHistoryTable() {
       })),
       ...limits.content.map((h): Row => ({
         id: `limit-${h.historyId}`, kind: "limit", at: h.changedAt, item: LIMIT_NAME[h.key] ?? h.description,
-        change: `${won(h.previousValue)} → ${won(h.value)}`, from: h.changedAt, memo: h.reset ? "기본값으로 되돌림" : "한도 변경",
+        change: `${settingValueText(h.key, h.previousValue)} → ${settingValueText(h.key, h.value)}`, from: h.changedAt, memo: h.reset ? "기본값으로 되돌림" : "한도 변경",
       })),
     ];
     return rows.sort((a, b) => b.at.localeCompare(a.at));
@@ -44,6 +44,7 @@ export default function PolicyHistoryTable() {
         {FILTERS.map((f) => (
           <button key={f.id} type="button" aria-pressed={filter === f.id} onClick={() => setFilter(f.id)} className={`chip ${filter === f.id ? "chip-on" : ""}`}>{f.label}</button>
         ))}
+        <span className="flex items-center"><HelpNote label="변경 이력"><HelpList items={[`최근 ${SIZE}건까지 보여 줌`, "예약한 변경은 적용된 뒤에 나타남"]} /></HelpNote></span>
       </div>
       {load.error && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-[13px] font-medium text-red-600">{load.error}</p>}
       {!load.data && load.loading && <p role="status" className="note">변경 이력을 불러오는 중…</p>}
@@ -76,7 +77,6 @@ export default function PolicyHistoryTable() {
           </tbody>
         </table>
       )}
-      <p className="note">최근 {SIZE}건까지 보여 줘요. 예약한 변경은 적용된 뒤에 나타나요.</p>
     </section>
   );
 }

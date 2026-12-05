@@ -44,7 +44,11 @@ export const NOTICE_BADGE: Record<NoticeType, string> = {
 };
 export const LIMIT_NAME: Record<string, string> = {
   CASHBACK_USER_MONTHLY_LIMIT: "월 적립 한도", WALLET_HOLDING_LIMIT: "지갑 보유 한도", WALLET_MONTHLY_CHARGE_LIMIT: "월 충전 한도",
+  CASHBACK_CONTINGENCY_PERCENT: "대비금 비율", CASHBACK_EMERGENCY_PERCENT: "긴급중단선 비율",
 };
+// 값이 원이 아니라 %인 설정
+export const PERCENT_SETTINGS: string[] = ["CASHBACK_CONTINGENCY_PERCENT", "CASHBACK_EMERGENCY_PERCENT"];
+export const settingValueText = (key: string, value: number) => (PERCENT_SETTINGS.includes(key) ? `${value}%` : won(value));
 
 // 공지가 알리는 값의 변화(요율 또는 한도). 변화가 없는 공지는 null
 export function noticeChange(n: Notice): { name: string; from: string; to: string } | null {
