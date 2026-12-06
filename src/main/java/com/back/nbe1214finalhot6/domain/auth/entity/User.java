@@ -19,7 +19,7 @@ import org.hibernate.annotations.CreationTimestamp;
 @Entity
 @Table(
     name = "users",
-    // 이메일·전화번호의 중복 제약(활동 중인 계정끼리, 계정 종류별)은 부분 유니크 인덱스라 schema.sql 에서 만든다.
+    // 이메일·전화번호의 중복 제약(활동 중인 계정끼리, 계정 종류별)은 부분 유니크 인덱스라 마이그레이션 파일(db/migration)에서 만든다.
     // 아래는 로그인·가입 중복 확인(email, phone)과 재가입 제한 확인(비교값)이 쓰는 인덱스다
     indexes = {
       @Index(name = "idx_users_email", columnList = "email"),

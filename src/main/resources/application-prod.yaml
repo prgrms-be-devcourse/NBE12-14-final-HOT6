@@ -2,10 +2,9 @@ spring:
   datasource:
     # 기본 설정의 로컬용 비밀번호로 조용히 대체되지 않도록 기본값을 두지 않는다.
     password: ${DB_PASSWORD}
-  jpa:
-    hibernate:
-      # TODO: 마이그레이션 도구(Flyway 등)를 도입하면 validate 로 변경한다.
-      ddl-auto: update
+  # 운영 DB 를 통째로 지우는 Flyway clean 은 운영에서 절대 쓰지 않는다(기본값이지만 명시한다)
+  flyway:
+    clean-disabled: true
 
 server:
   forward-headers-strategy: framework
