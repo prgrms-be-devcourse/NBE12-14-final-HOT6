@@ -6,7 +6,7 @@ import BudgetGauge from "@/components/BudgetGauge";
 import ConfirmButton from "@/components/ConfirmButton";
 import EmergencyMargin from "@/components/EmergencyMargin";
 import TitleSelect from "@/components/TitleSelect";
-import { getCashbackRules, listMonthlyBudgets, thisYearMonth, transferBudget } from "@/lib/adminApi";
+import { listMonthlyBudgets, thisYearMonth, transferBudget } from "@/lib/adminApi";
 import { won } from "@/lib/format";
 import { useLoad } from "@/lib/useLoad";
 
@@ -14,11 +14,11 @@ const digits = (v: string) => Number(v.replace(/\D/g, "")) || 0;
 
 type Props = { year: number; thisMonth: number; onFlash: (message: string) => void; onChanged: () => void };
 
-// 고른 달의 예산 현황과 남은 예산 이월
-export default function MonthBudget({ year, thisMonth, onFlash, onChanged }: Props) {
-  const load = useLoad(() => listMonthlyBudgets(year), [year]);
+// 고른 달의 예산 현황과 남은 예산 이월. 연도와 달을 따로 고른다
+export default function MonthBudget({ year: thisYear, thisMonth, onFlash, onChanged }: Props) {
+  const [year, setYear] = useState(thisYear);
   const [month, setMonth] = useState(thisMonth);
-  const rules = useLoad(() => getCashbackRules(), []);
+  const load = useLoad(() => listMonthlyBudgets(year), [year]);
   const now = thisYearMonth();
   const [moveAmount, setMoveAmount] = useState(0);
 
@@ -37,11 +37,17 @@ export default function MonthBudget({ year, thisMonth, onFlash, onChanged }: Pro
 
   return (
     <section className="card space-y-3 !p-5" aria-label={`${month}월 예산`}>
-      <h2 className="flex">
+      <h2 className="flex items-center gap-1">
+        <TitleSelect
+          label="보는 연도"
+          value={year}
+          options={[thisYear - 1, thisYear, thisYear + 1].map((y) => ({ value: y, text: `${y}년` }))}
+          onChange={(y) => { setYear(y); setMoveAmount(0); }}
+        />
         <TitleSelect
           label="보는 달"
           value={month}
-          options={Array.from({ length: 12 }, (_, i) => ({ value: i + 1, text: `${year}년 ${i + 1}월` }))}
+          options={Array.from({ length: 12 }, (_, i) => ({ value: i + 1, text: `${i + 1}월` }))}
           onChange={(m) => { setMonth(m); setMoveAmount(0); }}
         />
       </h2>
@@ -62,7 +68,7 @@ export default function MonthBudget({ year, thisMonth, onFlash, onChanged }: Pro
       {cur && (
         <>
           <BudgetGauge total={total} paid={cur.paidAmount} reserved={cur.reservedAmount} remaining={left} contingency={cur.contingencyAmount} />
-          {rules.data && year === now.year && month === now.month && <EmergencyMargin remaining={left} contingency={cur.contingencyAmount} emergencyRatio={rules.data.emergencyRatio} />}
+          {year === now.year && month === now.month && <EmergencyMargin remaining={left} contingency={cur.contingencyAmount} emergencyRatio={cur.emergencyPercent / 100} />}
           {left < 0 && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-[13px] font-medium text-red-600">배정이 부족해요.</p>}
           <div className="flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3 text-sm">
             <span className="text-slate-600">남은 예산을 다음 달로</span>

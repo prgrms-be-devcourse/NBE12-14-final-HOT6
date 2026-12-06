@@ -3,7 +3,7 @@ import { won } from "@/lib/format";
 type Props = {
   remaining: number; // 이번 달 남은 예산
   contingency: number; // 대비금
-  emergencyRatio: number; // 긴급 중단선 = 대비금 × 비율(서버 설정)
+  emergencyRatio: number; // 긴급 중단선 = 대비금 × 비율(그 달 월 예산에 저장된 값)
   daysToStop?: number | null; // 소진 예측(중앙)으로 긴급 중단선까지 남은 날 수. null 이면 월말까지 도달하지 않는다. 안 주면 보이지 않는다
 };
 

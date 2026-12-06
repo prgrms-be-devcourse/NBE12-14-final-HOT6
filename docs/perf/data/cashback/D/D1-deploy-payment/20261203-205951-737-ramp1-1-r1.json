@@ -1,0 +1,108 @@
+{
+  "scenario": "D1-deploy-payment",
+  "label": "ramp1-1-r1",
+  "description": "배포 서버 결제 시험(S1): 도착률 1건/초를 2초씩, 계획 결제 2건, 건당 1000원.",
+  "focus": "중점: 업무 실패·시스템 실패 0건, 단계별 p99 3초, 상한(300건·5/s·20분·30만 원) 준수. 결과 수치는 점검 뒤 담당자 대사와 함께 해석.",
+  "environment": {
+    "commit": "481f3954",
+    "dirty": false,
+    "postgresVersion": "17.12 (Debian 17.12-1.pgdg13+1)",
+    "poolSize": 10,
+    "executedAt": "2026-12-03T20:59:51.737",
+    "javaVersion": "21.0.12.1",
+    "cpus": 2
+  },
+  "conditions": {
+    "users": 10,
+    "amount": 1000,
+    "variant": "",
+    "rates": [
+      1
+    ],
+    "stepSec": [
+      2
+    ],
+    "round": 1,
+    "rounds": 1
+  },
+  "wallMs": 3043.58,
+  "counts": {
+    "COMPLETED": 1,
+    "BUSINESS_FAIL": 0,
+    "SYSTEM_FAIL": 0
+  },
+  "groups": {
+    "qr_create": {
+      "counts": {
+        "COMPLETED": 1,
+        "BUSINESS_FAIL": 0,
+        "SYSTEM_FAIL": 0
+      }
+    },
+    "pay": {
+      "counts": {
+        "COMPLETED": 1,
+        "BUSINESS_FAIL": 0,
+        "SYSTEM_FAIL": 0
+      }
+    }
+  },
+  "limit": {
+    "status": "below_start",
+    "limitTps": null,
+    "note": "시작 단계(1/s)에서 이미 기준 초과",
+    "valid": true,
+    "businessFailTotal": 0
+  },
+  "steps": [
+    {
+      "step": 0,
+      "targetRps": 1,
+      "plannedRequests": 2,
+      "achievedRps": 0.5,
+      "passed": false,
+      "apis": {
+        "qr_create": {
+          "counts": {
+            "COMPLETED": 1,
+            "BUSINESS_FAIL": 0,
+            "SYSTEM_FAIL": 0
+          },
+          "latencyMs": {
+            "n": 1,
+            "p99": "측정하지 않음 (표본 부족, n=1)",
+            "max": 52.77
+          },
+          "latencyBasis": "max",
+          "latencyOk": true,
+          "systemFailOk": true,
+          "arrivalOk": false
+        },
+        "pay": {
+          "counts": {
+            "COMPLETED": 1,
+            "BUSINESS_FAIL": 0,
+            "SYSTEM_FAIL": 0
+          },
+          "latencyMs": {
+            "n": 1,
+            "p99": "측정하지 않음 (표본 부족, n=1)",
+            "max": 360.21
+          },
+          "latencyBasis": "max",
+          "latencyOk": true,
+          "systemFailOk": true,
+          "arrivalOk": false
+        }
+      }
+    }
+  ],
+  "checks": {
+    "invariantsOk": "측정하지 않음 (k6는 실행 뒤 사후 SQL과 대사로 점검)",
+    "cashbackEarned": {
+      "earned": 1,
+      "notEarned": 0,
+      "earnedRatePct": 100
+    }
+  }
+}

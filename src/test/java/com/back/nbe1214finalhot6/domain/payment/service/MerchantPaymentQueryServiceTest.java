@@ -211,6 +211,20 @@ class MerchantPaymentQueryServiceTest {
   }
 
   @Test
+  @DisplayName("to 만 주면 오늘이 아니라 그날 하루를 조회한다")
+  void to만_주면_그날_하루() {
+    completed(MERCHANT, 10_000L, at(D18, 9, 0)); // 오늘 결제: 섞이면 안 된다
+    completed(MERCHANT, 20_000L, at(D18.minusDays(1), 9, 0));
+
+    MerchantPaymentsResponse onlyTo = queryService.get(MERCHANT, null, D18.minusDays(1), 0, 20);
+
+    assertThat(onlyTo.from()).isEqualTo(D18.minusDays(1));
+    assertThat(onlyTo.to()).isEqualTo(D18.minusDays(1));
+    assertThat(onlyTo.paymentCount()).isEqualTo(1);
+    assertThat(onlyTo.paymentAmount()).isEqualTo(20_000L);
+  }
+
+  @Test
   @DisplayName("거래가 없으면 0과 빈 목록이다")
   void 빈_기간() {
     MerchantPaymentsResponse response = queryService.get(MERCHANT, D18, D18, 0, 20);

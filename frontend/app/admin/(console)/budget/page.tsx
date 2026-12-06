@@ -11,6 +11,7 @@ import { BUDGET_TABS } from "@/lib/adminTabs";
 import { ApiError } from "@/lib/api";
 import { emergencyStop, getAdminNotices, getCashbackRules, getMonthlyBudget, noticeStop, thisYearMonth } from "@/lib/adminApi";
 import { pctText } from "@/lib/cashbackApi";
+import { won } from "@/lib/format";
 import { useLoad } from "@/lib/useLoad";
 
 const STOP_TONE = {
@@ -108,9 +109,9 @@ function StopControl({ contingencyRate, emergencyRatio, noticeDays, onFlash }: {
         <span className="font-bold">자동 중단 기준</span>
         <HelpNote label="자동 중단 기준">
           <HelpList items={[
-            `대비금: 월 배정의 ${contingencyRate != null ? pctText(contingencyRate) : "일부"}`,
+            b ? `대비금: 이 달 ${won(b.contingencyAmount)} (배정할 때 정한 값)` : `대비금: 월 배정의 ${contingencyRate != null ? pctText(contingencyRate) : "일부"}`,
             `남은 예산이 대비금 이하: 공지하고 ${noticeDays != null ? `${noticeDays}일` : "며칠"} 뒤 00:00에 중단`,
-            `대비금의 ${emergencyRatio != null ? pctText(emergencyRatio) : "일부"} 이하: 바로 긴급 중단`,
+            `대비금의 ${b ? `${b.emergencyPercent}%` : emergencyRatio != null ? pctText(emergencyRatio) : "일부"} 이하: 바로 긴급 중단`,
           ]} />
         </HelpNote>
       </div>
@@ -145,7 +146,7 @@ function BudgetBody() {
       {/* 입력하던 값이 탭을 오가도 남도록, 연간 계획은 숨기기만 한다 */}
       <div hidden={tab !== "plan"}>
         {/* 다음 해는 지난 달이 없어 1월부터 배정할 수 있다. 해를 바꾸면 입력하던 값은 버린다 */}
-        <BudgetPlanner key={`${year}-${moved}`} year={year} years={[thisYear, thisYear + 1]} onYear={setYear} thisMonth={year === thisYear ? month : 1} contingencyRate={rules?.contingencyRate} onFlash={flash} />
+        <BudgetPlanner key={`${year}-${moved}`} year={year} years={[thisYear, thisYear + 1]} onYear={setYear} thisMonth={year === thisYear ? month : 1} contingencyRate={rules?.contingencyRate} emergencyRatio={rules?.emergencyRatio} onFlash={flash} />
       </div>
     </div>
   );

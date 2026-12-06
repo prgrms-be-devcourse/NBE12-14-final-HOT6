@@ -234,4 +234,27 @@ class CashbackBudgetTransferServiceTest {
     assertThat(transferService.list(2027)).isEmpty();
     assertThat(transferService.list(2030)).isEmpty();
   }
+
+  // 목적: 받는 해의 월 예산은 있는데 연 예산이 없으면(데이터가 어긋난 경우) 연말 이월을 거절하는지 확인한다.
+  @Test
+  @DisplayName("받는 해의 월 예산만 있고 연 예산이 없으면 연말 이월을 거절한다")
+  void transfer_crossYear_missingAnnualOnly() {
+    budgetService.putAnnual(2027, new AnnualBudgetRequest(1_000_000L));
+    budgetService.putMonthly(2027, 1, new MonthlyBudgetRequest(1_000_000L, RATE));
+    jdbcTemplate.update("delete from cashback_annual_budget where budget_year = 2027");
+
+    assertBusiness(() -> transferService.transfer(request(2026, 12, 100_000L)), CashbackErrorCode.BUDGET_NOT_FOUND);
+  }
+
+  // 목적: 월의 남은 예산은 충분해도 연 예산의 남은 금액이 모자라면 연말 이월을 거절하는지 확인한다.
+  @Test
+  @DisplayName("연 예산의 남은 금액이 모자라면 연말 이월을 거절한다")
+  void transfer_crossYear_annualShort() {
+    budgetService.putAnnual(2027, new AnnualBudgetRequest(1_000_000L));
+    budgetService.putMonthly(2027, 1, new MonthlyBudgetRequest(1_000_000L, RATE));
+    jdbcTemplate.update("update cashback_annual_budget set total_amount = 50000 where budget_year = 2026");
+
+    assertBusiness(
+        () -> transferService.transfer(request(2026, 12, 100_000L)), CashbackErrorCode.TRANSFER_EXCEEDS_REMAINING);
+  }
 }

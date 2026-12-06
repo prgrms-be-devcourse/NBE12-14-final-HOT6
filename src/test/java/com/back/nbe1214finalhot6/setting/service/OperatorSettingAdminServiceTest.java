@@ -5,13 +5,16 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.back.nbe1214finalhot6.common.exception.BusinessException;
 import com.back.nbe1214finalhot6.setting.SettingKey;
+import com.back.nbe1214finalhot6.setting.dto.SettingNoticeRequest;
 import com.back.nbe1214finalhot6.setting.dto.SettingResponse;
+import com.back.nbe1214finalhot6.setting.dto.SettingScheduleRequest;
 import com.back.nbe1214finalhot6.setting.dto.SettingSource;
 import com.back.nbe1214finalhot6.setting.entity.OperatorSettingHistory;
 import com.back.nbe1214finalhot6.setting.exception.SettingErrorCode;
 import com.back.nbe1214finalhot6.setting.repository.OperatorSettingHistoryRepository;
 import com.back.nbe1214finalhot6.setting.repository.OperatorSettingRepository;
 import com.back.nbe1214finalhot6.support.IntegrationTest;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
@@ -50,6 +53,12 @@ class OperatorSettingAdminServiceTest {
     List<SettingResponse> all = adminService.list();
 
     assertThat(all).extracting(SettingResponse::key).containsExactly(SettingKey.values());
+    assertThat(all)
+        .extracting(SettingResponse::key, SettingResponse::schedulable)
+        .contains(
+            org.assertj.core.groups.Tuple.tuple(SettingKey.WALLET_HOLDING_LIMIT, true),
+            org.assertj.core.groups.Tuple.tuple(SettingKey.CASHBACK_CONTINGENCY_PERCENT, false),
+            org.assertj.core.groups.Tuple.tuple(SettingKey.CASHBACK_EMERGENCY_PERCENT, false));
     assertThat(all)
         .allSatisfy(
             setting -> {
@@ -183,5 +192,75 @@ class OperatorSettingAdminServiceTest {
 
     assertThat(adminService.put(CHARGE, 300_000L).source()).isEqualTo(SettingSource.OPERATOR);
     assertThat(historyOf(SettingKey.WALLET_MONTHLY_CHARGE_LIMIT)).hasSize(3);
+  }
+
+  // ---- 대비금·긴급중단선(공지·예약을 쓰지 않는 키) ----
+
+  private static final String CONTINGENCY = SettingKey.CASHBACK_CONTINGENCY_PERCENT.name();
+  private static final String EMERGENCY = SettingKey.CASHBACK_EMERGENCY_PERCENT.name();
+  private static final SettingNoticeRequest NOTICE =
+      new SettingNoticeRequest("제목", "본문", false, null);
+
+  // 목적: 대비금·긴급중단선은 공지 없이 바로 바꿀 수 있고 기본값·이력이 정해진 대로 남는지 확인한다.
+  @Test
+  @DisplayName("대비금·긴급중단선은 공지 없이 바로 바꾸고 이력이 남는다")
+  void put_percentKeys() {
+    assertThat(settingService.getLong(SettingKey.CASHBACK_CONTINGENCY_PERCENT)).isEqualTo(10L);
+    assertThat(settingService.getLong(SettingKey.CASHBACK_EMERGENCY_PERCENT)).isEqualTo(50L);
+
+    adminService.put(CONTINGENCY, 20L);
+    adminService.put(EMERGENCY, 30L);
+
+    assertThat(settingService.getLong(SettingKey.CASHBACK_CONTINGENCY_PERCENT)).isEqualTo(20L);
+    assertThat(settingService.getLong(SettingKey.CASHBACK_EMERGENCY_PERCENT)).isEqualTo(30L);
+    assertThat(historyOf(SettingKey.CASHBACK_CONTINGENCY_PERCENT)).hasSize(1);
+    assertThat(historyOf(SettingKey.CASHBACK_EMERGENCY_PERCENT)).hasSize(1);
+  }
+
+  // 목적: 대비금은 1~30, 긴급중단선은 1~50(기본값이 상한)이고 정수 범위를 벗어나면 거부하는지 확인한다.
+  @Test
+  @DisplayName("대비금은 1~30, 긴급중단선은 1~50 만 허용한다")
+  void put_percentKeysRange() {
+    adminService.put(CONTINGENCY, 1L);
+    adminService.put(CONTINGENCY, 30L);
+    adminService.put(EMERGENCY, 1L);
+    adminService.put(EMERGENCY, 50L);
+
+    assertInvalid(() -> adminService.put(CONTINGENCY, 0L));
+    assertInvalid(() -> adminService.put(CONTINGENCY, 31L));
+    assertInvalid(() -> adminService.put(EMERGENCY, 0L));
+    assertInvalid(() -> adminService.put(EMERGENCY, 51L));
+  }
+
+  // 목적: 공지를 쓰지 않는 키는 공지를 함께 보내면 거부하고 값도 바꾸지 않는지 확인한다(바꾸기·되돌리기 모두).
+  @Test
+  @DisplayName("대비금·긴급중단선은 공지를 함께 보내면 거부한다")
+  void percentKeys_rejectNotice() {
+    assertInvalid(() -> adminService.put(CONTINGENCY, 20L, NOTICE));
+    assertInvalid(() -> adminService.reset(EMERGENCY, NOTICE));
+
+    assertThat(settingRepository.findById(SettingKey.CASHBACK_CONTINGENCY_PERCENT)).isEmpty();
+  }
+
+  // 목적: 공지를 쓰지 않는 키는 날짜 예약을 거부하는지 확인한다.
+  @Test
+  @DisplayName("대비금·긴급중단선은 날짜 예약을 거부한다")
+  void percentKeys_rejectSchedule() {
+    SettingScheduleRequest request =
+        new SettingScheduleRequest(20L, LocalDate.of(2026, 11, 20), NOTICE);
+
+    assertInvalid(() -> adminService.schedule(CONTINGENCY, request));
+  }
+
+  // 목적: 공지 없이 되돌리면 기본값으로 돌아오고, 공지를 쓰는 기존 키는 여전히 공지·예약을 받는지 확인한다.
+  @Test
+  @DisplayName("공지 없이 기본값으로 되돌릴 수 있고 기존 키의 공지는 그대로 동작한다")
+  void percentKeys_resetAndExistingKeyUnchanged() {
+    adminService.put(CONTINGENCY, 20L);
+    adminService.reset(CONTINGENCY);
+
+    assertThat(settingService.getLong(SettingKey.CASHBACK_CONTINGENCY_PERCENT)).isEqualTo(10L);
+    adminService.put(CASHBACK, 60_000L, NOTICE);
+    assertThat(settingService.getLong(SettingKey.CASHBACK_USER_MONTHLY_LIMIT)).isEqualTo(60_000L);
   }
 }

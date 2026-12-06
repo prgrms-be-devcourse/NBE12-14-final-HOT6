@@ -141,7 +141,8 @@ class CashbackBudgetAdminControllerTest {
         new java.math.BigDecimal("0.7500"),
         BudgetWarning.NONE,
         new java.math.BigDecimal("0.0300"),
-        BudgetStatus.ACTIVE);
+        BudgetStatus.ACTIVE,
+        50);
   }
 
   // 목적: 월 배정 PUT 이 200 과 대비금·상태를 포함한 응답으로 내려가는지 확인한다.

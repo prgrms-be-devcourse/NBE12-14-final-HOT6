@@ -3,7 +3,11 @@ package com.back.nbe1214finalhot6.domain.payment.service;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 
 import com.back.nbe1214finalhot6.common.exception.BusinessException;
 import com.back.nbe1214finalhot6.common.response.CommonErrorCode;
@@ -108,6 +112,32 @@ class PaymentTxServiceTest {
     var wallet = walletRepository.findById(request.walletId()).orElseThrow();
     assertThat(wallet.getBalance()).isZero();
     assertThat(wallet.getCashbackBalance()).isZero();
+  }
+
+  @Test
+  @DisplayName("이미 완료된 결제로 T2 를 다시 부르면 IDEMPOTENCY_IN_PROGRESS 이고 돈이 두 번 빠지지 않는다")
+  void 이미_처리된_결제는_다시_처리하지_않는다() {
+    // given : 두 번 빠질 수 있는 잔액(20,000원)을 두고 10,000원 결제를 한 번 끝낸다
+    PaymentRequest request = preparedRequest(10_000L, 20_000L, 0L, 0L);
+    Long paymentId = claimPayment(request);
+    paymentTxService.tx(paymentId);
+    // when & then
+    assertThatThrownBy(() -> paymentTxService.tx(paymentId))
+        .isInstanceOf(BusinessException.class)
+        .extracting("errorCode")
+        .isEqualTo(CommonErrorCode.IDEMPOTENCY_IN_PROGRESS);
+    assertThat(walletRepository.findById(request.walletId()).orElseThrow().getBalance()).isEqualTo(10_000L);
+    verify(qrService, times(1)).markUsed(eq(request.qrToken()), any()); // QR 사용 처리도 처음 한 번뿐
+  }
+
+  @Test
+  @DisplayName("없는 결제 id 로 T2 를 부르면 RESOURCE_NOT_FOUND 이고 QR 을 건드리지 않는다")
+  void 없는_결제는_처리하지_않는다() {
+    assertThatThrownBy(() -> paymentTxService.tx(Long.MAX_VALUE))
+        .isInstanceOf(BusinessException.class)
+        .extracting("errorCode")
+        .isEqualTo(CommonErrorCode.RESOURCE_NOT_FOUND);
+    verifyNoInteractions(qrService);
   }
 
   @Test

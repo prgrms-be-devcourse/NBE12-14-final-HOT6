@@ -136,13 +136,14 @@ public interface CashbackMonthlyBudgetRepository
              m.allocatedAmount + m.carriedInAmount - m.carriedOutAmount
                     - m.reservedAmount - m.paidAmount as remaining,
              m.allocatedAmount + m.carriedInAmount - m.carriedOutAmount as total,
-             m.contingencyAmount as contingency
+             m.contingencyAmount as contingency,
+             coalesce(m.emergencyPercent, 50) as emergencyPercent
       from CashbackMonthlyBudget m where m.id = :id
       """)
   Optional<MonthlyBudgetSnapshot> findSnapshot(@Param("id") Long id);
 
   /**
-   * 남은 예산이 대비금 × 긴급선 비율 이하일 때만 {@code from} 상태를 중단({@code STOPPED})으로 바꾼다. 바꾸면 1, 아니면 0 을 돌려준다. 상태와
+   * 남은 예산이 대비금 × 그 달의 긴급중단선 비율 이하일 때만 {@code from} 상태를 중단({@code STOPPED})으로 바꾼다. 바꾸면 1, 아니면 0 을 돌려준다. 상태와
    * 조건을 확인하고 바꾸는 것이 한 문장이라 같은 판정이 동시에 와도 한 번만 전이한다. 영속성 컨텍스트를 비우지 않는다.
    */
   @Modifying(flushAutomatically = true)
@@ -151,15 +152,14 @@ public interface CashbackMonthlyBudgetRepository
       update CashbackMonthlyBudget m set m.status = :to
       where m.budgetYear = :year and m.budgetMonth = :month and m.status = :from
         and (m.allocatedAmount + m.carriedInAmount - m.carriedOutAmount
-             - m.reservedAmount - m.paidAmount)
-            <= m.contingencyAmount * cast(:ratio as BigDecimal)
+             - m.reservedAmount - m.paidAmount) * 100
+            <= m.contingencyAmount * coalesce(m.emergencyPercent, 50)
       """)
   int stopIfBelowEmergency(
       @Param("year") int year,
       @Param("month") int month,
       @Param("from") BudgetStatus from,
-      @Param("to") BudgetStatus to,
-      @Param("ratio") BigDecimal ratio);
+      @Param("to") BudgetStatus to);
 
   /**
    * 남은 예산이 대비금 이하일 때만 정상({@code from}) 상태를 공지({@code to})로 바꾸고 중단 예약 시각을 정한다. 바꾸면 1, 아니면 0 을 돌려준다.

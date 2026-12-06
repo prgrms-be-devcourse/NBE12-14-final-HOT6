@@ -353,7 +353,7 @@ class CashbackBudgetExhaustionPerfTest {
    * 남은 예산이 적립액보다 적어도 거절된다. 그래서 배정이 "적립액의 K배"여도 확보가 K건이 되는 것은 남은 예산이 0 이 되는 순간에 긴급선이 닿을 때뿐이다.
    */
   private long expectedReserved(Case c, Budget budget) {
-    java.math.BigDecimal line = properties.emergencyRatio().multiply(java.math.BigDecimal.valueOf(budget.contingency()));
+    java.math.BigDecimal line = new java.math.BigDecimal("0.5").multiply(java.math.BigDecimal.valueOf(budget.contingency()));
     long remaining = c.allocated();
     long count = 0;
     while (count < c.n() && remaining >= EARN) {

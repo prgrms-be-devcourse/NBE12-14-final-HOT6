@@ -11,6 +11,7 @@ import com.back.nbe1214finalhot6.domain.auth.dto.SignupRequest;
 import com.back.nbe1214finalhot6.domain.auth.exception.AuthErrorCode;
 import com.back.nbe1214finalhot6.domain.auth.service.AuthService;
 import com.back.nbe1214finalhot6.domain.auth.service.PersonalDataCipher;
+import com.back.nbe1214finalhot6.domain.auth.service.RejoinHashPurgeScheduler;
 import com.back.nbe1214finalhot6.domain.auth.service.RejoinRestriction;
 import com.back.nbe1214finalhot6.domain.auth.service.WithdrawnArchivePurgeScheduler;
 import com.back.nbe1214finalhot6.domain.auth.service.WithdrawnArchiveRetention;
@@ -57,6 +58,7 @@ class RejoinFlowTest {
   @Autowired RejoinRestriction rejoinRestriction;
   @Autowired WithdrawnArchiveRetention archiveRetention;
   @Autowired WithdrawnArchivePurgeScheduler archivePurgeScheduler;
+  @Autowired RejoinHashPurgeScheduler hashPurgeScheduler;
   @Autowired ScheduledTaskHolder scheduledTasks;
   @Autowired JdbcTemplate jdbcTemplate;
   @Autowired MutableClock clock;
@@ -189,6 +191,21 @@ class RejoinFlowTest {
     assertThat(count("withdrawn_user_archive")).isEqualTo(1);
   }
 
+  @Test
+  @DisplayName("비교값 정리 스케줄러는 한 달이 지난 값만 지운다")
+  void hashPurgeScheduler() {
+    clock.set(LocalDateTime.of(2027, 3, 1, 10, 0).atZone(KST).toInstant());
+    withdraw(signup(EMAIL, PHONE));
+    String remaining = "select count(*) from users where email_hash is not null";
+
+    hashPurgeScheduler.purge();
+    assertThat(jdbcTemplate.queryForObject(remaining, Integer.class)).isOne();
+
+    clock.set(LocalDateTime.of(2027, 4, 1, 10, 0).atZone(KST).toInstant());
+    hashPurgeScheduler.purge();
+    assertThat(jdbcTemplate.queryForObject(remaining, Integer.class)).isZero();
+  }
+
   // 목적: 5년이 되기 전에는 남기고, 5년이 된 것만 지우며, 회원 행과 돈의 기록은 건드리지 않는지 확인한다.
   @Test
   @DisplayName("보관한 지 5년이 지난 정보만 지우고, 회원 행과 계좌·지갑 기록은 남는다")
@@ -216,6 +233,10 @@ class RejoinFlowTest {
     assertThat(count("account")).isEqualTo(accounts);
     assertThat(count("account_transaction")).isEqualTo(accountTransactions);
     assertThat(count("wallet")).isEqualTo(wallets);
+
+    // 지울 것이 없을 때의 실행
+    archivePurgeScheduler.purge();
+    assertThat(archivedUserIds()).containsExactly(recentUser);
 
     // 서버가 꺼져 있어 기한이 지난 뒤에 돌아도 지운다
     clock.set(withdrawnAt(recentUser).plusYears(5).plusDays(3).atZone(KST).toInstant());

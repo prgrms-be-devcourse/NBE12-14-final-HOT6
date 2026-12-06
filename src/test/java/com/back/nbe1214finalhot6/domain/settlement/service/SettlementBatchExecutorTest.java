@@ -1,14 +1,20 @@
 package com.back.nbe1214finalhot6.domain.settlement.service;
 
+import static java.util.concurrent.TimeUnit.SECONDS;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.RejectedExecutionException;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
 import java.util.stream.IntStream;
 import org.junit.jupiter.api.DisplayName;
@@ -76,5 +82,74 @@ class SettlementBatchExecutorTest {
                           throw new IllegalArgumentException("실패");
                         }))
         .hasRootCauseInstanceOf(IllegalArgumentException.class);
+  }
+
+  @Test
+  @DisplayName("기다리는 중에 중단되면 아직 시작하지 않은 항목은 취소하고 중단을 알린다")
+  void 기다리던중_중단되면_남은작업_취소() throws Exception {
+    SettlementBatchExecutor executor = new SettlementBatchExecutor(2);
+    CountDownLatch started = new CountDownLatch(2);
+    CountDownLatch release = new CountDownLatch(1);
+    Set<Integer> done = ConcurrentHashMap.newKeySet();
+    AtomicReference<RuntimeException> thrown = new AtomicReference<>();
+    AtomicBoolean interruptKept = new AtomicBoolean();
+
+    Thread caller =
+        new Thread(
+            () -> {
+              try {
+                executor.forEach(
+                    List.of(0, 1, 2),
+                    item -> {
+                      started.countDown();
+                      awaitQuietly(release);
+                      done.add(item);
+                    });
+              } catch (RuntimeException e) {
+                thrown.set(e);
+                interruptKept.set(Thread.currentThread().isInterrupted());
+              }
+            });
+    caller.start();
+    assertThat(started.await(5, SECONDS)).isTrue();
+
+    caller.interrupt();
+    caller.join(5_000);
+    release.countDown();
+    executor.close();
+
+    assertThat(thrown.get())
+        .isInstanceOf(IllegalStateException.class)
+        .hasMessage("정산 배치가 중단되었습니다")
+        .hasCauseInstanceOf(InterruptedException.class);
+    assertThat(interruptKept).isTrue();
+    assertThat(done).containsExactlyInAnyOrder(0, 1);
+  }
+
+  @Test
+  @DisplayName("종료한 뒤에는 새 배치를 받지 않는다")
+  void 종료하면_새배치_거절() {
+    SettlementBatchExecutor executor = new SettlementBatchExecutor(2);
+
+    executor.close();
+
+    assertThatThrownBy(() -> executor.forEach(items, item -> {}))
+        .isInstanceOf(RejectedExecutionException.class);
+  }
+
+  @Test
+  @DisplayName("스레드가 1이면 닫을 스레드 풀이 없어 종료해도 오류가 나지 않는다")
+  void 스레드가_하나면_종료해도_오류없음() {
+    SettlementBatchExecutor executor = new SettlementBatchExecutor(1);
+
+    assertThatCode(executor::close).doesNotThrowAnyException();
+  }
+
+  private static void awaitQuietly(CountDownLatch latch) {
+    try {
+      latch.await(5, SECONDS);
+    } catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+    }
   }
 }

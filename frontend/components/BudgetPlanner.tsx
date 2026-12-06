@@ -16,11 +16,11 @@ const digits = (v: string) => Number(v.replace(/\D/g, "")) || 0;
 
 // 연간 계획: 연 예산 현황, 월별 집행 그래프, 연·월 예산 배정. thisMonth 앞의 달은 고정한다
 type Props = {
-  year: number; years: number[]; onYear: (year: number) => void; thisMonth: number; contingencyRate?: number;
+  year: number; years: number[]; onYear: (year: number) => void; thisMonth: number; contingencyRate?: number; emergencyRatio?: number;
   onFlash: (message: string) => void; onChanged?: () => void;
 };
 
-export default function BudgetPlanner({ year, years, onYear, thisMonth, contingencyRate, onFlash, onChanged }: Props) {
+export default function BudgetPlanner({ year, years, onYear, thisMonth, contingencyRate, emergencyRatio, onFlash, onChanged }: Props) {
   const annualLoad = useLoad(() => getAnnualBudget(year), [year]);
   const monthlyLoad = useLoad(() => listMonthlyBudgets(year), [year]);
   // 이 해에 저장한 요율이 없을 때 기본 요율 칸에 채울 지난 해 값. 못 불러오면 10% 로 시작한다
@@ -50,6 +50,7 @@ export default function BudgetPlanner({ year, years, onYear, thisMonth, continge
       year={year}
       thisMonth={thisMonth}
       contingencyRate={contingencyRate}
+      emergencyRatio={emergencyRatio}
       savedAnnual={annualLoad.data}
       monthly={monthlyLoad.data ?? []}
       previous={prevLoad.data ?? []}
@@ -63,12 +64,12 @@ export default function BudgetPlanner({ year, years, onYear, thisMonth, continge
 
 type PlannerProps = {
   yearSelect: ReactNode;
-  year: number; thisMonth: number; contingencyRate?: number; savedAnnual: AnnualBudget | null; monthly: MonthlyBudget[];
+  year: number; thisMonth: number; contingencyRate?: number; emergencyRatio?: number; savedAnnual: AnnualBudget | null; monthly: MonthlyBudget[];
   onFlash: (message: string) => void; onSaved: () => void; previous: MonthlyBudget[];
   error: string; setError: (message: string) => void;
 };
 
-function Planner({ yearSelect, year, thisMonth, contingencyRate, savedAnnual, monthly, previous, onFlash, onSaved, error, setError }: PlannerProps) {
+function Planner({ yearSelect, year, thisMonth, contingencyRate, emergencyRatio, savedAnnual, monthly, previous, onFlash, onSaved, error, setError }: PlannerProps) {
   // 위 연 예산 칸에 입력 중인 값. 월 배정은 저장한 연 예산(annual)으로 계산한다
   const [annualInput, setAnnualInput] = useState(savedAnnual?.totalAmount ?? 0);
   const [annualError, setAnnualError] = useState("");
@@ -253,8 +254,9 @@ function Planner({ yearSelect, year, thisMonth, contingencyRate, savedAnnual, mo
           <HelpNote label="월별 예산 배정">
             <HelpList items={[
               "지난 달과 적립·이월이 시작된 달은 변경 불가",
-              `대비금: 배정을 저장할 때 월 배정의 ${contingencyRate != null ? pctText(contingencyRate) : "일부"}`,
+              `대비금: 배정을 저장할 때 월 배정의 ${contingencyRate != null ? pctText(contingencyRate) : "일부"}. 긴급중단선은 대비금의 ${emergencyRatio != null ? pctText(emergencyRatio) : "일부"}. 정책 관리의 한도 설정에서 바꾸고, 이미 배정한 달은 바뀌지 않아요`,
               "균등·예측 기반 배분은 칸만 채움. 배정 저장을 눌러야 반영",
+              trend.data && ratios.length === 0 && "12달 자료가 있는 지난 해가 없어 예측 기반 배분 불가",
               trend.data && ratios.length > 0 && `예측 기반: ${trend.data.basis.map((b) => `${b.year}년(${b.sources.map((s) => SOURCE_TEXT[s]).join("·")})`).join(", ")} 결제 흐름 평균. 참고용`,
               "지급 예정·차감·복원은 결제 때 자동 반영",
             ]} />
@@ -292,7 +294,6 @@ function Planner({ yearSelect, year, thisMonth, contingencyRate, savedAnnual, mo
           </div>
         </div>
         {editingAlloc && trend.error && <p className="note text-right">예측 지표를 불러오지 못했어요. {trend.error}</p>}
-        {editingAlloc && trend.data && ratios.length === 0 && <p className="note text-right">12달 자료가 모두 있는 지난 해가 없어 예측 기반 배분을 할 수 없어요.</p>}
         {editingAlloc && !rateValid && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-[13px] font-medium text-red-600">기본 요율은 0보다 크고 100 이하인 숫자로 입력해 주세요.</p>}
 
         <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
@@ -300,6 +301,7 @@ function Planner({ yearSelect, year, thisMonth, contingencyRate, savedAnnual, mo
             const locked = isLocked(i);
             const base = byMonth.get(i + 1)?.baseRate;
             const cut = cutOf(i + 1);
+            const contingency = byMonth.get(i + 1)?.contingencyAmount; // 저장된 값. 입력 중인 금액은 반영하지 않는다
             return (
               <li key={label} className="rounded-lg border border-slate-200 bg-white p-2.5">
                 <div className="mb-1 flex items-center justify-between">
@@ -324,6 +326,8 @@ function Planner({ yearSelect, year, thisMonth, contingencyRate, savedAnnual, mo
                     {byMonth.has(i + 1) ? won(alloc[i]) : <span className="font-medium text-slate-400">미배정</span>}
                   </p>
                 )}
+                {/* 미배정 달도 줄을 남겨 카드 높이를 맞춘다 */}
+                <p className="min-h-4 text-right text-[11px] tabular-nums text-slate-500">{contingency != null && `대비금 : ${won(contingency)}`}</p>
               </li>
             );
           })}

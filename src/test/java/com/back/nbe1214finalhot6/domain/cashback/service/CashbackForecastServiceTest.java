@@ -234,4 +234,74 @@ class CashbackForecastServiceTest {
         .isInstanceOf(BusinessException.class)
         .hasFieldOrPropertyWithValue("errorCode", CashbackErrorCode.BUDGET_NOT_FOUND);
   }
+
+  // 목적: 월이 1 미만이어도 거절하는지 확인한다(13 초과와 별개 조건).
+  @Test
+  @DisplayName("월이 0 이어도 거절한다")
+  void rejectsMonthZero() {
+    assertThatThrownBy(() -> forecastService.forecast(2026, 0))
+        .isInstanceOf(BusinessException.class)
+        .hasFieldOrPropertyWithValue("errorCode", CashbackErrorCode.INVALID_BUDGET);
+  }
+
+  // 목적: 지금 요율을 모르면(구간도 월 기본 요율도 없음) 적립액을 환산하지 않고 하루 수요를 그대로 쓰는지 확인한다.
+  @Test
+  @DisplayName("지금 요율을 모르면 환산하지 않는다")
+  void unknownCurrentRate_noConversion() {
+    steadyDemand();
+
+    long rest = forecastService.expectedRestOfMonth(null);
+
+    assertThat(rest).isEqualTo(1_200_000L); // 12일 × 100,000
+  }
+
+  // 목적: 지금 요율은 모르는데 예약한 구간이 내일 시작하면, 그날의 요율이 있어도 현재 요율이 없어 하루 수요를 그대로 쓰는지 확인한다.
+  @Test
+  @DisplayName("지금 요율이 없고 예약 구간만 있으면 수요를 그대로 쓴다")
+  void scheduledOnlyReduction_noCurrentRate() {
+    steadyDemand();
+    jdbcTemplate.update(
+        "insert into cashback_policy(rate, starts_at, ends_at, created_at) values (?, ?, ?, ?)",
+        new BigDecimal("0.0200"),
+        LocalDateTime.of(2026, 11, 20, 0, 0),
+        LocalDateTime.of(2026, 12, 1, 0, 0),
+        LocalDateTime.of(2026, 11, 18, 9, 0));
+    entityManager.clear();
+
+    assertThat(forecastService.expectedRestOfMonth(null)).isEqualTo(1_200_000L);
+  }
+
+  // 목적: 지금 요율이 0 이면 나누지 않고 하루 수요를 그대로 쓰며, 적용 요율이 0 이던 적립도 환산하지 않는지 확인한다.
+  @Test
+  @DisplayName("요율이 0 이면 환산하지 않는다")
+  void zeroRate_noConversion() {
+    steadyDemand();
+    jdbcTemplate.update("update cashback_earning set applied_rate = 0");
+    entityManager.clear();
+    jdbcTemplate.update(
+        "insert into cashback_policy(rate, starts_at, ends_at, created_at) values (?, ?, ?, ?)",
+        BigDecimal.ZERO,
+        LocalDateTime.of(2026, 11, 18, 0, 0),
+        LocalDateTime.of(2026, 12, 1, 0, 0),
+        LocalDateTime.of(2026, 11, 18, 0, 0));
+    entityManager.clear();
+
+    assertThat(forecastService.expectedRestOfMonth(new BigDecimal("0.03"))).isEqualTo(1_200_000L);
+  }
+
+  // 목적: 지금 요율이 있는 구간이 월말 전에 끝나면 그 뒤 날은 요율을 모르므로 하루 수요를 그대로 쓰는지 확인한다.
+  @Test
+  @DisplayName("구간이 월말 전에 끝나면 그 뒤 날은 수요를 그대로 쓴다")
+  void segmentEndsBeforeMonthEnd() {
+    steadyDemand();
+    jdbcTemplate.update(
+        "insert into cashback_policy(rate, starts_at, ends_at, created_at) values (?, ?, ?, ?)",
+        new BigDecimal("0.0200"),
+        LocalDateTime.of(2026, 11, 18, 0, 0),
+        LocalDateTime.of(2026, 11, 25, 0, 0),
+        LocalDateTime.of(2026, 11, 18, 0, 0));
+    entityManager.clear();
+
+    assertThat(forecastService.expectedRestOfMonth(null)).isPositive();
+  }
 }

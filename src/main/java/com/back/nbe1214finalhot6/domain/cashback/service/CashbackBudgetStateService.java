@@ -52,14 +52,13 @@ public class CashbackBudgetStateService {
   @Transactional
   public void evaluateAfterReserve(int year, int month) {
     LocalDateTime now = LocalDateTime.now(clock);
-    BigDecimal ratio = properties.emergencyRatio();
     if (monthlyBudgetRepository.stopIfBelowEmergency(
-            year, month, BudgetStatus.ACTIVE, BudgetStatus.STOPPED, ratio)
+            year, month, BudgetStatus.ACTIVE, BudgetStatus.STOPPED)
         == 1) {
       record(year, month, BudgetStatus.ACTIVE, BudgetStatus.STOPPED,
           StateChangeReason.AUTO_EMERGENCY_LINE, now);
     } else if (monthlyBudgetRepository.stopIfBelowEmergency(
-            year, month, BudgetStatus.NOTICED, BudgetStatus.STOPPED, ratio)
+            year, month, BudgetStatus.NOTICED, BudgetStatus.STOPPED)
         == 1) {
       record(year, month, BudgetStatus.NOTICED, BudgetStatus.STOPPED,
           StateChangeReason.AUTO_EMERGENCY_LINE, now);
@@ -209,7 +208,8 @@ public class CashbackBudgetStateService {
           snapshot.getTotal() <= 0
               ? BigDecimal.ZERO
               : BigDecimal.valueOf(snapshot.getContingency())
-                  .multiply(properties.emergencyRatio())
+                  .multiply(BigDecimal.valueOf(snapshot.getEmergencyPercent()))
+                  .divide(BigDecimal.valueOf(100))
                   .divide(
                       BigDecimal.valueOf(snapshot.getTotal()),
                       CashbackPolicy.RATE_SCALE,
@@ -219,7 +219,7 @@ public class CashbackBudgetStateService {
           properties.noticeDays(),
           scheduledStopAt(now).toLocalDate(),
           now);
-    } else if (to == BudgetStatus.STOPPED && reason != StateChangeReason.SCHEDULED_TIME) {
+    } else if (reason != StateChangeReason.SCHEDULED_TIME) { // 전이는 공지 또는 중단뿐이라 여기서는 중단이다
       noticeService.registerEmergencyStop(now);
     }
   }

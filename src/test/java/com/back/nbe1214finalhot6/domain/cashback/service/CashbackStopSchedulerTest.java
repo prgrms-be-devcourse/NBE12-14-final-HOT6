@@ -29,6 +29,18 @@ class CashbackStopSchedulerTest {
     verify(stateService).stopDueScheduled();
   }
 
+  // 목적: 중단된 달이 있었던 실행(로그를 남기는 분기)도 상태 서비스를 한 번만 호출하는지 확인한다.
+  @Test
+  @DisplayName("중단된 달이 있는 실행도 예약 시각 처리를 한 번만 호출한다")
+  void run_withStopped_callsStopDueScheduledOnce() {
+    CashbackBudgetStateService stateService = mock(CashbackBudgetStateService.class);
+    given(stateService.stopDueScheduled()).willReturn(1);
+
+    new CashbackStopScheduler(stateService).run();
+
+    verify(stateService).stopDueScheduled();
+  }
+
   // 목적: 설정으로 스케줄러를 끄면 빈이 등록되지 않아 테스트 중에 저절로 돌지 않는지 확인한다.
   @Test
   @DisplayName("스케줄러를 끄면 빈이 등록되지 않는다")

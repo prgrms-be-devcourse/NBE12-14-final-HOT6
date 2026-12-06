@@ -30,6 +30,18 @@ class CashbackBudgetCloseSchedulerTest {
     verify(closeService).run();
   }
 
+  // 목적: 마감했거나 실패한 달이 있었던 실행(로그를 남기는 분기)도 마감 배치를 한 번만 호출하는지 확인한다.
+  @Test
+  @DisplayName("마감하거나 실패한 달이 있는 실행도 월 마감 배치를 한 번만 호출한다")
+  void run_withClosedOrFailed_callsCloseOnce() {
+    CashbackBudgetCloseService closeService = mock(CashbackBudgetCloseService.class);
+    given(closeService.run()).willReturn(new BudgetCloseRunResponse(1, 1, 1));
+
+    new CashbackBudgetCloseScheduler(closeService).run();
+
+    verify(closeService).run();
+  }
+
   // 목적: 설정으로 스케줄러를 끄면 빈이 등록되지 않아 테스트 중에 저절로 돌지 않는지 확인한다.
   @Test
   @DisplayName("스케줄러를 끄면 빈이 등록되지 않는다")
