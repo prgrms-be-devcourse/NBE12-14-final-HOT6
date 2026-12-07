@@ -195,8 +195,9 @@ docker compose -f docker-compose.prod.yml restart nginx
 
 ## 알려진 사항
 
-- `ddl-auto: update`를 서버에서 유지하고 있습니다. 마이그레이션 도구가 도입되면 `validate`로 바꿉니다.
-- `ddl-auto: update`는 이미 만든 CHECK 제약(enum에 허용하는 값)을 갱신하지 않습니다. enum 값이 늘어난 뒤에 배포하면 새 값을 저장할 때 500 오류가 날 수 있으므로, 배포 DB에서 아래 쿼리로 허용 값을 확인합니다. 빠진 값이 있으면 `ALTER TABLE <테이블> DROP CONSTRAINT <제약 이름>;`으로 제약을 지웁니다.
+- 스키마는 Flyway가 `src/main/resources/db/migration`의 버전 파일로 관리합니다(#503). 서버가 시작할 때 아직 적용하지 않은 버전 파일을 실행하고, Hibernate는 `ddl-auto: validate`로 엔티티와 테이블이 맞는지만 검사합니다. 맞지 않으면 서버가 시작되지 않습니다.
+- 엔티티를 바꾸거나 enum 값을 늘리면 `V2__설명.sql`처럼 새 버전 파일을 함께 추가합니다. 체크 제약(enum에 허용하는 값)도 이 파일에서 지우고 다시 만듭니다. 운영 DB를 손으로 고치지 않습니다.
+- Flyway 도입 전의 운영 DB는 V1을 실행하지 않고 버전 1로 표시됩니다(`baseline-on-migrate`). 그 전에 손으로 고친 체크 제약은 아래 쿼리로 확인합니다. `docs/deploy-closure-types.sql`, `docs/deploy-notice-types.sql`은 Flyway 도입 전의 수동 스크립트라 더 이상 실행하지 않습니다.
 
   ```sql
   SELECT conrelid::regclass AS 테이블, conname, pg_get_constraintdef(oid) AS 규칙

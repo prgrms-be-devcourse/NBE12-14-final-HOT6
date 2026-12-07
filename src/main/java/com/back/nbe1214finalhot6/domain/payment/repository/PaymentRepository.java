@@ -35,7 +35,7 @@ public interface PaymentRepository extends JpaRepository<Payment, Long> {
   Optional<Payment> findByIdWithLock(@Param("id") Long id);
 
   // 멈춘 PROCESSING 정리 대상: 접수 시각이 cutoff 보다 오래된 처리 중 결제의 id (오래된 것부터). 한 번에 pageable 크기만큼만 가져온다
-  // schema.sql 의 부분 인덱스(idx_payment_processing_requested)를 타서 결제가 많아도 PROCESSING 건만 훑는다
+  // 마이그레이션 파일(db/migration)의 부분 인덱스(idx_payment_processing_requested)를 타서 결제가 많아도 PROCESSING 건만 훑는다
   @Query(
       "select p.id from Payment p where p.status = :status and p.requestedAt < :cutoff "
           + "order by p.requestedAt, p.id")
