@@ -9,16 +9,15 @@ spring:
     url: jdbc:postgresql://localhost:5432/devpay
     username: devpay
     password: ${DB_PASSWORD:devpay1234}
-  sql:
-    init:
-      mode: always
-      # schema.sql 의 DO 블록 안에 세미콜론이 있어 구분자를 바꾼다
-      separator: "^^"
+  # 스키마는 Flyway 가 db/migration 의 버전 파일(V1__, V2__ ...)로 만든다. 엔티티를 바꾸면 새 버전 파일을 함께 추가한다.
+  # 이미 테이블이 있고 이력 테이블이 없는 DB(Flyway 도입 전 운영·로컬 DB)는 V1 을 실행하지 않고 버전 1 로 표시한 뒤 V2 부터 적용한다.
+  flyway:
+    baseline-on-migrate: true
+    baseline-version: 1
   jpa:
     hibernate:
-      ddl-auto: update
-    # JPA 가 테이블을 만든 뒤에 schema.sql 을 실행한다(부분 유니크 인덱스)
-    defer-datasource-initialization: true
+      # Hibernate 는 스키마를 바꾸지 않고, 시작할 때 엔티티와 테이블이 맞는지만 검사한다
+      ddl-auto: validate
     # 켜 두면(기본값) 요청이 끝날 때까지 DB 연결을 놓지 않아, 메일 발송처럼 트랜잭션 밖에서 오래 걸리는 작업이 연결 풀을 바닥낸다.
     open-in-view: false
     show-sql: true

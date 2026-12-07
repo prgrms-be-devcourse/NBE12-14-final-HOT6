@@ -8,6 +8,7 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import org.springframework.boot.flyway.autoconfigure.FlywayMigrationStrategy;
 import org.springframework.context.ApplicationContextInitializer;
 import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.core.env.ConfigurableEnvironment;
@@ -15,7 +16,7 @@ import org.springframework.core.env.ConfigurableEnvironment;
 /**
  * 테스트 컨텍스트가 뜨기 전에 테스트 전용 DB(예: devpay_test)가 없으면 만든다.
  *
- * <p>테스트 프로필은 스키마를 매번 새로 만들기(create-drop) 때문에, 개발 DB 를 건드리지 않도록 DB 이름이 {@code
+ * <p>컨텍스트마다 스키마를 지우고 마이그레이션으로 다시 만들기 때문에, 개발 DB 를 건드리지 않도록 DB 이름이 {@code
  * _test} 로 끝나는지 먼저 확인하고 아니면 중단한다.
  */
 public class TestDatabaseInitializer
@@ -41,6 +42,16 @@ public class TestDatabaseInitializer
           "테스트 DB 이름은 _test 로 끝나야 합니다(개발 DB 보호). 현재: " + dbName);
     }
     createIfMissing(matcher.group(1) + "postgres" + matcher.group(3), user, password, dbName);
+    // 이전 실행이 남긴 테이블과 데이터를 지우고 마이그레이션 파일로 스키마를 다시 만든다(예전 ddl-auto: create 와 같은 효과)
+    context
+        .getBeanFactory()
+        .registerSingleton(
+            "flywayMigrationStrategy",
+            (FlywayMigrationStrategy)
+                flyway -> {
+                  flyway.clean();
+                  flyway.migrate();
+                });
   }
 
   private static void createIfMissing(String adminUrl, String user, String password, String dbName) {

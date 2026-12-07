@@ -1,3 +1,5 @@
+-- [더 이상 실행하지 않음] Flyway 도입(#503) 이후 스키마 변경은 src/main/resources/db/migration 의 버전 파일로 한다. 기록으로만 남긴다.
+--
 -- 배포 DB의 계좌 원장 종류와 대사 종류 체크 제약을 바꾸는 SQL (EC2에서 psql 로 실행)
 --
 -- 왜 필요한가: 계좌 원장 종류에 SETTLEMENT_PAYOUT(월 정산 입금, #277)이, 대사 종류에 MERCHANT_CLOSURE(해지 대사, #283)가 늘었는데,
