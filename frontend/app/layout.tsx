@@ -12,7 +12,7 @@ const pretendard = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "캐시백 QR 결제",
+  title: "DevPay",
   description: "캐시백 QR 결제 서비스",
 };
 
